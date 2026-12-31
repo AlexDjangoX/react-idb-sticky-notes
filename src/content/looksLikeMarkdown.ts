@@ -1,3 +1,5 @@
+import { hasJammedMarkdownTable, hasMarkdownTable } from './markdownTable';
+
 const STRONG_MARKDOWN_PATTERNS = [
   /^#{1,6}\s+\S/m,
   /^\s*[-*+]\s+\S/m,
@@ -14,24 +16,6 @@ const WEAK_MARKDOWN_PATTERNS = [
   /^-{3,}$|^\*{3,}$/m,
 ] as const;
 
-const TABLE_DIVIDER_ROW = /^\s*\|?\s*:?-{3,}.*\|/;
-
-function hasMarkdownTable(content: string): boolean {
-  const lines = content.split(/\r?\n/);
-  for (let i = 0; i < lines.length - 1; i += 1) {
-    const header = lines[i] ?? '';
-    const divider = lines[i + 1] ?? '';
-    if (
-      header.includes('|') &&
-      !TABLE_DIVIDER_ROW.test(header) &&
-      TABLE_DIVIDER_ROW.test(divider)
-    ) {
-      return true;
-    }
-  }
-  return false;
-}
-
 export function looksLikeMarkdown(content: string): boolean {
   const trimmed = content.trim();
   if (!trimmed) return false;
@@ -40,7 +24,7 @@ export function looksLikeMarkdown(content: string): boolean {
     return true;
   }
 
-  if (hasMarkdownTable(trimmed)) {
+  if (hasMarkdownTable(trimmed) || hasJammedMarkdownTable(trimmed)) {
     return true;
   }
 

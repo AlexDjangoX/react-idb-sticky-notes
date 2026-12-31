@@ -1,7 +1,7 @@
 import type React from 'react';
 import { useMemo } from 'react';
-import Markdown from 'react-markdown';
 
+import { StickyNoteMarkdown } from '../../content/StickyNoteMarkdown';
 import { useStickyNotesMessages } from '../../i18n/MessagesContext';
 import { STICKY_NOTE_CONTENT_MAX } from '../../model/constants';
 
@@ -27,11 +27,7 @@ export function StickyNoteContentArea({
   const messages = useStickyNotesMessages();
 
   const contentPreview = useMemo(
-    () => (
-      <div className="prose prose-sm max-w-none text-gray-800 dark:text-gray-900">
-        <Markdown>{content}</Markdown>
-      </div>
-    ),
+    () => <StickyNoteMarkdown content={content} />,
     [content],
   );
 

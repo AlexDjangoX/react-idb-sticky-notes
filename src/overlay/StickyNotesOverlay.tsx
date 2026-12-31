@@ -1,22 +1,52 @@
+import type { ReactNode } from 'react';
 import { useState } from 'react';
-import { StickyNote } from 'lucide-react';
 
 import { StickyNoteDragDropShell } from '../components/StickyNoteDragDropShell';
 import { StickyNotesCanvas } from '../components/StickyNotesCanvas';
 import { StickyNotesDock } from '../dock/StickyNotesDock';
-import { useStickyNotesMessages } from '../i18n/MessagesContext';
-import { IconButton } from '../ui/IconButton';
+import { StickyNotesDockToggle } from './StickyNotesDockToggle';
+
+export type StickyNotesLauncherPosition =
+  | 'bottom-right'
+  | 'bottom-left'
+  | 'top-right'
+  | 'top-left';
+
+const LAUNCHER_POSITION_CLASS: Record<StickyNotesLauncherPosition, string> = {
+  'bottom-right': 'right-4 bottom-4',
+  'bottom-left': 'left-4 bottom-4',
+  'top-right': 'right-4 top-4',
+  'top-left': 'left-4 top-4',
+};
 
 export type StickyNotesOverlayProps = {
   dockOpen?: boolean;
   onDockOpenChange?: (open: boolean) => void;
+  /** Corner for the built-in (or `launcher`) button. Default: `bottom-right`. */
+  launcherPosition?: StickyNotesLauncherPosition;
+  /**
+   * Dock open/close control.
+   * Omit for the built-in button. Pass `false` to hide it and drive the dock
+   * yourself. Pass a node to replace the default button in the same corner.
+   */
+  launcher?: ReactNode;
 };
+
+function launcherContent(
+  launcher: ReactNode,
+  fallback: ReactNode,
+): ReactNode {
+  if (launcher === undefined || launcher === true) return fallback;
+  if (launcher === false || launcher === null) return null;
+  return launcher;
+}
 
 export function StickyNotesOverlay({
   dockOpen: dockOpenProp,
   onDockOpenChange,
+  launcherPosition = 'bottom-right',
+  launcher,
 }: StickyNotesOverlayProps = {}) {
-  const messages = useStickyNotesMessages();
   const [uncontrolledOpen, setUncontrolledOpen] = useState(true);
   const isControlled = dockOpenProp !== undefined;
   const dockOpen = isControlled ? dockOpenProp : uncontrolledOpen;
@@ -28,23 +58,25 @@ export function StickyNotesOverlay({
     onDockOpenChange?.(open);
   };
 
+  const launcherNode = launcherContent(
+    launcher,
+    <StickyNotesDockToggle open={dockOpen} onOpenChange={setDockOpen} />,
+  );
+
   return (
     <div
       data-testid="sticky-notes-overlay"
       className="pointer-events-none fixed inset-0 z-[9999]"
     >
-      <div className="pointer-events-auto absolute right-4 bottom-4 z-[10050]">
-        <IconButton
-          data-testid="sticky-notes-dock-toggle"
-          aria-label={dockOpen ? messages.hideNotes : messages.showNotes}
-          tooltip={dockOpen ? messages.hideNotes : messages.showNotes}
-          aria-pressed={dockOpen}
-          onClick={() => setDockOpen(!dockOpen)}
-          className="size-12 rounded-full border border-gray-200 bg-white text-gray-800 shadow-lg dark:border-gray-700 dark:bg-gray-900 dark:text-gray-100"
+      {launcherNode != null ? (
+        <div
+          data-testid="sticky-notes-launcher"
+          data-launcher-position={launcherPosition}
+          className={`pointer-events-auto absolute z-[10050] ${LAUNCHER_POSITION_CLASS[launcherPosition]}`}
         >
-          <StickyNote className="size-5" />
-        </IconButton>
-      </div>
+          {launcherNode}
+        </div>
+      ) : null}
       <StickyNoteDragDropShell>
         <StickyNotesDock open={dockOpen} onOpenChange={setDockOpen} />
         <StickyNotesCanvas />

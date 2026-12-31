@@ -32,13 +32,20 @@ export function App() {
 }
 ```
 
-The bottom-right launcher reopens the dock after you close it. To drive that from your own button:
+The launcher reopens the dock after you close it. Default corner is bottom-right.
+
+```tsx
+<StickyNotesOverlay launcherPosition="bottom-left" />
+```
+
+Hide the built-in button and use your own:
 
 ```tsx
 import { useState } from 'react';
 import {
   StickyNotesProvider,
   StickyNotesOverlay,
+  StickyNotesDockToggle,
 } from 'react-idb-sticky-notes';
 import 'react-idb-sticky-notes/styles.css';
 
@@ -50,7 +57,13 @@ export function App() {
       <button type="button" onClick={() => setDockOpen(true)}>
         Open notes
       </button>
+      {/* Or the packaged toggle, placed wherever you like: */}
+      <StickyNotesDockToggle
+        open={dockOpen}
+        onOpenChange={setDockOpen}
+      />
       <StickyNotesOverlay
+        launcher={false}
         dockOpen={dockOpen}
         onDockOpenChange={setDockOpen}
       />
@@ -58,6 +71,8 @@ export function App() {
   );
 }
 ```
+
+Pass a node as `launcher` to keep the package’s corner placement but swap the button.
 
 ### `StickyNotesProvider` props
 
@@ -72,6 +87,8 @@ export function App() {
 ### `StickyNotesOverlay` props
 
 - `dockOpen` / `onDockOpenChange` (optional) — controlled dock. Omit both for an internal open state. The launcher still toggles either way.
+- `launcherPosition` (optional, default `"bottom-right"`) — `"bottom-right" | "bottom-left" | "top-right" | "top-left"`.
+- `launcher` (optional) — omit for the built-in button. `false` hides it so you can use your own control (or `StickyNotesDockToggle`). A React node replaces the button in the chosen corner.
 
 ## Markdown (what to type in a note)
 
@@ -90,6 +107,7 @@ Click the note to edit. Click outside it, or the notepad icon, to see the format
 | `1. preheat oven` | A numbered step |
 | `> remember this` | A quoted aside |
 | `[Docs](https://example.com)` | A link labelled Docs |
+| a GitHub-style pipe table | A formatted table |
 
 A heading or list must sit at the **start of a line**. `**bold**` can sit in the middle of a sentence.
 
@@ -108,6 +126,11 @@ Get **milk** and *bread*.
 
 - eggs
 - butter
+
+| Item | Qty |
+| --- | --- |
+| milk | 1 |
+| eggs | 6 |
 
 > Don't forget the receipt.
 
