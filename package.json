@@ -3,7 +3,7 @@
   "version": "0.1.0",
   "description": "Draggable, resizable sticky notes for React, persisted in IndexedDB.",
   "license": "MIT",
-  "author": "alexm",
+  "author": "AlexDjangoX",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/AlexDjangoX/react-idb-sticky-notes.git"
