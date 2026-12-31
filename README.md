@@ -10,6 +10,8 @@ Type in a note, click away, and **markdown** (plain-text marks like `**bold**`) 
 npm install react-idb-sticky-notes
 ```
 
+Live demo (GitHub Pages): https://alexdjangox.github.io/react-idb-sticky-notes/
+
 **Peer dependencies:** React **18 or later** and React DOM **18 or later**. Install `react` and `react-dom` in the host app; they are not bundled with this package.
 
 Import the CSS **once** next to the overlay. Without it, notes and the dock have no layout or colors:
@@ -378,10 +380,11 @@ These are for developing **this package**, not for apps that depend on it:
 ```bash
 npm test
 npm run build
+npm run build:demo
 npm run dev
 ```
 
-`npm run dev` opens the Vite playground in `demo/`.
+`npm run dev` opens the Vite playground in `demo/`. `npm run build:demo` writes `demo/dist` (used by GitHub Pages).
 
 ## Limits
 
