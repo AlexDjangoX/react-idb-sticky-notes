@@ -1,6 +1,8 @@
 import { Plus, X } from 'lucide-react';
 
 import { useStickyNotesMessages } from '../i18n/MessagesContext';
+import { cn } from '../lib/cn';
+import { STICKY_CHROME_HEADER_CLASS } from '../model/constants';
 import { IconButton } from '../ui/IconButton';
 
 type StickyNotesDockHeaderProps = {
@@ -22,7 +24,7 @@ export function StickyNotesDockHeader({
 
   return (
     <>
-      <div className="flex items-center justify-between gap-2 border-b border-gray-200 px-3 py-2 dark:border-gray-700">
+      <div className={cn(STICKY_CHROME_HEADER_CLASS, 'px-3 py-2')}>
         <h2 className="text-sm font-semibold text-gray-900 dark:text-gray-100">
           {messages.dockTitle}
         </h2>
@@ -30,6 +32,7 @@ export function StickyNotesDockHeader({
           <IconButton
             data-testid="sticky-notes-dock-add"
             aria-label={messages.addNote}
+            tooltip={messages.addNote}
             onClick={onAddNote}
             className="size-8 p-0"
           >
@@ -38,6 +41,7 @@ export function StickyNotesDockHeader({
           <IconButton
             data-testid="sticky-notes-dock-close"
             aria-label={messages.closeDock}
+            tooltip={messages.closeDock}
             onClick={onClose}
             className="size-8 p-0"
           >

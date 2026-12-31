@@ -7,6 +7,7 @@ import {
   STICKY_CONTROLS_HEIGHT,
   STICKY_MAX_SIZE,
   STICKY_MIN_SIZE,
+  STICKY_MIN_WIDTH,
 } from '../model/constants';
 import type { StickyNoteData } from '../model/types';
 
@@ -29,7 +30,7 @@ export function computeStickyNoteSize(
   return {
     width: clampScalar(
       size.width + pointerDelta.x,
-      Math.min(STICKY_MIN_SIZE, maxWidth),
+      Math.min(STICKY_MIN_WIDTH, maxWidth),
       maxWidth,
     ),
     height: clampScalar(

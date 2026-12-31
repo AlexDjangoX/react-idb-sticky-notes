@@ -4,10 +4,10 @@ import { Check, Copy } from 'lucide-react';
 import { useStickyNotesMessages } from '../../i18n/MessagesContext';
 import { cn } from '../../lib/cn';
 import {
+  STICKY_CHROME_COPIED_ICON_BUTTON_CLASS,
+  STICKY_CHROME_ICON_BUTTON_CLASS,
+  STICKY_CHROME_ICON_GLYPH_CLASS,
   STICKY_NOTE_COPY_FEEDBACK_MS,
-  stickyNoteToolbarCopiedIconButtonClass,
-  stickyNoteToolbarCopyIconButtonClass,
-  stickyNoteToolbarIconGlyphClass,
 } from '../../model/constants';
 import { IconButton } from '../../ui/IconButton';
 
@@ -55,15 +55,16 @@ export function StickyNoteCopyButton({ content }: StickyNoteCopyButtonProps) {
       onMouseDown={(event) => event.preventDefault()}
       onClick={handleCopy}
       aria-label={copied ? messages.copiedNoteContent : messages.copyNoteContent}
+      tooltip={copied ? messages.copiedNoteContent : messages.copyNoteContent}
       className={cn(
-        stickyNoteToolbarCopyIconButtonClass,
-        copied && stickyNoteToolbarCopiedIconButtonClass,
+        STICKY_CHROME_ICON_BUTTON_CLASS,
+        copied && STICKY_CHROME_COPIED_ICON_BUTTON_CLASS,
       )}
     >
       {copied ? (
-        <Check className={stickyNoteToolbarIconGlyphClass} strokeWidth={2.25} />
+        <Check className={STICKY_CHROME_ICON_GLYPH_CLASS} />
       ) : (
-        <Copy className={stickyNoteToolbarIconGlyphClass} strokeWidth={2.25} />
+        <Copy className={STICKY_CHROME_ICON_GLYPH_CLASS} />
       )}
     </IconButton>
   );

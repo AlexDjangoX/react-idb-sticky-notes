@@ -28,7 +28,7 @@ export function StickyNoteContentArea({
 
   const contentPreview = useMemo(
     () => (
-      <div className="prose prose-sm max-w-none text-gray-900 dark:text-gray-900">
+      <div className="prose prose-sm max-w-none text-gray-800 dark:text-gray-900">
         <Markdown>{content}</Markdown>
       </div>
     ),
@@ -39,7 +39,7 @@ export function StickyNoteContentArea({
     return (
       <div
         data-testid="sticky-note-content-preview"
-        className="min-h-0 grow overflow-y-auto p-2 text-sm text-gray-900 sm:text-base dark:text-gray-900"
+        className="min-h-0 flex-1 overflow-y-auto p-3 text-sm leading-relaxed text-gray-800 sm:text-base dark:text-gray-900"
       >
         {contentPreview}
       </div>
@@ -57,7 +57,7 @@ export function StickyNoteContentArea({
       onPaste={onPaste}
       onChange={onChange}
       aria-label={messages.typePlaceholder}
-      className="min-h-0 w-full grow resize-none overflow-y-auto border-none bg-transparent p-2 text-sm text-gray-900 placeholder:text-gray-500 focus:ring-0 sm:text-base dark:text-gray-900 dark:placeholder:text-gray-600"
+      className="min-h-0 w-full flex-1 resize-none overflow-y-auto border-none bg-transparent p-3 text-sm leading-relaxed text-gray-800 placeholder:text-gray-500 focus:ring-0 sm:text-base dark:text-gray-900 dark:placeholder:text-gray-600"
       placeholder={messages.typePlaceholder}
       style={{
         overflowWrap: 'break-word',

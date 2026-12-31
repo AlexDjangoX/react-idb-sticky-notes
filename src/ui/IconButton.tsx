@@ -1,18 +1,21 @@
 import type { ButtonHTMLAttributes, ReactNode } from 'react';
 
 import { cn } from '../lib/cn';
+import { Tooltip } from './Tooltip';
 
 type IconButtonProps = ButtonHTMLAttributes<HTMLButtonElement> & {
   children: ReactNode;
+  tooltip?: string;
 };
 
 export function IconButton({
   className,
   type = 'button',
   children,
+  tooltip,
   ...props
 }: IconButtonProps) {
-  return (
+  const button = (
     <button
       type={type}
       className={cn(
@@ -24,4 +27,7 @@ export function IconButton({
       {children}
     </button>
   );
+
+  if (!tooltip) return button;
+  return <Tooltip label={tooltip}>{button}</Tooltip>;
 }

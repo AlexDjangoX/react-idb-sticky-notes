@@ -2,6 +2,11 @@ import type { ReactNode } from 'react';
 
 import { StickyNotesMessagesProvider } from '../i18n/MessagesContext';
 import type { StickyNotesMessages } from '../i18n/messages';
+import type {
+  StickyNotesColorScheme,
+  StickyNotesThemeMode,
+} from '../theme/colorScheme';
+import { StickyNotesThemeProvider } from '../theme/StickyNotesThemeProvider';
 import { StickyNotesContext } from './stickyNotesContext';
 import { useStickyNotesController } from './useStickyNotesController';
 
@@ -12,6 +17,16 @@ export type StickyNotesProviderProps = {
   scopeId?: string;
   messages?: Partial<StickyNotesMessages>;
   children: ReactNode;
+  /** Controlled theme. Omit to let the package own and persist the mode. */
+  themeMode?: StickyNotesThemeMode;
+  defaultThemeMode?: StickyNotesThemeMode;
+  onThemeModeChange?: (mode: StickyNotesThemeMode) => void;
+  onResolvedThemeChange?: (scheme: StickyNotesColorScheme) => void;
+  /**
+   * localStorage key for the uncontrolled theme. Pass `null` to skip persistence.
+   * Default: `react-idb-sticky-notes-theme`.
+   */
+  themeStorageKey?: string | null;
 };
 
 function StickyNotesSession({
@@ -36,16 +51,29 @@ export function StickyNotesProvider({
   scopeId = 'default',
   messages,
   children,
+  themeMode,
+  defaultThemeMode,
+  onThemeModeChange,
+  onResolvedThemeChange,
+  themeStorageKey,
 }: StickyNotesProviderProps) {
   return (
     <StickyNotesMessagesProvider messages={messages}>
-      <StickyNotesSession
-        key={`${databaseName}:${scopeId}`}
-        databaseName={databaseName}
-        scopeId={scopeId}
+      <StickyNotesThemeProvider
+        mode={themeMode}
+        defaultMode={defaultThemeMode}
+        onModeChange={onThemeModeChange}
+        onResolvedModeChange={onResolvedThemeChange}
+        storageKey={themeStorageKey}
       >
-        {children}
-      </StickyNotesSession>
+        <StickyNotesSession
+          key={`${databaseName}:${scopeId}`}
+          databaseName={databaseName}
+          scopeId={scopeId}
+        >
+          {children}
+        </StickyNotesSession>
+      </StickyNotesThemeProvider>
     </StickyNotesMessagesProvider>
   );
 }

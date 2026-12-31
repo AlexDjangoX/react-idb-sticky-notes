@@ -1,5 +1,8 @@
 import { useStickyNotesMessages } from '../i18n/MessagesContext';
-import { STICKY_HEADER_HEIGHT } from '../model/constants';
+import {
+  STICKY_CHROME_SURFACE_CLASS,
+  STICKY_HEADER_HEIGHT,
+} from '../model/constants';
 import { useStickyNotes } from '../session/stickyNotesContext';
 import { DraggablePanel } from '../ui/DraggablePanel';
 import { StickyNotesDockHeader } from './StickyNotesDockHeader';
@@ -26,8 +29,7 @@ export function StickyNotesDock({ open, onOpenChange }: StickyNotesDockProps) {
   return (
     <div
       hidden={!open}
-      className="pointer-events-auto"
-      style={{ pointerEvents: 'auto' }}
+      className={open ? 'pointer-events-auto' : 'pointer-events-none'}
       data-testid="sticky-notes-dock"
       aria-hidden={!open}
     >
@@ -35,7 +37,7 @@ export function StickyNotesDock({ open, onOpenChange }: StickyNotesDockProps) {
         initialPosition={{ top: 120, left: 24 }}
         storageKey="sticky-notes-dock-position"
         headerHeight={STICKY_HEADER_HEIGHT}
-        className="w-84 max-w-[calc(100vw-2rem)] min-w-0 overflow-hidden rounded-xl border border-gray-200 bg-white/95 shadow-xl backdrop-blur-sm dark:border-gray-700 dark:bg-gray-900/95"
+        className={`w-84 max-w-[calc(100vw-2rem)] min-w-0 ${STICKY_CHROME_SURFACE_CLASS}`}
         ariaLabel={messages.dockAriaLabel}
       >
         <div className="flex w-full min-w-0 flex-col overflow-hidden">

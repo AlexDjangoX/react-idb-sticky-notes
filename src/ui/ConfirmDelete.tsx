@@ -2,20 +2,27 @@ import { useState } from 'react';
 import { Ban, CircleCheckBig, Trash2 } from 'lucide-react';
 
 import { useStickyNotesMessages } from '../i18n/MessagesContext';
+import { cn } from '../lib/cn';
+import {
+  STICKY_CHROME_ICON_BUTTON_CLASS,
+  STICKY_CHROME_ICON_GLYPH_CLASS,
+} from '../model/constants';
+import { IconButton } from './IconButton';
 
 type ConfirmDeleteProps = {
   onConfirm: () => void;
   testId?: string;
-  iconSize?: number;
+  className?: string;
 };
 
 export function ConfirmDelete({
   onConfirm,
   testId,
-  iconSize = 14,
+  className,
 }: ConfirmDeleteProps) {
   const messages = useStickyNotesMessages();
   const [confirming, setConfirming] = useState(false);
+  const buttonClass = cn(STICKY_CHROME_ICON_BUTTON_CLASS, className);
 
   return (
     <div
@@ -24,39 +31,45 @@ export function ConfirmDelete({
       onPointerDown={(event) => event.stopPropagation()}
     >
       {confirming ? (
-        <div className="flex flex-row-reverse items-center gap-1">
-          <button
-            type="button"
+        <div className="flex flex-row-reverse items-center gap-0.5">
+          <IconButton
             data-testid="delete-cancel-button"
             aria-label={messages.cancel}
-            className="flex size-6 items-center justify-center rounded-full bg-linear-to-br from-emerald-500 to-green-600 text-white"
+            tooltip={messages.cancel}
+            className={buttonClass}
             onClick={() => setConfirming(false)}
           >
-            <Ban size={13} strokeWidth={2.5} />
-          </button>
-          <button
-            type="button"
+            <Ban className={STICKY_CHROME_ICON_GLYPH_CLASS} />
+          </IconButton>
+          <IconButton
             data-testid="delete-confirm-button"
             aria-label={messages.confirmDelete}
-            className="flex size-6 items-center justify-center rounded-full bg-linear-to-br from-red-500 to-red-600 text-white"
+            tooltip={messages.confirmDelete}
+            className={cn(
+              buttonClass,
+              'bg-red-600 text-white hover:bg-red-700 hover:text-white dark:bg-red-600 dark:text-white dark:hover:bg-red-500',
+            )}
             onClick={() => {
               setConfirming(false);
               onConfirm();
             }}
           >
-            <CircleCheckBig size={13} strokeWidth={2.5} />
-          </button>
+            <CircleCheckBig className={STICKY_CHROME_ICON_GLYPH_CLASS} />
+          </IconButton>
         </div>
       ) : (
-        <button
-          type="button"
+        <IconButton
           data-testid="delete-initiate-button"
-          aria-label={messages.delete}
-          className="flex size-6 cursor-pointer items-center justify-center rounded-full text-red-500 hover:bg-red-50 hover:text-red-600 dark:text-red-400 dark:hover:bg-red-950/50"
+          aria-label={messages.deleteNote}
+          tooltip={messages.deleteNote}
+          className={cn(
+            buttonClass,
+            'text-red-500 hover:bg-red-50 hover:text-red-600 dark:text-red-400 dark:hover:bg-red-950/40',
+          )}
           onClick={() => setConfirming(true)}
         >
-          <Trash2 size={iconSize} strokeWidth={1.75} />
-        </button>
+          <Trash2 className={STICKY_CHROME_ICON_GLYPH_CLASS} />
+        </IconButton>
       )}
     </div>
   );

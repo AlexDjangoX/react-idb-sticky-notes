@@ -3,6 +3,7 @@ import {
   STICKY_HEADER_HEIGHT,
   STICKY_MAX_SIZE,
   STICKY_MIN_SIZE,
+  STICKY_MIN_WIDTH,
 } from '../model/constants';
 import type { StickyNoteData } from '../model/types';
 
@@ -57,7 +58,7 @@ function clampStickyNoteSize(
   const width =
     maxWidth === 0
       ? Math.max(0, size.width)
-      : clampScalar(size.width, Math.min(STICKY_MIN_SIZE, maxWidth), maxWidth);
+      : clampScalar(size.width, Math.min(STICKY_MIN_WIDTH, maxWidth), maxWidth);
   const height =
     maxHeight === 0
       ? Math.max(0, size.height)

@@ -11,6 +11,7 @@ import {
 import type { StickyNoteData } from '../model/types';
 import { ConfirmDelete } from '../ui/ConfirmDelete';
 import { IconButton } from '../ui/IconButton';
+import { Tooltip } from '../ui/Tooltip';
 
 type StickyNotesDockRowProps = {
   note: StickyNoteData;
@@ -52,20 +53,24 @@ export function StickyNotesDockRow({
         className={cn('size-3 shrink-0 rounded-full', note.color)}
         aria-hidden
       />
-      <button
-        type="button"
-        data-testid={`sticky-notes-dock-row-focus-${note.id}`}
-        title={titleLine || undefined}
-        className="min-w-0 flex-1 overflow-hidden text-left"
-        onClick={onFocus}
+      <Tooltip
+        label={titleLine || messages.untitledNote}
+        className="min-w-0 flex-1"
       >
-        <span
-          data-testid={`sticky-notes-dock-preview-${note.id}`}
-          className={STICKY_DOCK_TITLE_CLASS}
+        <button
+          type="button"
+          data-testid={`sticky-notes-dock-row-focus-${note.id}`}
+          className="min-w-0 w-full overflow-hidden text-left"
+          onClick={onFocus}
         >
-          {titleLine || messages.untitledNote}
-        </span>
-      </button>
+          <span
+            data-testid={`sticky-notes-dock-preview-${note.id}`}
+            className={STICKY_DOCK_TITLE_CLASS}
+          >
+            {titleLine || messages.untitledNote}
+          </span>
+        </button>
+      </Tooltip>
       <time
         data-testid={`sticky-notes-dock-created-at-${note.id}`}
         dateTime={createdDate.toISOString()}
@@ -77,6 +82,7 @@ export function StickyNotesDockRow({
       <IconButton
         data-testid={`sticky-note-visibility-toggle-${note.id}`}
         aria-label={note.visible ? messages.hideNote : messages.showNote}
+        tooltip={note.visible ? messages.hideNote : messages.showNote}
         aria-pressed={note.visible}
         onClick={onToggleVisibility}
         className="size-8 shrink-0 p-0"
@@ -90,7 +96,7 @@ export function StickyNotesDockRow({
       <ConfirmDelete
         onConfirm={onDelete}
         testId={`sticky-notes-dock-delete-${note.id}`}
-        iconSize={16}
+        className="size-8 p-0"
       />
     </li>
   );

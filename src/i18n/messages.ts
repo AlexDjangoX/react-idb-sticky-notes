@@ -31,6 +31,8 @@ export type StickyNotesMessages = {
   delete: string;
   confirmDelete: string;
   cancel: string;
+  switchToLight: string;
+  switchToDark: string;
 };
 
 export const DEFAULT_STICKY_NOTES_MESSAGES: StickyNotesMessages = {
@@ -66,6 +68,8 @@ export const DEFAULT_STICKY_NOTES_MESSAGES: StickyNotesMessages = {
   delete: 'Delete',
   confirmDelete: 'Confirm delete',
   cancel: 'Cancel',
+  switchToLight: 'Switch to light mode',
+  switchToDark: 'Switch to dark mode',
 };
 
 export const COLOR_LABEL_KEYS = [
