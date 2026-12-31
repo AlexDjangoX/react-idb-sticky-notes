@@ -39,6 +39,15 @@ npm run dev
 
 `npm run dev` opens the Vite playground in `demo/`.
 
+## Publish
+
+```bash
+npm login
+npm publish --access public
+```
+
+GitHub Actions also publishes when you push a `v*` tag, if the repo has an `NPM_TOKEN` secret.
+
 ## What this is not
 
 This package does not sync across devices. Exam / question-answer sticky notes from other apps are out of scope.
