@@ -2,13 +2,47 @@
 
 Draggable, resizable sticky notes for React. Notes persist in **IndexedDB** in the visitor's browser — nothing is sent to a server.
 
-Type in a note, click away, and **markdown** (plain-text marks like `**bold**`) turns into formatted text. Hover icons for native tooltips — no extra UI kit.
+Type in a note, click away, and **markdown** (plain-text marks like `**bold**`) turns into formatted text. Hover icons show the package’s own tooltips (not native `title` tips).
 
 ## Install
 
 ```bash
 npm install react-idb-sticky-notes
 ```
+
+**Peer dependencies:** React **18 or later** and React DOM **18 or later**. Install `react` and `react-dom` in the host app; they are not bundled with this package.
+
+Import the CSS **once** next to the overlay. Without it, notes and the dock have no layout or colors:
+
+```ts
+import 'react-idb-sticky-notes/styles.css';
+```
+
+TypeScript types ship with the package (`StickyNotesOverlay`, `useStickyNotes`, `StickyNotesMessages`, …). No extra `@types` package.
+
+### Next.js and SSR
+
+IndexedDB, `localStorage`, and the overlay DOM are **browser-only**. They must not run during server render.
+
+- Mount `StickyNotesProvider` and `StickyNotesOverlay` from a `'use client'` module.
+- In the App Router, if that module is pulled in from a server layout, load it with `next/dynamic` and `ssr: false`.
+- Pages Router: dynamic import with `{ ssr: false }`, or only render after `useEffect`.
+- Do not import this package from a Server Component, a Route Handler, or any file that runs at build time.
+
+Sketch:
+
+```tsx
+'use client';
+
+import dynamic from 'next/dynamic';
+
+const StickyNotesHost = dynamic(
+  () => import('./StickyNotesHost').then((mod) => mod.StickyNotesHost),
+  { ssr: false },
+);
+```
+
+`StickyNotesHost` is your client file that imports the provider, overlay, and `react-idb-sticky-notes/styles.css`.
 
 ## Usage
 
@@ -72,23 +106,148 @@ export function App() {
 }
 ```
 
-Pass a node as `launcher` to keep the package’s corner placement but swap the button.
+`StickyNotesDockToggle` only needs `StickyNotesProvider` if you pass custom `messages` (defaults work without it). `useStickyNotes` and `StickyNotesThemeToggle` always need the provider.
+
+Pass a node as `launcher` to keep the package’s corner placement but swap the button. That node is **not** wired for you — give it your own `onClick` that calls `onDockOpenChange`, and still pass `dockOpen` / `onDockOpenChange` on the overlay.
+
+Hide the launcher and drive the dock from your own controls (toggle + add). Keep `dockOpen` in the host and pass it to the overlay. `useStickyNotes()` must run under `StickyNotesProvider`:
+
+```tsx
+import { useState } from 'react';
+import {
+  StickyNotesProvider,
+  StickyNotesOverlay,
+  useStickyNotes,
+} from 'react-idb-sticky-notes';
+
+function NotesChrome({
+  dockOpen,
+  onDockOpenChange,
+}: {
+  dockOpen: boolean;
+  onDockOpenChange: (open: boolean) => void;
+}) {
+  const { addNote } = useStickyNotes();
+
+  return (
+    <>
+      <button type="button" onClick={() => onDockOpenChange(!dockOpen)}>
+        {dockOpen ? 'Hide notes' : 'Show notes'}
+      </button>
+      <button
+        type="button"
+        onClick={() => {
+          onDockOpenChange(true);
+          void addNote();
+        }}
+      >
+        Add note
+      </button>
+    </>
+  );
+}
+
+export function App() {
+  const [dockOpen, setDockOpen] = useState(false);
+
+  return (
+    <StickyNotesProvider databaseName="my-app-sticky-notes">
+      <NotesChrome dockOpen={dockOpen} onDockOpenChange={setDockOpen} />
+      <StickyNotesOverlay
+        launcher={false}
+        dockOpen={dockOpen}
+        onDockOpenChange={setDockOpen}
+      />
+    </StickyNotesProvider>
+  );
+}
+```
+
+When you omit `dockOpen`, the overlay keeps its own open state and **starts open**. Closing the dock hides the panel only; notes already on the canvas stay visible until you hide or delete them.
+
+The overlay is `position: fixed` over the viewport at `z-index: 9999`. Host chrome you want clickable above notes (modals, your own FAB) needs a higher z-index, or to live outside the overlay’s stacking context.
 
 ### `StickyNotesProvider` props
 
-- `databaseName` (required) — IndexedDB database name. Use a name unique to your app so notes do not collide with other sites on the same origin.
+- `databaseName` (required) — IndexedDB database name. Use a name unique to your app so notes do not collide with other sites on the same origin. The store is `notes` at schema version `1` and **requires** a `scopeId` index. Do not reuse an existing database that is not this schema; the package does not bump the version for you.
 - `scopeId` (optional, default `"default"`) — partition inside the store. Pass a user id to keep profiles separate on a shared device.
-- `messages` (optional) — partial English-string overrides for labels and aria text.
+- `messages` (optional) — `Partial<StickyNotesMessages>`. Missing keys fall back to `DEFAULT_STICKY_NOTES_MESSAGES` (English).
 - `themeMode` / `onThemeModeChange` (optional) — controlled `'light' | 'dark' | 'system'`. Omit both to let the package own the mode.
 - `defaultThemeMode` (optional, default `"system"`) — uncontrolled starting mode.
 - `onResolvedThemeChange` (optional) — `'light' | 'dark'` after system preference is applied.
 - `themeStorageKey` (optional) — localStorage key (default `react-idb-sticky-notes-theme`). Pass `null` to skip persistence.
 
+Changing `databaseName` or `scopeId` remounts the session (notes reload for that pair).
+
+### `messages` keys
+
+Pass any subset. `createdAt` is a template: keep the `{date}` placeholder (it is replaced with a short date).
+
+| Key | Default |
+| --- | --- |
+| `showNotes` | Show Notes |
+| `hideNotes` | Hide Notes |
+| `toggleNotes` | Open notes dock |
+| `addNote` | Add Note |
+| `addNoteError` | Could not create sticky note |
+| `typePlaceholder` | Type your note here... |
+| `dockTitle` | Sticky notes |
+| `dockAriaLabel` | Sticky notes list — drag to reposition |
+| `dockEmpty` | No notes yet. Add one to get started. |
+| `closeDock` | Close notes dock |
+| `showAll` | Show all |
+| `hideAll` | Hide all |
+| `showNote` | Show note on canvas |
+| `hideNote` | Hide note from canvas |
+| `deleteNote` | Delete note |
+| `editNoteContent` | Edit note |
+| `previewNoteContent` | Preview note |
+| `copyNoteContent` | Copy note to clipboard |
+| `copiedNoteContent` | Note copied to clipboard |
+| `copyFailed` | Could not copy note |
+| `untitledNote` | Untitled note |
+| `createdAt` | Created `{date}` |
+| `resizeNote` | Resize note |
+| `selectColorYellow` | Select yellow color |
+| `selectColorGreen` | Select green color |
+| `selectColorBlue` | Select blue color |
+| `selectColorPink` | Select pink color |
+| `selectColorPurple` | Select purple color |
+| `selectColorOrange` | Select orange color |
+| `delete` | Delete |
+| `confirmDelete` | Confirm delete |
+| `cancel` | Cancel |
+| `switchToLight` | Switch to light mode |
+| `switchToDark` | Switch to dark mode |
+
+Import `DEFAULT_STICKY_NOTES_MESSAGES` if you want to spread and override a few keys.
+
 ### `StickyNotesOverlay` props
 
-- `dockOpen` / `onDockOpenChange` (optional) — controlled dock. Omit both for an internal open state. The launcher still toggles either way.
-- `launcherPosition` (optional, default `"bottom-right"`) — `"bottom-right" | "bottom-left" | "top-right" | "top-left"`.
-- `launcher` (optional) — omit for the built-in button. `false` hides it so you can use your own control (or `StickyNotesDockToggle`). A React node replaces the button in the chosen corner.
+- `dockOpen` / `onDockOpenChange` (optional) — controlled dock. Omit both for an internal open state (default **open**). The launcher still toggles either way. If you pass `dockOpen`, you must update it from `onDockOpenChange` (including when the dock’s own close control fires).
+- `launcherPosition` (optional, default `"bottom-right"`) — `"bottom-right" | "bottom-left" | "top-right" | "top-left"`. Positions the built-in button **or** a custom `launcher` node. It does **not** move the dock panel.
+- `launcher` (optional) — omit (or `true`) for the built-in button. `false` or `null` hides it so you can use your own control (or `StickyNotesDockToggle`). A React node replaces the button in the chosen corner.
+
+### Dock panel (not the launcher)
+
+The **dock** is the list of notes. The **launcher** is the round button that opens it. They are separate.
+
+- Drag the panel (not its buttons) to move it. Arrow keys also nudge it when the panel is focused; Shift increases the step.
+- There is **no API and no overlay prop** to set the dock’s starting position.
+- First visit (nothing in storage) uses `{ top: 120, left: 24 }`.
+- After a drag, the spot is written to `localStorage` under **`sticky-notes-dock-position`** as `{ top, left }` numbers, and reused on later visits on that origin.
+- Clearing that key restores the default. The key is global per origin — not per `databaseName` or `scopeId`.
+- Closing the dock does not move or delete notes.
+
+### `StickyNotesDockToggle` props
+
+Use this when `launcher={false}` and you still want the packaged round button, placed yourself. Render it under `StickyNotesProvider` if you override `messages`.
+
+- `open` (required) — whether the dock is open (`boolean`).
+- `onOpenChange` (required) — `(open: boolean) => void`. Called with the next open state when the button is clicked.
+- `className` (optional) — extra classes on the button.
+
+`StickyNotesThemeToggle` takes only optional `className`.
 
 ## Markdown (what to type in a note)
 
@@ -162,7 +321,17 @@ function AddRecipeNote() {
 }
 ```
 
-`useStickyNotes()` must run under `StickyNotesProvider`. It also exposes `notes`, `updateNote`, `deleteNote`, `toggleNoteVisibility`, `showAllNotes`, `hideAllNotes`, and `focusNote`.
+`useStickyNotes()` **must** run under `StickyNotesProvider`. Outside it, the hook throws. It returns:
+
+- `notes` — `StickyNoteData[]` for this `databaseName` + `scopeId` (newest first). Each note has `id`, `content`, `color`, `position: { top, left }`, `size: { width, height }`, `visible`, `createdAt`, `updatedAt`.
+- `focusedNoteId` — id of the note in focus, or `null`.
+- `loadNotes()` — loads from IndexedDB. The provider already calls this on mount. After a **successful** load, further calls are a no-op. You rarely need to call it yourself.
+- `addNote({ content }?)` — creates a note (`content` defaults to `""`). Returns the new id, or `null` if the write failed or the tree unmounted.
+- `updateNote(note)` — persist a full `StickyNoteData` (position, size, color, content, visibility). Returns `false` if the write failed.
+- `deleteNote(id)`
+- `toggleNoteVisibility(id)` / `setNoteVisibility(id, visible)` — hidden notes stay in the dock and in IndexedDB; they are not shown on the canvas.
+- `showAllNotes()` / `hideAllNotes()`
+- `focusNote(id, { revealIfHidden }?)` — focus a note; pass `revealIfHidden: true` to show it if it was hidden.
 
 ## Light and dark
 
@@ -186,9 +355,25 @@ function AppHeader() {
 }
 ```
 
-Or use `StickyNotesThemeToggle`, or listen with `onThemeModeChange` / `onResolvedThemeChange`. Do not run a second theme library that also writes `class="dark"` on `<html>`.
+`useStickyNotesTheme()` also throws outside the provider. It returns `mode` (`light` / `dark` / `system`), `resolvedMode` (`light` / `dark`), and `setMode`.
+
+Or use `StickyNotesThemeToggle`, or listen with `onThemeModeChange` / `onResolvedThemeChange`.
+
+If the host already owns `<html class="dark">` (for example **next-themes**), pass the host theme in and skip package persistence so the two do not fight:
+
+```tsx
+<StickyNotesProvider
+  databaseName="my-app-sticky-notes"
+  themeMode={theme === 'light' || theme === 'dark' || theme === 'system' ? theme : 'system'}
+  themeStorageKey={null}
+>
+```
+
+Do not let a second library also write `class="dark"` on `<html>` unless the package is in that controlled mode.
 
 ## Scripts
+
+These are for developing **this package**, not for apps that depend on it:
 
 ```bash
 npm test
@@ -200,4 +385,8 @@ npm run dev
 
 ## Limits
 
-Notes live only in that browser (and origin). They do not sync across devices or user accounts.
+Notes live only in that browser (and origin). They do not sync across devices, tabs in real time, or user accounts. A second tab sees new notes after it reloads (or remounts the provider).
+
+Private / quota-restricted storage can fail writes; `addNote` then returns `null`.
+
+The dock position key (`sticky-notes-dock-position`) and the default theme key (`react-idb-sticky-notes-theme`) are origin-wide `localStorage` keys, independent of `databaseName`.

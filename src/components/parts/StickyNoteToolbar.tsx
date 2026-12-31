@@ -1,9 +1,11 @@
 import { Eye, EyeOff, NotepadText, PencilLine } from 'lucide-react';
 
 import { useStickyNotesMessages } from '../../i18n/MessagesContext';
+import { cn } from '../../lib/cn';
 import {
-  STICKY_CHROME_ICON_BUTTON_CLASS,
-  STICKY_CHROME_ICON_GLYPH_CLASS,
+  STICKY_NOTE_HEADER_ACTION_BUTTON_CLASS,
+  STICKY_NOTE_HEADER_ACTION_GLYPH_CLASS,
+  STICKY_NOTE_HEADER_ISLAND_CLASS,
 } from '../../model/constants';
 import { ConfirmDelete } from '../../ui/ConfirmDelete';
 import { IconButton } from '../../ui/IconButton';
@@ -32,7 +34,7 @@ export function StickyNoteToolbar({
 
   return (
     <div
-      className="flex shrink-0 items-center gap-0.5"
+      className={cn(STICKY_NOTE_HEADER_ISLAND_CLASS, 'gap-0.5')}
       onPointerDown={(event) => event.stopPropagation()}
     >
       {hasContent && (
@@ -52,12 +54,18 @@ export function StickyNoteToolbar({
                 ? messages.editNoteContent
                 : messages.previewNoteContent
             }
-            className={STICKY_CHROME_ICON_BUTTON_CLASS}
+            className={STICKY_NOTE_HEADER_ACTION_BUTTON_CLASS}
           >
             {showContentPreview ? (
-              <PencilLine className={STICKY_CHROME_ICON_GLYPH_CLASS} />
+              <PencilLine
+                className={STICKY_NOTE_HEADER_ACTION_GLYPH_CLASS}
+                strokeWidth={2.25}
+              />
             ) : (
-              <NotepadText className={STICKY_CHROME_ICON_GLYPH_CLASS} />
+              <NotepadText
+                className={STICKY_NOTE_HEADER_ACTION_GLYPH_CLASS}
+                strokeWidth={2.25}
+              />
             )}
           </IconButton>
         </>
@@ -68,17 +76,24 @@ export function StickyNoteToolbar({
         aria-label={isVisible ? messages.hideNote : messages.showNote}
         tooltip={isVisible ? messages.hideNote : messages.showNote}
         aria-pressed={isVisible}
-        className={STICKY_CHROME_ICON_BUTTON_CLASS}
+        className={STICKY_NOTE_HEADER_ACTION_BUTTON_CLASS}
       >
         {isVisible ? (
-          <Eye className={STICKY_CHROME_ICON_GLYPH_CLASS} />
+          <Eye
+            className={STICKY_NOTE_HEADER_ACTION_GLYPH_CLASS}
+            strokeWidth={2.25}
+          />
         ) : (
-          <EyeOff className={STICKY_CHROME_ICON_GLYPH_CLASS} />
+          <EyeOff
+            className={STICKY_NOTE_HEADER_ACTION_GLYPH_CLASS}
+            strokeWidth={2.25}
+          />
         )}
       </IconButton>
       <ConfirmDelete
         onConfirm={onDelete}
         testId="sticky-note-delete"
+        className="!rounded-full"
       />
     </div>
   );

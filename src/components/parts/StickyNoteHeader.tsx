@@ -1,7 +1,7 @@
 import type { Ref } from 'react';
 
 import { cn } from '../../lib/cn';
-import { STICKY_CHROME_HEADER_CLASS } from '../../model/constants';
+import { STICKY_NOTE_HEADER_CLASS } from '../../model/constants';
 import { StickyNoteColorPicker } from './StickyNoteColorPicker';
 import { StickyNoteToolbar } from './StickyNoteToolbar';
 
@@ -35,8 +35,8 @@ export function StickyNoteHeader({
       ref={dragHandleRef}
       data-testid="sticky-note-header"
       className={cn(
-        STICKY_CHROME_HEADER_CLASS,
-        'shrink-0 cursor-grab touch-none px-2 py-1.5 whitespace-nowrap active:cursor-grabbing',
+        STICKY_NOTE_HEADER_CLASS,
+        'shrink-0 cursor-grab touch-none active:cursor-grabbing',
       )}
     >
       <StickyNoteColorPicker

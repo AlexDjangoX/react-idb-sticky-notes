@@ -11,7 +11,7 @@ export const STICKY_HEADER_HEIGHT = 60;
 export const STICKY_CONTROLS_HEIGHT = 60;
 export const STICKY_MIN_SIZE = 150;
 /**
- * Header is color well + copy + edit + visibility + delete (size-7 buttons).
+ * Header is palette capsule + copy + edit + visibility + delete at size-7.
  * Narrower than this clips the trash icon.
  */
 export const STICKY_MIN_WIDTH = 280;
@@ -36,7 +36,7 @@ export const STICKY_NOTE_ERROR = {
   quota: 'Storage quota exceeded',
 } as const;
 
-/** Dock panel and note shell — one chrome language. */
+/** Dock panel — frosted window chrome. Notes do not use this fill. */
 export const STICKY_CHROME_SURFACE_CLASS =
   'overflow-hidden rounded-xl border border-gray-200 bg-white/95 shadow-xl backdrop-blur-sm dark:border-gray-700 dark:bg-gray-900/95';
 
@@ -47,5 +47,33 @@ export const STICKY_CHROME_ICON_BUTTON_CLASS = 'size-7 shrink-0 p-0';
 
 export const STICKY_CHROME_ICON_GLYPH_CLASS = 'size-3.5';
 
-export const STICKY_CHROME_COPIED_ICON_BUTTON_CLASS =
-  'text-emerald-600 dark:text-emerald-400';
+/**
+ * Note card: same radius, border and shadow as the dock. Paper fill comes from
+ * the selected pastel so the header is not a white title bar on a colored body.
+ */
+export const STICKY_NOTE_SURFACE_CLASS =
+  'overflow-hidden rounded-xl border border-gray-200 shadow-xl dark:border-gray-700';
+
+/**
+ * Toolbar on the paper. Frosted so it shares the dock's chrome language while
+ * the note still reads as one colored object.
+ */
+export const STICKY_NOTE_HEADER_CLASS =
+  'flex items-center justify-between gap-2 border-b border-black/10 bg-white/45 px-3 py-2 backdrop-blur-sm dark:border-black/15 dark:bg-white/30';
+
+/** Equal-height capsules for the palette and the action cluster. */
+export const STICKY_NOTE_HEADER_ISLAND_CLASS =
+  'flex h-8 shrink-0 items-center rounded-full bg-white/75 px-1.5 ring-1 ring-black/10 dark:bg-white/55 dark:ring-black/10';
+
+/**
+ * One muted ink for copy / edit / visibility. `IconButton` defaults to
+ * rounded-md gray hover; `!` beats that without a Tailwind merge helper.
+ * Delete stays the shared danger control.
+ */
+export const STICKY_NOTE_HEADER_ACTION_BUTTON_CLASS =
+  'size-7 shrink-0 rounded-full p-0 !rounded-full !text-gray-600 hover:!bg-black/10 hover:!text-gray-900 dark:!text-gray-800 dark:hover:!bg-black/10 dark:hover:!text-gray-950';
+
+export const STICKY_NOTE_HEADER_ACTION_GLYPH_CLASS = 'size-3.5 shrink-0';
+
+export const STICKY_NOTE_HEADER_COPIED_ACTION_CLASS =
+  '!text-emerald-600 hover:!text-emerald-700 dark:!text-emerald-700 dark:hover:!text-emerald-800';

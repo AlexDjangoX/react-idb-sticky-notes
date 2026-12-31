@@ -3,8 +3,8 @@ import { motion } from 'framer-motion';
 import { useStickyNote } from '../hooks/useStickyNote';
 import { cn } from '../lib/cn';
 import {
-  STICKY_CHROME_SURFACE_CLASS,
   STICKY_MIN_WIDTH,
+  STICKY_NOTE_SURFACE_CLASS,
 } from '../model/constants';
 import { StickyNoteContentArea } from './parts/StickyNoteContentArea';
 import { StickyNoteHeader } from './parts/StickyNoteHeader';
@@ -58,7 +58,8 @@ export function StickyNote({
       layout={false}
       className={cn(
         'sticky-note absolute flex flex-col',
-        STICKY_CHROME_SURFACE_CLASS,
+        STICKY_NOTE_SURFACE_CLASS,
+        localNote.color,
         isFocused && 'ring-2 ring-amber-400/70 dark:ring-amber-500/50',
       )}
       onPointerDown={() => onActivate?.()}

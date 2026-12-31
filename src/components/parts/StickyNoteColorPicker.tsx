@@ -1,7 +1,10 @@
 import { COLOR_LABEL_KEYS } from '../../i18n/messages';
 import { useStickyNotesMessages } from '../../i18n/MessagesContext';
 import { cn } from '../../lib/cn';
-import { STICKY_NOTE_COLOR_CLASSES } from '../../model/constants';
+import {
+  STICKY_NOTE_COLOR_CLASSES,
+  STICKY_NOTE_HEADER_ISLAND_CLASS,
+} from '../../model/constants';
 import { Tooltip } from '../../ui/Tooltip';
 
 const colors = [...STICKY_NOTE_COLOR_CLASSES];
@@ -19,7 +22,7 @@ export function StickyNoteColorPicker({
 
   return (
     <div
-      className="flex shrink-0 items-center gap-1 rounded-md bg-gray-100 px-1.5 py-1 dark:bg-gray-800"
+      className={cn(STICKY_NOTE_HEADER_ISLAND_CLASS, 'gap-1.5')}
       data-testid="sticky-note-color-row"
       onPointerDown={(event) => event.stopPropagation()}
     >
@@ -33,11 +36,9 @@ export function StickyNoteColorPicker({
               aria-label={messages[COLOR_LABEL_KEYS[index]!]}
               aria-pressed={selected}
               className={cn(
-                'size-3 rounded-full',
+                'size-3 rounded-full transition-transform duration-200 hover:scale-110 motion-reduce:transition-none motion-reduce:hover:scale-100',
                 color,
-                selected
-                  ? 'ring-2 ring-gray-700 ring-offset-1 ring-offset-gray-100 dark:ring-gray-200 dark:ring-offset-gray-800'
-                  : 'ring-1 ring-black/10 opacity-80 hover:opacity-100 dark:ring-white/20',
+                selected && 'ring-2 ring-gray-400 dark:ring-gray-500',
               )}
               onClick={() => onColorChange(color)}
             />
