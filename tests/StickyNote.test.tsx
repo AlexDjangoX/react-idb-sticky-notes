@@ -129,7 +129,7 @@ describe("StickyNote", () => {
     expect(note).toHaveStyle({ width: "200px" });
     expect(note.style.minWidth).toBe("");
     expect(screen.getByTestId("sticky-note-header")).toHaveClass(
-      "risn:flex-wrap",
+      "risn:flex-nowrap",
     );
   });
 });
