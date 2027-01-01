@@ -1,8 +1,5 @@
 import { normalizeStickyNote } from "../src/geometry/normalizeStickyNote";
-import {
-  STICKY_DEFAULT_WIDTH,
-  STICKY_MIN_WIDTH,
-} from "../src/model/constants";
+import { STICKY_DEFAULT_WIDTH, STICKY_MIN_WIDTH } from "../src/model/constants";
 
 describe("normalizeStickyNote", () => {
   it("fills defaults for missing fields", () => {

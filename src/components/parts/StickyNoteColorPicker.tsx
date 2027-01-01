@@ -45,7 +45,8 @@ export function StickyNoteColorPicker({
               className={cn(
                 "risn:size-3 risn:rounded-full risn:transition-transform risn:duration-200 risn:hover:scale-110 risn:motion-reduce:transition-none risn:motion-reduce:hover:scale-100",
                 stickyNoteColorClass(color),
-                selected && "risn:ring-2 risn:ring-gray-400 risn:dark:ring-gray-500",
+                selected &&
+                  "risn:ring-2 risn:ring-gray-400 risn:dark:ring-gray-500",
               )}
               onClick={() => onColorChange(color)}
             />

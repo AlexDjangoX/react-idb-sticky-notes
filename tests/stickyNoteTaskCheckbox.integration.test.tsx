@@ -5,13 +5,11 @@ import { StickyNoteContentArea } from "../src/components/parts/StickyNoteContent
 import { StickyNotesMessagesProvider } from "../src/i18n/MessagesContext";
 import { SAMPLE_NOTE_MARKDOWN } from "../demo/sampleNoteMarkdown";
 
-function PreviewHost({
-  initial,
-}: {
-  initial: string;
-}) {
+function PreviewHost({ initial }: { initial: string }) {
   const [content, setContent] = useState(initial);
-  const textareaRef = { current: null } as RefObject<HTMLTextAreaElement | null>;
+  const textareaRef = {
+    current: null,
+  } as RefObject<HTMLTextAreaElement | null>;
 
   return (
     <StickyNotesMessagesProvider>
@@ -40,7 +38,9 @@ describe("sticky note task checkbox integration", () => {
 
     fireEvent.click(box);
     await waitFor(() => {
-      expect(screen.getByTestId("host-content")).toHaveTextContent("- [x] Todo only");
+      expect(screen.getByTestId("host-content")).toHaveTextContent(
+        "- [x] Todo only",
+      );
     });
     expect(screen.getByRole("checkbox")).toBeChecked();
   });

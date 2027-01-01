@@ -1,4 +1,7 @@
-import { STICKY_CHROME_SURFACE_CLASS, STICKY_HEADER_HEIGHT } from "../model/constants";
+import {
+  STICKY_CHROME_SURFACE_CLASS,
+  STICKY_HEADER_HEIGHT,
+} from "../model/constants";
 import { useStickyNotesHostConfig } from "../session/hostConfig";
 import { useStickyNotes } from "../session/stickyNotesContext";
 import {
@@ -32,9 +35,7 @@ export function StickyNotesDock({ open, onOpenChange }: StickyNotesDockProps) {
   return (
     <div
       hidden={!open}
-      className={
-        open ? "risn:pointer-events-auto" : "risn:pointer-events-none"
-      }
+      className={open ? "risn:pointer-events-auto" : "risn:pointer-events-none"}
       data-testid="sticky-notes-dock"
       aria-hidden={!open}
     >

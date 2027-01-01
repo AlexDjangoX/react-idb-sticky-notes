@@ -61,7 +61,9 @@ describe("useStickyNotesController", () => {
   });
 
   it("reports storage errors through onStorageError", async () => {
-    const consoleError = vi.spyOn(console, "error").mockImplementation(() => {});
+    const consoleError = vi
+      .spyOn(console, "error")
+      .mockImplementation(() => {});
     const onStorageError = vi.fn();
     const store = {
       list: async () => {
@@ -73,7 +75,12 @@ describe("useStickyNotesController", () => {
     };
 
     renderHook(() =>
-      useStickyNotesController("controller-test-db", "guest", store, onStorageError),
+      useStickyNotesController(
+        "controller-test-db",
+        "guest",
+        store,
+        onStorageError,
+      ),
     );
 
     await waitFor(() => {

@@ -14,10 +14,7 @@ import { useStickyNotesTheme } from "../theme/StickyNotesThemeProvider";
 import { StickyNotesDockToggle } from "./StickyNotesDockToggle";
 
 export type StickyNotesLauncherPosition =
-  | "bottom-right"
-  | "bottom-left"
-  | "top-right"
-  | "top-left";
+  "bottom-right" | "bottom-left" | "top-right" | "top-left";
 
 const LAUNCHER_POSITION_CLASS: Record<StickyNotesLauncherPosition, string> = {
   "bottom-right": "risn:right-4 risn:bottom-4",

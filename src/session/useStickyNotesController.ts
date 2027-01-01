@@ -9,10 +9,7 @@ import {
 
 import { computeNewNotePosition } from "../geometry/computeNewNotePosition";
 import { normalizeStickyNote } from "../geometry/normalizeStickyNote";
-import {
-  STICKY_DEFAULT_SIZE,
-  STICKY_DEFAULT_WIDTH,
-} from "../model/constants";
+import { STICKY_DEFAULT_SIZE, STICKY_DEFAULT_WIDTH } from "../model/constants";
 import type { StickyNoteData } from "../model/types";
 import {
   applyOptimisticNoteUpdate,

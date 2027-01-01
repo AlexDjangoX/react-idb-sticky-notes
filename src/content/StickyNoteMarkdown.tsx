@@ -41,7 +41,8 @@ const ON_LIGHT = {
   em: "risn:text-purple-600 risn:italic",
   code: "risn:rounded-sm risn:bg-purple-100 risn:px-1.5 risn:py-0.5 risn:font-mono risn:text-xs risn:text-purple-800",
   pre: "risn:my-2 risn:overflow-x-auto risn:rounded-lg risn:border risn:border-gray-200 risn:bg-gray-100 risn:p-3 risn:text-xs risn:text-gray-900",
-  tableWrap: "risn:my-3 risn:overflow-x-auto risn:rounded-lg risn:border risn:border-gray-300",
+  tableWrap:
+    "risn:my-3 risn:overflow-x-auto risn:rounded-lg risn:border risn:border-gray-300",
   thead: "risn:bg-purple-100",
   tbody: "risn:divide-y risn:divide-gray-200",
   tr: "risn:hover:bg-black/5",
@@ -118,89 +119,85 @@ const MarkdownEngine = lazy(async () => {
   }: EngineProps) {
     const components = useMemo<Components>(
       () => ({
-            h1: ({ children }) => <h1 className={ON_LIGHT.h1}>{children}</h1>,
-            h2: ({ children }) => <h2 className={ON_LIGHT.h2}>{children}</h2>,
-            h3: ({ children }) => <h3 className={ON_LIGHT.h3}>{children}</h3>,
-            h4: ({ children }) => <h4 className={ON_LIGHT.h4}>{children}</h4>,
-            p: ({ children }) => <p className={TIGHT.p}>{children}</p>,
-            ul: ({ children }) => <ul className={TIGHT.ul}>{children}</ul>,
-            ol: ({ children }) => <ol className={TIGHT.ol}>{children}</ol>,
-            li: ({
-              children,
-              node,
-              id,
-            }: MarkdownElementProps & { id?: string }) => {
-              const taskLine = isTaskListItemNode(node)
-                ? node?.position?.start?.line
-                : undefined;
-              const listItem = (
-                <li id={id} className={TIGHT.li}>
-                  {children}
-                </li>
-              );
-              if (taskLine === undefined) return listItem;
-              return (
-                <MarkdownTaskLineContext.Provider value={taskLine}>
-                  {listItem}
-                </MarkdownTaskLineContext.Provider>
-              );
-            },
-            strong: ({ children }) => (
-              <strong className={ON_LIGHT.strong}>{children}</strong>
-            ),
-            em: ({ children }) => <em className={ON_LIGHT.em}>{children}</em>,
-            code: ({ children }) => (
-              <code className={ON_LIGHT.code}>{children}</code>
-            ),
-            pre: ({ children }) => (
-              <pre className={ON_LIGHT.pre}>{children}</pre>
-            ),
-            table: ({ children }) => (
-              <div className={ON_LIGHT.tableWrap}>
-                <table className="risn:min-w-full risn:border-collapse risn:text-xs">
-                  {children}
-                </table>
-              </div>
-            ),
-            thead: ({ children }) => (
-              <thead className={ON_LIGHT.thead}>{children}</thead>
-            ),
-            tbody: ({ children }) => (
-              <tbody className={ON_LIGHT.tbody}>{children}</tbody>
-            ),
-            tr: ({ children }) => <tr className={ON_LIGHT.tr}>{children}</tr>,
-            th: ({ children }) => <th className={ON_LIGHT.th}>{children}</th>,
-            td: ({ children }) => <td className={ON_LIGHT.td}>{children}</td>,
-            hr: () => <hr className={ON_LIGHT.hr} />,
-            blockquote: ({ children }) => (
-              <blockquote className={ON_LIGHT.blockquote}>
-                {children}
-              </blockquote>
-            ),
-            a: MarkdownLink,
-            img: ({ src, alt }) => (
-              <img
-                src={src}
-                alt={alt ?? ""}
-                referrerPolicy="no-referrer"
-                className="risn:my-1.5 risn:block risn:h-auto risn:max-h-16 risn:max-w-full risn:rounded-sm"
-              />
-            ),
-            input: (inputProps: ComponentProps<"input">) => {
-              if (!isMarkdownTaskCheckboxProps(inputProps)) {
-                const { type, ...rest } = inputProps;
-                return <input type={type} {...rest} />;
-              }
-              return (
-                <MarkdownTaskCheckbox
-                  checked={Boolean(inputProps.checked)}
-                  sourceContent={sourceContent}
-                  displayContent={displayContent}
-                  onContentChange={onContentChange}
-                />
-              );
-            },
-          }),
+        h1: ({ children }) => <h1 className={ON_LIGHT.h1}>{children}</h1>,
+        h2: ({ children }) => <h2 className={ON_LIGHT.h2}>{children}</h2>,
+        h3: ({ children }) => <h3 className={ON_LIGHT.h3}>{children}</h3>,
+        h4: ({ children }) => <h4 className={ON_LIGHT.h4}>{children}</h4>,
+        p: ({ children }) => <p className={TIGHT.p}>{children}</p>,
+        ul: ({ children }) => <ul className={TIGHT.ul}>{children}</ul>,
+        ol: ({ children }) => <ol className={TIGHT.ol}>{children}</ol>,
+        li: ({
+          children,
+          node,
+          id,
+        }: MarkdownElementProps & { id?: string }) => {
+          const taskLine = isTaskListItemNode(node)
+            ? node?.position?.start?.line
+            : undefined;
+          const listItem = (
+            <li id={id} className={TIGHT.li}>
+              {children}
+            </li>
+          );
+          if (taskLine === undefined) return listItem;
+          return (
+            <MarkdownTaskLineContext.Provider value={taskLine}>
+              {listItem}
+            </MarkdownTaskLineContext.Provider>
+          );
+        },
+        strong: ({ children }) => (
+          <strong className={ON_LIGHT.strong}>{children}</strong>
+        ),
+        em: ({ children }) => <em className={ON_LIGHT.em}>{children}</em>,
+        code: ({ children }) => (
+          <code className={ON_LIGHT.code}>{children}</code>
+        ),
+        pre: ({ children }) => <pre className={ON_LIGHT.pre}>{children}</pre>,
+        table: ({ children }) => (
+          <div className={ON_LIGHT.tableWrap}>
+            <table className="risn:min-w-full risn:border-collapse risn:text-xs">
+              {children}
+            </table>
+          </div>
+        ),
+        thead: ({ children }) => (
+          <thead className={ON_LIGHT.thead}>{children}</thead>
+        ),
+        tbody: ({ children }) => (
+          <tbody className={ON_LIGHT.tbody}>{children}</tbody>
+        ),
+        tr: ({ children }) => <tr className={ON_LIGHT.tr}>{children}</tr>,
+        th: ({ children }) => <th className={ON_LIGHT.th}>{children}</th>,
+        td: ({ children }) => <td className={ON_LIGHT.td}>{children}</td>,
+        hr: () => <hr className={ON_LIGHT.hr} />,
+        blockquote: ({ children }) => (
+          <blockquote className={ON_LIGHT.blockquote}>{children}</blockquote>
+        ),
+        a: MarkdownLink,
+        img: ({ src, alt }) => (
+          <img
+            src={src}
+            alt={alt ?? ""}
+            referrerPolicy="no-referrer"
+            className="risn:my-1.5 risn:block risn:h-auto risn:max-h-16 risn:max-w-full risn:rounded-sm"
+          />
+        ),
+        input: (inputProps: ComponentProps<"input">) => {
+          if (!isMarkdownTaskCheckboxProps(inputProps)) {
+            const { type, ...rest } = inputProps;
+            return <input type={type} {...rest} />;
+          }
+          return (
+            <MarkdownTaskCheckbox
+              checked={Boolean(inputProps.checked)}
+              sourceContent={sourceContent}
+              displayContent={displayContent}
+              onContentChange={onContentChange}
+            />
+          );
+        },
+      }),
       [displayContent, onContentChange, sourceContent],
     );
 

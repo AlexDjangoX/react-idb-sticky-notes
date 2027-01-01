@@ -20,7 +20,11 @@ const StickyNotesChromeContext = createContext<StickyNotesChromeApi | null>(
   null,
 );
 
-export function StickyNotesChromeProvider({ children }: { children: ReactNode }) {
+export function StickyNotesChromeProvider({
+  children,
+}: {
+  children: ReactNode;
+}) {
   const [zIndex, setZIndexState] = useState(STICKY_NOTES_DEFAULT_Z_INDEX);
   const [portalNode, setPortalNode] = useState<HTMLElement | null>(null);
 

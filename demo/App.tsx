@@ -23,47 +23,29 @@ function syncPageTheme(scheme: StickyNotesColorScheme) {
 }
 
 const DEMO_CREATE_NOTE_LABEL = "Markdown Gallery";
-const REMEMBER_AI_NOTE = "Remember AI can write markdown for you";
 
-let rememberAiNoteSeeded = false;
+let leftoverRememberAiNotesCleared = false;
 
 function DemoPage() {
-  const { addNote, deleteNote, notes, loadNotes, updateNote } =
-    useStickyNotes();
+  const { addNote, deleteNote, notes, loadNotes } = useStickyNotes();
   const [dockOpen, setDockOpen] = useState(true);
-  const [notesReady, setNotesReady] = useState(false);
   const [launcherPosition, setLauncherPosition] =
     useState<StickyNotesLauncherPosition>("bottom-right");
   const [showLauncher, setShowLauncher] = useState(true);
 
   useEffect(() => {
-    let cancelled = false;
-    void loadNotes().then(() => {
-      if (!cancelled) setNotesReady(true);
-    });
-    return () => {
-      cancelled = true;
-    };
+    void loadNotes();
   }, [loadNotes]);
 
   useEffect(() => {
-    if (!notesReady || rememberAiNoteSeeded) return;
-    rememberAiNoteSeeded = true;
-    const matches = notes.filter((note) =>
-      note.content.includes(REMEMBER_AI_NOTE),
-    );
-    const [keep, ...extras] = matches;
-    for (const extra of extras) {
-      void deleteNote(extra.id);
+    if (leftoverRememberAiNotesCleared || notes.length === 0) return;
+    leftoverRememberAiNotesCleared = true;
+    for (const note of notes) {
+      if (note.content.includes("Remember AI can write markdown for you")) {
+        void deleteNote(note.id);
+      }
     }
-    if (!keep) {
-      void addNote({ content: REMEMBER_AI_NOTE });
-      return;
-    }
-    if (keep.content !== REMEMBER_AI_NOTE) {
-      void updateNote({ ...keep, content: REMEMBER_AI_NOTE });
-    }
-  }, [addNote, deleteNote, notes, notesReady, updateNote]);
+  }, [deleteNote, notes]);
 
   return (
     <div className="min-h-screen bg-slate-100 p-8 dark:bg-slate-950">
@@ -92,6 +74,9 @@ function DemoPage() {
       >
         {DEMO_CREATE_NOTE_LABEL}
       </button>
+      <p className="mt-2 max-w-xl text-slate-600 dark:text-slate-400">
+        * <em>Remember AI can write markdown for you</em>
+      </p>
       <p className="mt-1 max-w-xl text-sm text-slate-600 dark:text-slate-400">
         <a
           href="https://www.markdownguide.org/"
@@ -118,39 +103,39 @@ function DemoPage() {
         >
           Open dock
         </button>
-          <label className="flex cursor-pointer items-center gap-2 text-sm text-slate-700 dark:text-slate-300">
-            <input
-              type="checkbox"
-              checked={showLauncher}
-              onChange={(event) => setShowLauncher(event.target.checked)}
-            />
-            Built-in launcher
-          </label>
-          <label className="flex cursor-pointer items-center gap-2 text-sm text-slate-700 dark:text-slate-300">
-            Corner
-            <select
-              className="cursor-pointer appearance-none rounded-lg border border-slate-300 bg-white py-1.5 pl-3 pr-9 text-sm text-slate-800 shadow-sm hover:border-slate-400 hover:bg-slate-50 dark:border-slate-600 dark:bg-slate-900 dark:text-slate-100 dark:hover:border-slate-500 dark:hover:bg-slate-800 [--demo-chevron:url('data:image/svg+xml,%3Csvg%20xmlns=%27http://www.w3.org/2000/svg%27%20fill=%27none%27%20viewBox=%270%200%2024%2024%27%20stroke=%27%23334155%27%20stroke-width=%272%27%3E%3Cpath%20stroke-linecap=%27round%27%20stroke-linejoin=%27round%27%20d=%27m6%209%206%206%206-6%27/%3E%3C/svg%3E')] dark:[--demo-chevron:url('data:image/svg+xml,%3Csvg%20xmlns=%27http://www.w3.org/2000/svg%27%20fill=%27none%27%20viewBox=%270%200%2024%2024%27%20stroke=%27%23cbd5e1%27%20stroke-width=%272%27%3E%3Cpath%20stroke-linecap=%27round%27%20stroke-linejoin=%27round%27%20d=%27m6%209%206%206%206-6%27/%3E%3C/svg%3E')]"
-              style={{
-                backgroundImage: "var(--demo-chevron)",
-                backgroundRepeat: "no-repeat",
-                backgroundSize: "12px 12px",
-                backgroundPosition: "right 0.75rem center",
-              }}
-              value={launcherPosition}
-              onChange={(event) =>
-                setLauncherPosition(
-                  event.target.value as StickyNotesLauncherPosition,
-                )
-              }
-            >
-              {LAUNCHER_POSITIONS.map((position) => (
-                <option key={position} value={position}>
-                  {position}
-                </option>
-              ))}
-            </select>
-          </label>
-        </div>
+        <label className="flex cursor-pointer items-center gap-2 text-sm text-slate-700 dark:text-slate-300">
+          <input
+            type="checkbox"
+            checked={showLauncher}
+            onChange={(event) => setShowLauncher(event.target.checked)}
+          />
+          Built-in launcher
+        </label>
+        <label className="flex cursor-pointer items-center gap-2 text-sm text-slate-700 dark:text-slate-300">
+          Corner
+          <select
+            className="cursor-pointer appearance-none rounded-lg border border-slate-300 bg-white py-1.5 pl-3 pr-9 text-sm text-slate-800 shadow-sm hover:border-slate-400 hover:bg-slate-50 dark:border-slate-600 dark:bg-slate-900 dark:text-slate-100 dark:hover:border-slate-500 dark:hover:bg-slate-800 [--demo-chevron:url('data:image/svg+xml,%3Csvg%20xmlns=%27http://www.w3.org/2000/svg%27%20fill=%27none%27%20viewBox=%270%200%2024%2024%27%20stroke=%27%23334155%27%20stroke-width=%272%27%3E%3Cpath%20stroke-linecap=%27round%27%20stroke-linejoin=%27round%27%20d=%27m6%209%206%206%206-6%27/%3E%3C/svg%3E')] dark:[--demo-chevron:url('data:image/svg+xml,%3Csvg%20xmlns=%27http://www.w3.org/2000/svg%27%20fill=%27none%27%20viewBox=%270%200%2024%2024%27%20stroke=%27%23cbd5e1%27%20stroke-width=%272%27%3E%3Cpath%20stroke-linecap=%27round%27%20stroke-linejoin=%27round%27%20d=%27m6%209%206%206%206-6%27/%3E%3C/svg%3E')]"
+            style={{
+              backgroundImage: "var(--demo-chevron)",
+              backgroundRepeat: "no-repeat",
+              backgroundSize: "12px 12px",
+              backgroundPosition: "right 0.75rem center",
+            }}
+            value={launcherPosition}
+            onChange={(event) =>
+              setLauncherPosition(
+                event.target.value as StickyNotesLauncherPosition,
+              )
+            }
+          >
+            {LAUNCHER_POSITIONS.map((position) => (
+              <option key={position} value={position}>
+                {position}
+              </option>
+            ))}
+          </select>
+        </label>
+      </div>
       <StickyNotesOverlay
         dockOpen={dockOpen}
         onDockOpenChange={setDockOpen}

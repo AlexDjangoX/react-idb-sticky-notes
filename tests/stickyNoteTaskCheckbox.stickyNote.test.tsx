@@ -44,9 +44,9 @@ describe("StickyNote gallery task checkboxes with dnd-kit", () => {
       expect(third).toBeChecked();
     });
     await waitFor(() => {
-      expect(screen.getByTestId("sticky-note-content-preview")).toHaveTextContent(
-        "Review on a narrow note",
-      );
+      expect(
+        screen.getByTestId("sticky-note-content-preview"),
+      ).toHaveTextContent("Review on a narrow note");
     });
   });
 });

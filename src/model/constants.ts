@@ -32,7 +32,8 @@ export const STICKY_CHROME_SURFACE_CLASS =
 export const STICKY_CHROME_HEADER_CLASS =
   "risn:flex risn:items-center risn:justify-between risn:gap-2 risn:border-b risn:border-gray-200 risn:dark:border-gray-700";
 
-export const STICKY_CHROME_ICON_BUTTON_CLASS = "risn:size-7 risn:shrink-0 risn:p-0";
+export const STICKY_CHROME_ICON_BUTTON_CLASS =
+  "risn:size-7 risn:shrink-0 risn:p-0";
 
 export const STICKY_CHROME_ICON_GLYPH_CLASS = "risn:size-3.5";
 
