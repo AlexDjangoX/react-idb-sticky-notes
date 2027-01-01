@@ -287,31 +287,63 @@ Click the note to edit. Click outside it, or the notepad icon, to see the format
 
 A heading or list must sit at the **start of a line**. `**bold**` can sit in the middle of a sentence.
 
-Paste this into a note to try several marks at once:
+The demo **Markdown Gallery** button seeds a note with this:
 
-```md
-# Shopping
+````md
+# Markdown gallery
 
-Get **milk** and _bread_.
+A compact tour of common syntax.[^1] Package listing: [react-idb-sticky-notes on npm](https://www.npmjs.com/package/react-idb-sticky-notes).
 
-## Steps
+| Element  | Example                                                     | Notes              |
+| -------- | ----------------------------------------------------------- | ------------------ |
+| Emphasis | **bold**, _italic_                                          | Can nest           |
+| Strike   | ~~removed~~                                                 | GFM                |
+| Code     | `map()`                                                     | Fenced block below |
+| Link     | [npm](https://www.npmjs.com/package/react-idb-sticky-notes) | Opens in a new tab |
 
-1. Walk to the shop
-2. Buy the `semi-skimmed` carton
-3. Come back
+## Headings
 
-- eggs
-- butter
+### Level 3
 
-| Item | Qty |
-| ---- | --- |
-| milk | 1   |
-| eggs | 6   |
+#### Level 4
 
-> Don't forget the receipt.
+Mix **bold**, _italic_, _**both**_, and ~~strikethrough~~ in one sentence, plus `inline code` such as `Array.prototype.map`.
 
-Read the [recipe](https://example.com).
+```js
+function greet(name) {
+  return `hello, ${name}`;
+}
 ```
+
+> Blockquotes can carry a short aside.
+>
+> They may span more than one paragraph.
+
+---
+
+## Lists
+
+1. First ordered item
+2. Second ordered item
+   1. Nested ordered item
+3. Third ordered item
+
+- Unordered item
+- Another item
+  - Nested unordered item
+
+Task list:
+
+- [x] Write the outline
+- [x] Add a table near the top
+- [ ] Review on a narrow note
+
+See the [npm package page](https://www.npmjs.com/package/react-idb-sticky-notes) and the [Markdown guide](https://www.markdownguide.org/).
+
+![Markdown logo](markdown-logo.svg)
+
+[^1]: Footnotes are part of GitHub Flavored Markdown. Support depends on the renderer.
+````
 
 Plain sentences with no marks stay plain. A lone `**word**` still becomes bold after you click away.
 
