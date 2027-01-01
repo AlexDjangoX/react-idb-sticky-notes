@@ -260,6 +260,36 @@ describe("StickyNote", () => {
     expect(onDelete).toHaveBeenCalledWith("to-delete");
   });
 
+  it("marks the focused note without an inline 1-based z-index", () => {
+    const note = createStickyNote();
+    const { rerender } = render(
+      <StickyNote
+        note={note}
+        onUpdate={async () => true}
+        onDelete={() => undefined}
+        onToggleVisibility={() => undefined}
+      />,
+    );
+    const card = screen.getByTestId("sticky-note");
+    expect(card).toHaveClass("sticky-note");
+    expect(card).not.toHaveClass("sticky-note-focused");
+    expect(card.style.zIndex).toBe("");
+
+    rerender(
+      <StickyNote
+        note={note}
+        onUpdate={async () => true}
+        onDelete={() => undefined}
+        onToggleVisibility={() => undefined}
+        isFocused
+      />,
+    );
+    expect(screen.getByTestId("sticky-note")).toHaveClass(
+      "sticky-note-focused",
+    );
+    expect(screen.getByTestId("sticky-note").style.zIndex).toBe("");
+  });
+
   it("persists a larger size after resize", async () => {
     defineViewport(1200, 900);
     const note = createStickyNote({

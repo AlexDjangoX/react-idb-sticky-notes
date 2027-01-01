@@ -7,7 +7,6 @@ export type StickyNoteProps = {
   onToggleVisibility: () => void;
   onActivate?: (id: string) => void;
   isFocused?: boolean;
-  stackZIndex?: number;
   exiting?: boolean;
 };
 

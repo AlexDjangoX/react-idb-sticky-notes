@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="84" height="16" viewBox="0 0 84 16" role="img" aria-label="Color dots">
+  <circle cx="8" cy="8" r="5.5" fill="#fde047" stroke="#ca8a04" stroke-width="1"/>
+  <circle cx="22" cy="8" r="5.5" fill="#86efac" stroke="#16a34a" stroke-width="1"/>
+  <circle cx="36" cy="8" r="5.5" fill="#93c5fd" stroke="#2563eb" stroke-width="1"/>
+  <circle cx="50" cy="8" r="5.5" fill="#f9a8d4" stroke="#db2777" stroke-width="1"/>
+  <circle cx="64" cy="8" r="5.5" fill="#d8b4fe" stroke="#7c3aed" stroke-width="1"/>
+  <circle cx="78" cy="8" r="5.5" fill="#fdba74" stroke="#ea580c" stroke-width="1"/>
+</svg>

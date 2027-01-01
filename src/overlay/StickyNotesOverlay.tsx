@@ -9,6 +9,10 @@ import {
   STICKY_NOTES_DEFAULT_Z_INDEX,
   stickyNotesChromeClassName,
 } from "../theme/colorScheme";
+import {
+  markdownColorsToStyle,
+  useStickyNotesMarkdownColors,
+} from "../theme/markdownColors";
 import { useStickyNotesChrome } from "../theme/StickyNotesChrome";
 import { useStickyNotesTheme } from "../theme/StickyNotesThemeProvider";
 import { StickyNotesDockToggle } from "./StickyNotesDockToggle";
@@ -53,8 +57,10 @@ export type StickyNotesOverlayProps = {
    */
   launcher?: ReactNode;
   /**
-   * Stacking for the overlay, notes, launcher, and tooltips.
+   * Stacking for the overlay, notes, dock, launcher, and tooltips.
    * Default `40` so typical host dialogs (`z-50`) stay on top.
+   * Notes sit at +1, the focused note at +2, the dock at +3,
+   * the launcher at +4, and tooltips at +5.
    */
   zIndex?: number;
 };
@@ -74,6 +80,7 @@ export function StickyNotesOverlay({
 }: StickyNotesOverlayProps = {}) {
   const { resolvedMode } = useStickyNotesTheme();
   const { setZIndex } = useStickyNotesChrome();
+  const markdownColors = useStickyNotesMarkdownColors();
   const [uncontrolledOpen, setUncontrolledOpen] = useState(true);
   const isControlled = dockOpenProp !== undefined;
   const dockOpen = isControlled ? dockOpenProp : uncontrolledOpen;
@@ -100,6 +107,7 @@ export function StickyNotesOverlay({
   const overlayStyle = {
     "--risn-z-overlay": String(zIndex),
     colorScheme: resolvedMode,
+    ...markdownColorsToStyle(markdownColors),
   } as CSSProperties;
 
   return (

@@ -17,6 +17,25 @@ describe("StickyNoteMarkdown", () => {
     expect(screen.getByText("italic").tagName).toBe("EM");
     expect(screen.getByRole("list")).toBeInTheDocument();
     expect(screen.getByText("milk")).toBeInTheDocument();
+    expect(screen.getByTestId("sticky-note-markdown")).toHaveAttribute(
+      "data-risn-md",
+    );
+    expect(
+      screen.getByRole("heading", { level: 1, name: "Title" }).className,
+    ).not.toMatch(/purple/);
+  });
+
+  it("keeps heading levels free of gray body classes", async () => {
+    render(
+      <StickyNoteMarkdown
+        content={"# One\n\n## Two\n\n### Three\n\n#### Four"}
+      />,
+    );
+
+    for (const level of [1, 2, 3, 4] as const) {
+      const heading = await screen.findByRole("heading", { level });
+      expect(heading.className).not.toMatch(/gray/);
+    }
   });
 
   it("renders a GFM table", async () => {
@@ -29,6 +48,20 @@ describe("StickyNoteMarkdown", () => {
     expect(await screen.findByRole("table")).toBeInTheDocument();
     expect(screen.getByText("Person")).toBeInTheDocument();
     expect(screen.getByText("rozstrzygnę")).toBeInTheDocument();
+    expect(screen.getByText("Person").className).not.toMatch(/purple/);
+  });
+
+  it("does not draw disc bullets on GFM task lists", async () => {
+    render(
+      <StickyNoteMarkdown
+        content={"- [ ] Todo"}
+        onContentChange={() => undefined}
+      />,
+    );
+
+    await screen.findByRole("checkbox");
+    expect(screen.getByRole("list").className).toMatch(/list-none/);
+    expect(screen.getByRole("listitem").className).toMatch(/list-none/);
   });
 
   it("provides source line positions on task checkboxes", async () => {

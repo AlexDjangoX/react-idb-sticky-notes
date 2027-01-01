@@ -183,7 +183,7 @@ The compiled CSS is prefixed (`risn:`) and does **not** include Tailwind Preflig
 
 Theme is scoped to package chrome (`.risn-root` / `.risn-dark` on the overlay and tooltip portal). The package never writes `dark` or `color-scheme` on `<html>`. Use `onResolvedThemeChange` if the page should follow, or pass `themeMode` + `themeStorageKey={null}` when the host already owns document theme (for example next-themes).
 
-Stacking defaults to **`z-index: 40`** (`--risn-z-overlay`, with notes, launcher, and tooltips at +1/+2/+3) so typical Radix/shadcn dialogs (`z-50`) stay on top. Pass `zIndex` on `StickyNotesOverlay` when notes should sit above host UI.
+Stacking defaults to **`z-index: 40`** (`--risn-z-overlay`). Notes sit at +1, the focused note at +2, the dock at +3, the launcher at +4, and tooltips at +5, so typical Radix/shadcn dialogs (`z-50`) stay on top. Pass `zIndex` on `StickyNotesOverlay` when notes should sit above host UI.
 
 localStorage keys are namespaced by `databaseName`: `react-idb-sticky-notes:${databaseName}:theme` and `react-idb-sticky-notes:${databaseName}:dock-position`. Older un-namespaced keys are read once and copied over.
 
@@ -197,6 +197,7 @@ localStorage keys are namespaced by `databaseName`: `react-idb-sticky-notes:${da
 - `onResolvedThemeChange` (optional) — `'light' | 'dark'` after system preference is applied. Use this if the **host page** should follow the notes theme (toggle `html` class yourself). The package never writes `dark` on `<html>`.
 - `themeStorageKey` (optional) — localStorage key (default `react-idb-sticky-notes:${databaseName}:theme`). Pass `null` to skip persistence.
 - `onStorageError` (optional) — `(error: Error) => void` when IndexedDB load/save/delete fails. `StickyNotesQuotaError` is exported for quota.
+- `markdownColors` (optional) — see [Markdown colors](#markdown-colors).
 
 Changing `databaseName` or `scopeId` remounts the session (notes reload for that pair).
 
@@ -252,7 +253,7 @@ Import `DEFAULT_STICKY_NOTES_MESSAGES` if you want to spread and override a few 
 - `dockOpen` / `onDockOpenChange` (optional) — controlled dock. Omit both for an internal open state (default **open**). The launcher still toggles either way. If you pass `dockOpen`, you must update it from `onDockOpenChange` (including when the dock’s own close control fires).
 - `launcherPosition` (optional, default `"bottom-right"`) — a corner (`"bottom-right" | "bottom-left" | "top-right" | "top-left"`) or `{ top: number; left: number }` in CSS pixels from the overlay’s top-left. Positions the built-in button **or** a custom `launcher` node. It does **not** move the dock panel.
 - `launcher` (optional) — omit (or `true`) for the built-in button. `false` or `null` hides it so you can use your own control (or `StickyNotesDockToggle`). A React node replaces the button in the chosen corner.
-- `zIndex` (optional, default `40`) — sets `--risn-z-overlay` for the overlay, notes, launcher, and tooltips. Raise it if notes must sit above host chrome.
+- `zIndex` (optional, default `40`) — sets `--risn-z-overlay` for the overlay, notes, dock, launcher, and tooltips (notes +1, focused note +2, dock +3, launcher +4, tooltips +5). Raise it if notes must sit above host chrome.
 
 ### Dock panel (not the launcher)
 
@@ -296,7 +297,7 @@ Click the note to edit. Click outside it, or the notepad icon, to see the format
 
 A heading or list must sit at the **start of a line**. `**bold**` can sit in the middle of a sentence.
 
-The demo **Markdown Gallery** button seeds a note with this:
+The live demo seeds a how-to note whenever IndexedDB has no notes (toolbar icons, drag, recolor, dock, gallery, demo controls). A hard refresh keeps that note, or creates it again if the store is empty. The **Markdown Gallery** button adds a syntax tour with this:
 
 ````md
 # Markdown gallery
@@ -356,6 +357,8 @@ See the [npm package page](https://www.npmjs.com/package/react-idb-sticky-notes)
 
 Plain sentences with no marks stay plain. A lone `**word**` still becomes bold after you click away.
 
+Headings and table headers render in purple unless you set [Markdown colors](#markdown-colors).
+
 ### Seed a note from your app
 
 ```tsx
@@ -390,6 +393,39 @@ function AddRecipeNote() {
 - `toggleNoteVisibility(id)` / `setNoteVisibility(id, visible)` — hidden notes stay in the dock and in IndexedDB; they are not shown on the canvas.
 - `showAllNotes()` / `hideAllNotes()`
 - `focusNote(id, { revealIfHidden }?)` — focus a note; pass `revealIfHidden: true` to show it if it was hidden.
+
+## Markdown colors
+
+Headings stay a different color from body copy. Headings and table headers default to **purple**; body text defaults to **gray**. That ink is a host theme, not a per-note picker.
+
+Pass CSS color strings on `StickyNotesProvider`:
+
+```tsx
+<StickyNotesProvider
+  databaseName="my-app-sticky-notes"
+  markdownColors={{ heading: "#0f766e", text: "#1e293b" }}
+>
+```
+
+| Key       | What it colors                                  |
+| --------- | ----------------------------------------------- |
+| `heading` | `h1`–`h4` and table header text                 |
+| `text`    | Body copy, lists, table cells, bold, and quotes |
+| `accent`  | Links, italic, inline code, and quote bars      |
+
+Omit `accent` and it follows `heading` (not `text`). Omit `text` and body stays `#111827`. Omit `heading` and headings stay `#7e22ce`.
+
+The same tokens apply to the markdown help popover. Note paper color (yellow, green, …) is unchanged. The live demo keeps Cycle colors and the hex fields in **Demo controls**.
+
+Or set the CSS variables on package roots (`.risn-root` is on the overlay and the tooltip portal):
+
+```css
+.risn-root {
+  --risn-md-heading: #0f766e;
+  --risn-md-text: #1e293b;
+  --risn-md-accent: #0f766e; /* optional; defaults to heading */
+}
+```
 
 ## Light and dark
 

@@ -133,6 +133,9 @@ describe("StickyNotesOverlay dock", () => {
     expect(overlay.style.getPropertyValue("--risn-z-overlay")).toBe("80");
     expect(overlay).toHaveClass("risn-root");
     expect(document.documentElement).not.toHaveClass("risn-root");
+    expect(
+      screen.getByTestId("sticky-notes-dock").querySelector(".risn-dock"),
+    ).not.toBeNull();
   });
 
   it("namespaces dock position by databaseName and migrates the legacy key", async () => {
@@ -148,5 +151,38 @@ describe("StickyNotesOverlay dock", () => {
         ),
       ).toBe(JSON.stringify({ top: 88, left: 42 }));
     });
+  });
+});
+
+describe("StickyNotesOverlay markdown colors", () => {
+  beforeEach(async () => {
+    await resetStickyNotesDbCacheForTests();
+    await deleteIndexedDb("overlay-md-colors");
+  });
+
+  it("applies markdownColors to the overlay and tooltip portal", () => {
+    render(
+      <StickyNotesProvider
+        databaseName="overlay-md-colors"
+        defaultThemeMode="light"
+        themeStorageKey={null}
+        markdownColors={{
+          heading: "#0f766e",
+          text: "#1e293b",
+          accent: "#115e59",
+        }}
+      >
+        <StickyNotesOverlay />
+      </StickyNotesProvider>,
+    );
+
+    const overlay = screen.getByTestId("sticky-notes-overlay");
+    const portal = screen.getByTestId("sticky-notes-portal-root");
+    expect(overlay.style.getPropertyValue("--risn-md-heading")).toBe("#0f766e");
+    expect(overlay.style.getPropertyValue("--risn-md-text")).toBe("#1e293b");
+    expect(overlay.style.getPropertyValue("--risn-md-accent")).toBe("#115e59");
+    expect(portal.style.getPropertyValue("--risn-md-heading")).toBe("#0f766e");
+    expect(portal.style.getPropertyValue("--risn-md-text")).toBe("#1e293b");
+    expect(portal.style.getPropertyValue("--risn-md-accent")).toBe("#115e59");
   });
 });

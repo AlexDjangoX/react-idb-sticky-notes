@@ -34,7 +34,7 @@ export type AddStickyNoteOptions = {
 export type StickyNotesApi = {
   notes: StickyNoteData[];
   focusedNoteId: string | null;
-  loadNotes: () => Promise<void>;
+  loadNotes: () => Promise<StickyNoteData[]>;
   addNote: (options?: AddStickyNoteOptions) => Promise<string | null>;
   updateNote: (updatedNote: StickyNoteData) => Promise<boolean>;
   deleteNote: (id: string) => Promise<void>;
@@ -61,7 +61,7 @@ export function useStickyNotesController(
   const [notes, setNotes] = useState<StickyNoteData[]>([]);
   const [focusedNoteId, setFocusedNoteId] = useState<string | null>(null);
   const notesLoadedRef = useRef(false);
-  const loadInFlightRef = useRef<Promise<void> | null>(null);
+  const loadInFlightRef = useRef<Promise<StickyNoteData[]> | null>(null);
   const notesRef = useRef(notes);
   const mountedRef = useRef(true);
   const onStorageErrorRef = useRef(onStorageError);
@@ -84,18 +84,20 @@ export function useStickyNotesController(
   }, [databaseName, scopeId]);
 
   const loadNotes = useCallback(() => {
-    if (notesLoadedRef.current) return Promise.resolve();
+    if (notesLoadedRef.current) return Promise.resolve(notesRef.current);
     if (loadInFlightRef.current) return loadInFlightRef.current;
 
     const pending = (async () => {
       try {
         const loaded = await store.list(scopeId);
-        if (!mountedRef.current) return;
+        if (!mountedRef.current) return loaded;
         notesLoadedRef.current = true;
         notesRef.current = loaded;
         setNotes(loaded);
+        return loaded;
       } catch (error) {
         reportError(error);
+        return notesRef.current;
       }
     })();
 

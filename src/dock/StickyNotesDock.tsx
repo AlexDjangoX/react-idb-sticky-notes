@@ -44,7 +44,7 @@ export function StickyNotesDock({ open, onOpenChange }: StickyNotesDockProps) {
         storageKey={stickyNotesDockStorageKey(databaseName)}
         legacyStorageKey={STICKY_NOTES_LEGACY_DOCK_STORAGE_KEY}
         headerHeight={STICKY_HEADER_HEIGHT}
-        className={`risn:w-84 risn:max-w-[calc(100vw-2rem)] risn:min-w-0 ${STICKY_CHROME_SURFACE_CLASS}`}
+        className={`risn-dock risn:w-84 risn:max-w-[calc(100vw-2rem)] risn:min-w-0 ${STICKY_CHROME_SURFACE_CLASS}`}
         ariaLabel={messages.dockAriaLabel}
       >
         <div className="risn:flex risn:w-full risn:min-w-0 risn:flex-col risn:overflow-hidden">

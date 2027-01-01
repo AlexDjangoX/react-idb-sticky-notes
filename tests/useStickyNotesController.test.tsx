@@ -12,6 +12,18 @@ describe("useStickyNotesController", () => {
     await deleteIndexedDb("controller-test-db");
   });
 
+  it("returns the current list from loadNotes", async () => {
+    const { result } = renderHook(() =>
+      useStickyNotesController("controller-test-db", "guest"),
+    );
+
+    let loaded: unknown;
+    await act(async () => {
+      loaded = await result.current.loadNotes();
+    });
+    expect(loaded).toEqual([]);
+  });
+
   it("creates a note in IndexedDB and lists it after reload", async () => {
     const { result, unmount } = renderHook(() =>
       useStickyNotesController("controller-test-db", "guest"),

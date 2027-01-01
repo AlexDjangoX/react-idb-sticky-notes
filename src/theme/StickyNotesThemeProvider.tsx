@@ -23,6 +23,10 @@ import {
   type StickyNotesThemeMode,
 } from "./colorScheme";
 import {
+  markdownColorsToStyle,
+  useStickyNotesMarkdownColors,
+} from "./markdownColors";
+import {
   StickyNotesChromeProvider,
   useStickyNotesChrome,
 } from "./StickyNotesChrome";
@@ -107,9 +111,11 @@ function StickyNotesThemeInner({
     [mode, resolvedMode, setMode],
   );
 
+  const markdownColors = useStickyNotesMarkdownColors();
   const portalStyle = {
     "--risn-z-overlay": String(chrome.zIndex),
     colorScheme: resolvedMode,
+    ...markdownColorsToStyle(markdownColors),
   } as CSSProperties;
 
   return (

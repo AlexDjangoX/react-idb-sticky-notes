@@ -73,14 +73,31 @@ export function createStickyNoteMarkdownComponents({
     h3: ({ children }) => <h3 className={MARKDOWN_ON_LIGHT.h3}>{children}</h3>,
     h4: ({ children }) => <h4 className={MARKDOWN_ON_LIGHT.h4}>{children}</h4>,
     p: ({ children }) => <p className={MARKDOWN_TIGHT.p}>{children}</p>,
-    ul: ({ children }) => <ul className={MARKDOWN_TIGHT.ul}>{children}</ul>,
+    ul: ({ children, className }) => (
+      <ul
+        className={cn(
+          MARKDOWN_TIGHT.ul,
+          className,
+          className?.includes("contains-task-list") &&
+            "risn:list-none risn:pl-1",
+        )}
+      >
+        {children}
+      </ul>
+    ),
     ol: ({ children }) => <ol className={MARKDOWN_TIGHT.ol}>{children}</ol>,
     li: ({ children, node, id }: MarkdownElementProps & { id?: string }) => {
       const taskLine = isTaskListItemNode(node)
         ? node?.position?.start?.line
         : undefined;
       const listItem = (
-        <li id={id} className={MARKDOWN_TIGHT.li}>
+        <li
+          id={id}
+          className={cn(
+            MARKDOWN_TIGHT.li,
+            taskLine !== undefined && "risn:list-none",
+          )}
+        >
           {children}
         </li>
       );
@@ -108,9 +125,7 @@ export function createStickyNoteMarkdownComponents({
         </table>
       </div>
     ),
-    thead: ({ children }) => (
-      <thead className={MARKDOWN_ON_LIGHT.thead}>{children}</thead>
-    ),
+    thead: ({ children }) => <thead>{children}</thead>,
     tbody: ({ children }) => (
       <tbody className={MARKDOWN_ON_LIGHT.tbody}>{children}</tbody>
     ),
@@ -129,7 +144,7 @@ export function createStickyNoteMarkdownComponents({
         src={src}
         alt={alt ?? ""}
         referrerPolicy="no-referrer"
-        className="risn:my-1.5 risn:block risn:h-auto risn:max-h-16 risn:max-w-full risn:rounded-sm"
+        className="risn:my-0.5 risn:inline-block risn:h-auto risn:max-h-16 risn:max-w-full risn:rounded-sm risn:align-middle"
       />
     ),
     input: (inputProps: ComponentProps<"input">) => {

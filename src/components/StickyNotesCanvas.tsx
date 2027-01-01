@@ -9,7 +9,6 @@ const STICKY_NOTE_EXIT_MS = 200;
 type StickyNotesCanvasItemProps = {
   note: StickyNoteData;
   isFocused: boolean;
-  stackZIndex: number;
   exiting?: boolean;
   onUpdate: (updatedNote: StickyNoteData) => Promise<boolean>;
   onDelete: (id: string) => void;
@@ -17,18 +16,9 @@ type StickyNotesCanvasItemProps = {
   onActivate: (id: string) => void;
 };
 
-function stickyNoteStackZIndex(
-  indexFromNewest: number,
-  noteCount: number,
-  isFocused: boolean,
-): number {
-  return isFocused ? noteCount + 1 : noteCount - indexFromNewest;
-}
-
 const StickyNotesCanvasItem = memo(function StickyNotesCanvasItem({
   note,
   isFocused,
-  stackZIndex,
   exiting = false,
   onUpdate,
   onDelete,
@@ -42,7 +32,6 @@ const StickyNotesCanvasItem = memo(function StickyNotesCanvasItem({
   return (
     <StickyNote
       note={note}
-      stackZIndex={stackZIndex}
       exiting={exiting}
       onUpdate={onUpdate}
       onDelete={onDelete}
@@ -109,17 +98,12 @@ export function StickyNotesCanvas() {
 
   return (
     <>
-      {displayNotes.map((note, index) => (
+      {displayNotes.map((note) => (
         <StickyNotesCanvasItem
           key={note.id}
           note={note}
           exiting={exitingIds.has(note.id)}
           isFocused={!exitingIds.has(note.id) && focusedNoteId === note.id}
-          stackZIndex={stickyNoteStackZIndex(
-            index,
-            displayNotes.length,
-            !exitingIds.has(note.id) && focusedNoteId === note.id,
-          )}
           onUpdate={updateNote}
           onDelete={deleteNote}
           onToggleVisibility={toggleNoteVisibility}

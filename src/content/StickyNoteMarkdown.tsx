@@ -40,6 +40,7 @@ const MarkdownEngine = lazy(async () => {
     return (
       <div
         data-testid="sticky-note-markdown"
+        data-risn-md=""
         className={MARKDOWN_WRAPPER_CLASS}
       >
         <Markdown remarkPlugins={[remarkGfm]} components={components}>
@@ -54,7 +55,11 @@ const MarkdownEngine = lazy(async () => {
 
 function MarkdownFallback({ content }: { content: string }) {
   return (
-    <div data-testid="sticky-note-markdown" className={MARKDOWN_WRAPPER_CLASS}>
+    <div
+      data-testid="sticky-note-markdown"
+      data-risn-md=""
+      className={MARKDOWN_WRAPPER_CLASS}
+    >
       <div className="risn:whitespace-pre-wrap">{content}</div>
     </div>
   );

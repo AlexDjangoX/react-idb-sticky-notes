@@ -29,7 +29,6 @@ export function StickyNote({
   onToggleVisibility,
   onActivate,
   isFocused = false,
-  stackZIndex,
   exiting = false,
 }: StickyNoteProps) {
   const activate = () => onActivate?.(note.id);
@@ -81,6 +80,7 @@ export function StickyNote({
         stickyNoteColorClass(localNote.color),
         playEnter && !exiting && "sticky-note-enter",
         exiting && "sticky-note-exit",
+        isFocused && "sticky-note-focused",
         isFocused &&
           "risn:ring-2 risn:ring-amber-400/70 risn:dark:ring-amber-500/50",
       )}
@@ -100,7 +100,6 @@ export function StickyNote({
         cursor: "default",
         pointerEvents: exiting ? "none" : "auto",
         ...(isDragging && !exiting ? { opacity: 0.85 } : {}),
-        ...(stackZIndex !== undefined ? { zIndex: stackZIndex } : {}),
       }}
     >
       <StickyNoteHeader

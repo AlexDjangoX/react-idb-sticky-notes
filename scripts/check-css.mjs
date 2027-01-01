@@ -26,6 +26,14 @@ if (!css.includes(".risn\\:flex{") && !css.includes(".risn\\\\:flex{")) {
   failures.push("compiled CSS is missing the risn:flex utility");
 }
 
+if (
+  !css.includes("--risn-z-note") ||
+  !css.includes("--risn-z-dock") ||
+  !css.includes("sticky-note-focused")
+) {
+  failures.push("compiled CSS is missing overlay-band note stacking");
+}
+
 if (failures.length > 0) {
   console.error(`CSS isolation check failed for ${cssPath}:`);
   for (const failure of failures) console.error(`- ${failure}`);

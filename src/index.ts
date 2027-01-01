@@ -40,6 +40,12 @@ export type {
   StickyNotesColorScheme,
   StickyNotesThemeMode,
 } from "./theme/colorScheme";
+export type { StickyNotesMarkdownColors } from "./theme/markdownColors";
+export {
+  STICKY_NOTES_MARKDOWN_ACCENT_VAR,
+  STICKY_NOTES_MARKDOWN_HEADING_VAR,
+  STICKY_NOTES_MARKDOWN_TEXT_VAR,
+} from "./theme/markdownColors";
 export {
   StickyNotesThemeProvider,
   useStickyNotesTheme,

@@ -8,9 +8,15 @@ import type {
 } from "../theme/colorScheme";
 import { stickyNotesThemeStorageKey } from "../theme/colorScheme";
 import { StickyNotesThemeProvider } from "../theme/StickyNotesThemeProvider";
+import {
+  StickyNotesMarkdownColorsContext,
+  type StickyNotesMarkdownColors,
+} from "../theme/markdownColors";
 import { StickyNotesHostConfigContext } from "./hostConfig";
 import { StickyNotesContext } from "./stickyNotesContext";
 import { useStickyNotesController } from "./useStickyNotesController";
+
+const EMPTY_MARKDOWN_COLORS: StickyNotesMarkdownColors = {};
 
 export type StickyNotesProviderProps = {
   /** IndexedDB database name. Required so hosts on the same origin do not collide. */
@@ -18,6 +24,11 @@ export type StickyNotesProviderProps = {
   /** Partition inside the store (user id, guest, workspace). Defaults to `default`. */
   scopeId?: string;
   messages?: Partial<StickyNotesMessages>;
+  /**
+   * Markdown heading and accent ink. Defaults to package purple.
+   * Also overridable in CSS: `.risn-root { --risn-md-heading: navy; --risn-md-text: #111827; }`.
+   */
+  markdownColors?: StickyNotesMarkdownColors;
   children: ReactNode;
   /** Controlled theme. Omit to let the package own and persist the mode. */
   themeMode?: StickyNotesThemeMode;
@@ -61,6 +72,7 @@ export function StickyNotesProvider({
   databaseName,
   scopeId = "default",
   messages,
+  markdownColors,
   children,
   themeMode,
   defaultThemeMode,
@@ -77,24 +89,28 @@ export function StickyNotesProvider({
 
   return (
     <StickyNotesHostConfigContext.Provider value={hostConfig}>
-      <StickyNotesMessagesProvider messages={messages}>
-        <StickyNotesThemeProvider
-          mode={themeMode}
-          defaultMode={defaultThemeMode}
-          onModeChange={onThemeModeChange}
-          onResolvedModeChange={onResolvedThemeChange}
-          storageKey={resolvedThemeStorageKey}
-        >
-          <StickyNotesSession
-            key={`${databaseName}:${scopeId}`}
-            databaseName={databaseName}
-            scopeId={scopeId}
-            onStorageError={onStorageError}
+      <StickyNotesMarkdownColorsContext.Provider
+        value={markdownColors ?? EMPTY_MARKDOWN_COLORS}
+      >
+        <StickyNotesMessagesProvider messages={messages}>
+          <StickyNotesThemeProvider
+            mode={themeMode}
+            defaultMode={defaultThemeMode}
+            onModeChange={onThemeModeChange}
+            onResolvedModeChange={onResolvedThemeChange}
+            storageKey={resolvedThemeStorageKey}
           >
-            {children}
-          </StickyNotesSession>
-        </StickyNotesThemeProvider>
-      </StickyNotesMessagesProvider>
+            <StickyNotesSession
+              key={`${databaseName}:${scopeId}`}
+              databaseName={databaseName}
+              scopeId={scopeId}
+              onStorageError={onStorageError}
+            >
+              {children}
+            </StickyNotesSession>
+          </StickyNotesThemeProvider>
+        </StickyNotesMessagesProvider>
+      </StickyNotesMarkdownColorsContext.Provider>
     </StickyNotesHostConfigContext.Provider>
   );
 }

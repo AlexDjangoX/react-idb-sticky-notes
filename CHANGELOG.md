@@ -1,5 +1,18 @@
 # Changelog
 
+## 0.3.1
+
+Not yet published to npm.
+
+### Added
+
+- Markdown help cheatsheet on each note (tap/click popover, viewport-aware placement)
+- `markdownColors` on `StickyNotesProvider` (`heading`, `text`, `accent`, and `--risn-md-*` on `.risn-root`) so hosts can replace the default purple heading ink and gray body copy
+
+### Changed
+
+- Note stacking stays in the overlay band (`--risn-z-note`). The focused note is +1; the dock is +3 so it does not open under a note; the launcher and tooltips sit above that so the dock icon stays reachable
+
 ## 0.3.0
 
 Not yet published to npm. Tag `v0.3.0` to run the publish workflow.

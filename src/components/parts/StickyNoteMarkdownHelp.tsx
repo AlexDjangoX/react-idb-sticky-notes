@@ -29,7 +29,7 @@ const HELP_EXAMPLES: readonly HelpExample[] = [
     markdown: "# heading",
     resultText: "heading",
     result: (
-      <span className="risn:text-sm risn:font-bold risn:text-purple-700">
+      <span className="risn-md-heading risn:text-sm risn:font-bold">
         heading
       </span>
     ),
@@ -112,7 +112,7 @@ const HELP_EXAMPLES: readonly HelpExample[] = [
     markdown: "> quote",
     resultText: "quote",
     result: (
-      <span className="risn:border-l-2 risn:border-purple-500 risn:pl-1.5 risn:text-gray-700 risn:italic">
+      <span className="risn-md-quote risn:border-l-2 risn:pl-1.5 risn:italic">
         quote
       </span>
     ),
@@ -142,7 +142,7 @@ function MarkdownHelpCheatsheet({
   ].join("\n");
 
   return (
-    <div className="risn:grid risn:gap-2">
+    <div className="risn:grid risn:gap-2" data-risn-md="">
       <p
         data-testid="sticky-note-markdown-help-intro"
         className="risn:text-[11px] risn:leading-snug risn:text-slate-600 risn:dark:text-slate-300"
@@ -160,12 +160,12 @@ function MarkdownHelpCheatsheet({
           data-testid="sticky-note-markdown-help-table"
           className="risn:w-full risn:border-collapse risn:text-left"
         >
-          <thead className={MARKDOWN_ON_LIGHT.thead}>
+          <thead>
             <tr>
-              <th className="risn:px-2 risn:py-1 risn:font-semibold risn:text-purple-800">
+              <th className="risn:px-2 risn:py-1 risn:font-semibold">
                 {markdownCol}
               </th>
-              <th className="risn:px-2 risn:py-1 risn:font-semibold risn:text-purple-800">
+              <th className="risn:px-2 risn:py-1 risn:font-semibold">
                 {resultCol}
               </th>
             </tr>
