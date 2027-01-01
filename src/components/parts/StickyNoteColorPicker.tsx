@@ -1,13 +1,15 @@
 import { COLOR_LABEL_KEYS } from "../../i18n/messages";
 import { useStickyNotesMessages } from "../../i18n/MessagesContext";
 import { cn } from "../../lib/cn";
+import { STICKY_NOTE_HEADER_ISLAND_CLASS } from "../../model/constants";
 import {
-  STICKY_NOTE_COLOR_CLASSES,
-  STICKY_NOTE_HEADER_ISLAND_CLASS,
-} from "../../model/constants";
+  STICKY_NOTE_COLOR_TOKENS,
+  stickyNoteColorClass,
+  stickyNoteColorToken,
+} from "../../model/noteColor";
 import { Tooltip } from "../../ui/Tooltip";
 
-const colors = [...STICKY_NOTE_COLOR_CLASSES];
+const colors = [...STICKY_NOTE_COLOR_TOKENS];
 
 type StickyNoteColorPickerProps = {
   selectedColor: string;
@@ -24,7 +26,7 @@ export function StickyNoteColorPicker({
 
   return (
     <div
-      className={cn(STICKY_NOTE_HEADER_ISLAND_CLASS, "gap-1.5")}
+      className={cn(STICKY_NOTE_HEADER_ISLAND_CLASS, "risn:gap-1.5")}
       data-testid="sticky-note-color-row"
       onPointerDown={(event) => {
         event.stopPropagation();
@@ -32,7 +34,7 @@ export function StickyNoteColorPicker({
       }}
     >
       {colors.map((color, index) => {
-        const selected = selectedColor === color;
+        const selected = stickyNoteColorToken(selectedColor) === color;
         return (
           <Tooltip key={color} label={messages[COLOR_LABEL_KEYS[index]!]}>
             <button
@@ -41,9 +43,9 @@ export function StickyNoteColorPicker({
               aria-label={messages[COLOR_LABEL_KEYS[index]!]}
               aria-pressed={selected}
               className={cn(
-                "size-3 rounded-full transition-transform duration-200 hover:scale-110 motion-reduce:transition-none motion-reduce:hover:scale-100",
-                color,
-                selected && "ring-2 ring-gray-400 dark:ring-gray-500",
+                "risn:size-3 risn:rounded-full risn:transition-transform risn:duration-200 risn:hover:scale-110 risn:motion-reduce:transition-none risn:motion-reduce:hover:scale-100",
+                stickyNoteColorClass(color),
+                selected && "risn:ring-2 risn:ring-gray-400 risn:dark:ring-gray-500",
               )}
               onClick={() => onColorChange(color)}
             />

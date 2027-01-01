@@ -38,7 +38,7 @@ export function StickyNoteHeader({
       data-testid="sticky-note-header"
       className={cn(
         STICKY_NOTE_HEADER_CLASS,
-        "shrink-0 cursor-grab touch-none active:cursor-grabbing",
+        "risn:shrink-0 risn:cursor-grab risn:touch-none risn:active:cursor-grabbing",
       )}
     >
       <StickyNoteColorPicker

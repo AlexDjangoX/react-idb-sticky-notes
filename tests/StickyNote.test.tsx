@@ -1,30 +1,8 @@
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
-import type { ReactNode } from "react";
 
 import { StickyNote } from "../src/components/StickyNote";
 import { STICKY_DEFAULT_SIZE, STICKY_MIN_WIDTH } from "../src/model/constants";
 import { createStickyNote } from "./fixtures";
-
-vi.mock("framer-motion", () => ({
-  motion: {
-    div: ({
-      children,
-      initial: _initial,
-      animate: _animate,
-      exit: _exit,
-      transition: _transition,
-      layout: _layout,
-      ...props
-    }: {
-      children?: ReactNode;
-      initial?: unknown;
-      animate?: unknown;
-      exit?: unknown;
-      transition?: unknown;
-      layout?: unknown;
-    }) => <div {...props}>{children}</div>,
-  },
-}));
 
 vi.mock("@dnd-kit/react", () => ({
   useDraggable: () => ({
@@ -120,7 +98,7 @@ describe("StickyNote", () => {
     await waitFor(() => {
       expect(onUpdate).toHaveBeenCalledWith(
         expect.objectContaining({
-          color: "bg-blue-100 dark:bg-blue-300",
+          color: "blue",
         }),
       );
     });
@@ -150,6 +128,8 @@ describe("StickyNote", () => {
     const note = screen.getByTestId("sticky-note");
     expect(note).toHaveStyle({ width: "200px" });
     expect(note.style.minWidth).toBe("");
-    expect(screen.getByTestId("sticky-note-header")).toHaveClass("flex-wrap");
+    expect(screen.getByTestId("sticky-note-header")).toHaveClass(
+      "risn:flex-wrap",
+    );
   });
 });

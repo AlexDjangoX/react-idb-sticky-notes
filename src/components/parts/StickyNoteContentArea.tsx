@@ -1,5 +1,5 @@
 import type React from "react";
-import { useMemo } from "react";
+import { useLayoutEffect, useMemo, useRef } from "react";
 
 import { StickyNoteMarkdown } from "../../content/StickyNoteMarkdown";
 import { useStickyNotesMessages } from "../../i18n/MessagesContext";
@@ -13,6 +13,7 @@ type StickyNoteContentAreaProps = {
   onBlur: () => void;
   onPaste: (e: React.ClipboardEvent<HTMLTextAreaElement>) => void;
   onChange: (e: React.ChangeEvent<HTMLTextAreaElement>) => void;
+  onPreviewContentChange?: (content: string) => void;
 };
 
 export function StickyNoteContentArea({
@@ -23,21 +24,39 @@ export function StickyNoteContentArea({
   onBlur,
   onPaste,
   onChange,
+  onPreviewContentChange,
 }: StickyNoteContentAreaProps) {
   const messages = useStickyNotesMessages();
+  const previewRef = useRef<HTMLDivElement>(null);
+  const scrollTopRef = useRef<number | null>(null);
 
-  const contentPreview = useMemo(
-    () => <StickyNoteMarkdown content={content} />,
-    [content],
-  );
+  const onTaskContentChange = useMemo(() => {
+    if (!onPreviewContentChange) return undefined;
+    return (next: string) => {
+      if (previewRef.current) {
+        scrollTopRef.current = previewRef.current.scrollTop;
+      }
+      onPreviewContentChange(next);
+    };
+  }, [onPreviewContentChange]);
+
+  useLayoutEffect(() => {
+    if (scrollTopRef.current === null || !previewRef.current) return;
+    previewRef.current.scrollTop = scrollTopRef.current;
+    scrollTopRef.current = null;
+  }, [content]);
 
   if (showPreview) {
     return (
       <div
+        ref={previewRef}
         data-testid="sticky-note-content-preview"
-        className="min-h-0 flex-1 overflow-y-auto p-3 text-sm leading-relaxed text-gray-800 sm:text-base dark:text-gray-900"
+        className="risn:min-h-0 risn:flex-1 risn:touch-manipulation risn:overflow-y-auto risn:p-3 risn:text-sm risn:leading-relaxed risn:text-gray-800 risn:sm:text-base risn:dark:text-gray-900"
       >
-        {contentPreview}
+        <StickyNoteMarkdown
+          content={content}
+          onContentChange={onTaskContentChange}
+        />
       </div>
     );
   }
@@ -53,7 +72,7 @@ export function StickyNoteContentArea({
       onPaste={onPaste}
       onChange={onChange}
       aria-label={messages.typePlaceholder}
-      className="min-h-0 w-full flex-1 resize-none overflow-y-auto border-none bg-transparent p-3 text-sm leading-relaxed text-gray-800 placeholder:text-gray-500 focus:ring-0 sm:text-base dark:text-gray-900 dark:placeholder:text-gray-600"
+      className="risn:min-h-0 risn:w-full risn:flex-1 risn:resize-none risn:overflow-y-auto risn:border-none risn:bg-transparent risn:p-3 risn:text-sm risn:leading-relaxed risn:text-gray-800 risn:placeholder:text-gray-500 risn:focus:ring-0 risn:sm:text-base risn:dark:text-gray-900 risn:dark:placeholder:text-gray-600"
       placeholder={messages.typePlaceholder}
       style={{
         overflowWrap: "break-word",

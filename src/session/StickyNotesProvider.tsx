@@ -1,4 +1,4 @@
-import type { ReactNode } from "react";
+import { useMemo, type ReactNode } from "react";
 
 import { StickyNotesMessagesProvider } from "../i18n/MessagesContext";
 import type { StickyNotesMessages } from "../i18n/messages";
@@ -6,7 +6,9 @@ import type {
   StickyNotesColorScheme,
   StickyNotesThemeMode,
 } from "../theme/colorScheme";
+import { stickyNotesThemeStorageKey } from "../theme/colorScheme";
 import { StickyNotesThemeProvider } from "../theme/StickyNotesThemeProvider";
+import { StickyNotesHostConfigContext } from "./hostConfig";
 import { StickyNotesContext } from "./stickyNotesContext";
 import { useStickyNotesController } from "./useStickyNotesController";
 
@@ -24,21 +26,30 @@ export type StickyNotesProviderProps = {
   onResolvedThemeChange?: (scheme: StickyNotesColorScheme) => void;
   /**
    * localStorage key for the uncontrolled theme. Pass `null` to skip persistence.
-   * Default: `react-idb-sticky-notes-theme`.
+   * Default: `react-idb-sticky-notes:${databaseName}:theme`.
    */
   themeStorageKey?: string | null;
+  /** Called when IndexedDB load/save/delete fails. */
+  onStorageError?: (error: Error) => void;
 };
 
 function StickyNotesSession({
   databaseName,
   scopeId,
+  onStorageError,
   children,
 }: {
   databaseName: string;
   scopeId: string;
+  onStorageError?: (error: Error) => void;
   children: ReactNode;
 }) {
-  const api = useStickyNotesController(databaseName, scopeId);
+  const api = useStickyNotesController(
+    databaseName,
+    scopeId,
+    undefined,
+    onStorageError,
+  );
   return (
     <StickyNotesContext.Provider value={api}>
       {children}
@@ -56,24 +67,34 @@ export function StickyNotesProvider({
   onThemeModeChange,
   onResolvedThemeChange,
   themeStorageKey,
+  onStorageError,
 }: StickyNotesProviderProps) {
+  const hostConfig = useMemo(() => ({ databaseName }), [databaseName]);
+  const resolvedThemeStorageKey =
+    themeStorageKey === undefined
+      ? stickyNotesThemeStorageKey(databaseName)
+      : themeStorageKey;
+
   return (
-    <StickyNotesMessagesProvider messages={messages}>
-      <StickyNotesThemeProvider
-        mode={themeMode}
-        defaultMode={defaultThemeMode}
-        onModeChange={onThemeModeChange}
-        onResolvedModeChange={onResolvedThemeChange}
-        storageKey={themeStorageKey}
-      >
-        <StickyNotesSession
-          key={`${databaseName}:${scopeId}`}
-          databaseName={databaseName}
-          scopeId={scopeId}
+    <StickyNotesHostConfigContext.Provider value={hostConfig}>
+      <StickyNotesMessagesProvider messages={messages}>
+        <StickyNotesThemeProvider
+          mode={themeMode}
+          defaultMode={defaultThemeMode}
+          onModeChange={onThemeModeChange}
+          onResolvedModeChange={onResolvedThemeChange}
+          storageKey={resolvedThemeStorageKey}
         >
-          {children}
-        </StickyNotesSession>
-      </StickyNotesThemeProvider>
-    </StickyNotesMessagesProvider>
+          <StickyNotesSession
+            key={`${databaseName}:${scopeId}`}
+            databaseName={databaseName}
+            scopeId={scopeId}
+            onStorageError={onStorageError}
+          >
+            {children}
+          </StickyNotesSession>
+        </StickyNotesThemeProvider>
+      </StickyNotesMessagesProvider>
+    </StickyNotesHostConfigContext.Provider>
   );
 }

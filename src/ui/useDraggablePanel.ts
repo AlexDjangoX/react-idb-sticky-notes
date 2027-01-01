@@ -30,10 +30,30 @@ function clampPos(
   };
 }
 
+function readStoredPosition(key: string): Position | null {
+  try {
+    const saved = localStorage.getItem(key);
+    if (!saved) return null;
+    const parsed = JSON.parse(saved) as { top?: unknown; left?: unknown };
+    if (
+      typeof parsed.top === "number" &&
+      typeof parsed.left === "number" &&
+      Number.isFinite(parsed.top) &&
+      Number.isFinite(parsed.left)
+    ) {
+      return { top: parsed.top, left: parsed.left };
+    }
+  } catch {
+    // ignore
+  }
+  return null;
+}
+
 export function useDraggablePanel(
   initialPosition: Position,
   storageKey: string,
   headerHeight = 0,
+  legacyStorageKey?: string,
 ) {
   const [position, setPosition] = useState<Position>(initialPosition);
   const committedRef = useRef(initialPosition);
@@ -60,23 +80,16 @@ export function useDraggablePanel(
   );
 
   useEffect(() => {
-    try {
-      const saved = localStorage.getItem(storageKey);
-      if (!saved) return;
-      const parsed = JSON.parse(saved) as { top?: unknown; left?: unknown };
-      if (
-        typeof parsed.top === "number" &&
-        typeof parsed.left === "number" &&
-        Number.isFinite(parsed.top) &&
-        Number.isFinite(parsed.left)
-      ) {
-        committedRef.current = { top: parsed.top, left: parsed.left };
-        setPosition(committedRef.current);
-      }
-    } catch {
-      // ignore
+    const stored =
+      readStoredPosition(storageKey) ??
+      (legacyStorageKey ? readStoredPosition(legacyStorageKey) : null);
+    if (!stored) return;
+    committedRef.current = stored;
+    setPosition(stored);
+    if (legacyStorageKey && !readStoredPosition(storageKey)) {
+      savePosition(stored);
     }
-  }, [storageKey]);
+  }, [legacyStorageKey, savePosition, storageKey]);
 
   const dragRef = useCallback((el: HTMLElement | null) => {
     elementRef.current = el;

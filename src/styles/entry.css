@@ -1,4 +1,8 @@
-@import "tailwindcss";
+/* Register `base` before `utilities` so a host's Preflight cannot land
+   after our classes and wipe padding, borders, and button fills. */
+@layer theme, base, components, utilities;
+@import "tailwindcss/theme.css" layer(theme) prefix(risn);
+@import "tailwindcss/utilities.css" layer(utilities) source(none);
 @source "../";
-@custom-variant dark (&:where(.dark, .dark *));
+@custom-variant dark (&:where(.risn-dark, .risn-dark *));
 @import "./sticky.css";

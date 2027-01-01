@@ -1,4 +1,8 @@
 import { normalizeStickyNote } from "../src/geometry/normalizeStickyNote";
+import {
+  STICKY_DEFAULT_WIDTH,
+  STICKY_MIN_WIDTH,
+} from "../src/model/constants";
 
 describe("normalizeStickyNote", () => {
   it("fills defaults for missing fields", () => {
@@ -6,8 +10,17 @@ describe("normalizeStickyNote", () => {
     expect(note.id).toBe("n1");
     expect(note.content).toBe("");
     expect(note.visible).toBe(true);
-    expect(note.size.width).toBeGreaterThan(0);
+    expect(STICKY_DEFAULT_WIDTH).toBe(STICKY_MIN_WIDTH);
+    expect(note.size.width).toBe(STICKY_DEFAULT_WIDTH);
     expect(note.position.top).toBe(100);
+  });
+
+  it("maps legacy Tailwind color classes to tokens", () => {
+    const note = normalizeStickyNote({
+      id: "n-color",
+      color: "bg-blue-100 dark:bg-blue-300",
+    });
+    expect(note.color).toBe("blue");
   });
 
   it("keeps finite stored geometry", () => {

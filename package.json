@@ -1,6 +1,6 @@
 {
   "name": "react-idb-sticky-notes",
-  "version": "0.2.5",
+  "version": "0.3.0",
   "description": "Draggable, resizable sticky notes for React, persisted in IndexedDB.",
   "license": "MIT",
   "author": "AlexDjangoX",
@@ -47,7 +47,7 @@
     "dev": "vite --config demo/vite.config.ts",
     "build:demo": "vite build --config demo/vite.config.ts",
     "format": "prettier --write .",
-    "test": "vitest run",
+    "test": "vitest run && npm run build:css && node scripts/check-css.mjs",
     "test:watch": "vitest",
     "typecheck": "tsc --noEmit -p tsconfig.json",
     "prepublishOnly": "npm run typecheck && npm test && npm run build"
@@ -59,9 +59,7 @@
   "dependencies": {
     "@dnd-kit/dom": "^0.4.0",
     "@dnd-kit/react": "^0.4.0",
-    "framer-motion": "^11.18.2",
     "idb": "^8.0.3",
-    "lucide-react": "^0.511.0",
     "react-markdown": "^10.1.0",
     "remark-gfm": "^4.0.1"
   },

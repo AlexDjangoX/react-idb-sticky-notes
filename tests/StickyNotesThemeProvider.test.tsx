@@ -22,12 +22,10 @@ function ModeLabel() {
 
 describe("StickyNotesThemeProvider", () => {
   afterEach(() => {
-    document.documentElement.classList.remove(STICKY_NOTES_DARK_CLASS);
-    document.documentElement.style.colorScheme = "";
     window.localStorage.clear();
   });
 
-  it("applies an explicit dark mode to the document element", () => {
+  it("does not mutate the document element", () => {
     render(
       <StickyNotesThemeProvider mode="dark" storageKey={null}>
         <ModeLabel />
@@ -36,11 +34,14 @@ describe("StickyNotesThemeProvider", () => {
 
     expect(screen.getByTestId("theme-mode")).toHaveTextContent("dark");
     expect(screen.getByTestId("theme-resolved")).toHaveTextContent("dark");
-    expect(document.documentElement).toHaveClass(STICKY_NOTES_DARK_CLASS);
-    expect(document.documentElement.style.colorScheme).toBe("dark");
+    expect(document.documentElement).not.toHaveClass(STICKY_NOTES_DARK_CLASS);
+    expect(document.documentElement.style.colorScheme).not.toBe("dark");
+    expect(screen.getByTestId("sticky-notes-portal-root")).toHaveClass(
+      STICKY_NOTES_DARK_CLASS,
+    );
   });
 
-  it("toggles light and dark from StickyNotesThemeToggle", () => {
+  it("toggles light and dark from StickyNotesThemeToggle on chrome only", () => {
     render(
       <StickyNotesThemeProvider defaultMode="light" storageKey={null}>
         <StickyNotesThemeToggle />
@@ -48,13 +49,15 @@ describe("StickyNotesThemeProvider", () => {
     );
 
     const toggle = screen.getByTestId("sticky-notes-theme-toggle");
+    const portal = screen.getByTestId("sticky-notes-portal-root");
+    expect(portal).not.toHaveClass(STICKY_NOTES_DARK_CLASS);
+
+    fireEvent.click(toggle);
+    expect(portal).toHaveClass(STICKY_NOTES_DARK_CLASS);
     expect(document.documentElement).not.toHaveClass(STICKY_NOTES_DARK_CLASS);
 
     fireEvent.click(toggle);
-    expect(document.documentElement).toHaveClass(STICKY_NOTES_DARK_CLASS);
-
-    fireEvent.click(toggle);
-    expect(document.documentElement).not.toHaveClass(STICKY_NOTES_DARK_CLASS);
+    expect(portal).not.toHaveClass(STICKY_NOTES_DARK_CLASS);
   });
 
   it("persists the mode when a storage key is set", () => {
@@ -100,9 +103,27 @@ describe("StickyNotesThemeProvider", () => {
     expect(onResolvedThemeChange).toHaveBeenCalledWith("light");
 
     fireEvent.click(screen.getByTestId("sticky-notes-theme-toggle"));
-    expect(document.documentElement).toHaveClass(STICKY_NOTES_DARK_CLASS);
+    expect(document.documentElement).not.toHaveClass(STICKY_NOTES_DARK_CLASS);
     expect(onThemeModeChange).toHaveBeenCalledWith("dark");
     expect(onResolvedThemeChange).toHaveBeenCalledWith("dark");
     expect(screen.getByTestId("theme-resolved")).toHaveTextContent("dark");
+  });
+
+  it("namespaces theme storage by databaseName and migrates the legacy key", async () => {
+    await resetStickyNotesDbCacheForTests();
+    await deleteIndexedDb("theme-ns-test");
+    window.localStorage.setItem("react-idb-sticky-notes-theme", "dark");
+
+    render(
+      <StickyNotesProvider databaseName="theme-ns-test">
+        <ModeLabel />
+      </StickyNotesProvider>,
+    );
+
+    expect(screen.getByTestId("theme-mode")).toHaveTextContent("dark");
+    expect(
+      window.localStorage.getItem("react-idb-sticky-notes:theme-ns-test:theme"),
+    ).toBe("dark");
+    expect(document.documentElement).not.toHaveClass(STICKY_NOTES_DARK_CLASS);
   });
 });

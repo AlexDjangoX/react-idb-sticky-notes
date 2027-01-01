@@ -13,12 +13,15 @@ export function StickyNoteResizeHandle({
   const messages = useStickyNotesMessages();
 
   return (
-    <Tooltip label={messages.resizeNote} className="absolute right-0 bottom-0">
+    <Tooltip
+      label={messages.resizeNote}
+      className="risn:absolute risn:right-0 risn:bottom-0"
+    >
       <button
         type="button"
         aria-label={messages.resizeNote}
         data-testid="sticky-note-resize-handle"
-        className="resize-handle size-4 cursor-se-resize touch-none border-0 bg-transparent p-0"
+        className="resize-handle risn:size-4 risn:cursor-se-resize risn:touch-none risn:border-0 risn:bg-transparent risn:p-0"
         onPointerDown={onPointerDown}
         onClick={(e) => e.preventDefault()}
       />

@@ -6,6 +6,7 @@ type DraggablePanelProps = {
   children: ReactNode;
   initialPosition?: { top: number; left: number };
   storageKey: string;
+  legacyStorageKey?: string;
   className?: string;
   ariaLabel?: string;
   headerHeight?: number;
@@ -15,12 +16,18 @@ export function DraggablePanel({
   children,
   initialPosition = { top: 0, left: 0 },
   storageKey,
+  legacyStorageKey,
   className = "",
   ariaLabel = "Draggable panel",
   headerHeight = 0,
 }: DraggablePanelProps) {
   const { position, dragRef, handlePointerDown, handleKeyDown } =
-    useDraggablePanel(initialPosition, storageKey, headerHeight);
+    useDraggablePanel(
+      initialPosition,
+      storageKey,
+      headerHeight,
+      legacyStorageKey,
+    );
 
   return (
     <div

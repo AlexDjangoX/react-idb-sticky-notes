@@ -3,24 +3,29 @@ import {
   useCallback,
   useContext,
   useEffect,
-  useLayoutEffect,
   useMemo,
   useState,
+  type CSSProperties,
   type ReactNode,
 } from "react";
+import { createPortal } from "react-dom";
 
 import {
-  applyStickyNotesColorScheme,
   getSystemColorScheme,
   readStoredThemeMode,
   resolveStickyNotesColorScheme,
-  STICKY_NOTES_DARK_CLASS,
+  STICKY_NOTES_DEFAULT_Z_INDEX,
   STICKY_NOTES_THEME_STORAGE_KEY,
+  stickyNotesChromeClassName,
   subscribeToSystemColorScheme,
   writeStoredThemeMode,
   type StickyNotesColorScheme,
   type StickyNotesThemeMode,
 } from "./colorScheme";
+import {
+  StickyNotesChromeProvider,
+  useStickyNotesChrome,
+} from "./StickyNotesChrome";
 
 export type StickyNotesThemeApi = {
   mode: StickyNotesThemeMode;
@@ -38,15 +43,13 @@ export type StickyNotesThemeProviderProps = {
   onResolvedModeChange?: (scheme: StickyNotesColorScheme) => void;
   /**
    * localStorage key for the uncontrolled mode. Pass `null` to skip persistence.
-   * Default: `react-idb-sticky-notes-theme`.
+   * Default: `react-idb-sticky-notes:${databaseName}:theme` when a namespaced
+   * key is passed, otherwise `react-idb-sticky-notes-theme`.
    */
   storageKey?: string | null;
 };
 
 const StickyNotesThemeContext = createContext<StickyNotesThemeApi | null>(null);
-
-const useIsomorphicLayoutEffect =
-  typeof window !== "undefined" ? useLayoutEffect : useEffect;
 
 function initialMode(
   defaultMode: StickyNotesThemeMode,
@@ -54,10 +57,13 @@ function initialMode(
   controlled: boolean,
 ): StickyNotesThemeMode {
   if (controlled || !storageKey) return defaultMode;
-  return readStoredThemeMode(storageKey) ?? defaultMode;
+  return (
+    readStoredThemeMode(storageKey, STICKY_NOTES_THEME_STORAGE_KEY) ??
+    defaultMode
+  );
 }
 
-export function StickyNotesThemeProvider({
+function StickyNotesThemeInner({
   children,
   mode: modeProp,
   defaultMode = "system",
@@ -65,6 +71,7 @@ export function StickyNotesThemeProvider({
   onResolvedModeChange,
   storageKey = STICKY_NOTES_THEME_STORAGE_KEY,
 }: StickyNotesThemeProviderProps) {
+  const chrome = useStickyNotesChrome();
   const isControlled = modeProp !== undefined;
   const [uncontrolledMode, setUncontrolledMode] = useState(() =>
     initialMode(defaultMode, storageKey, isControlled),
@@ -86,17 +93,6 @@ export function StickyNotesThemeProvider({
     [isControlled, onModeChange, storageKey],
   );
 
-  useIsomorphicLayoutEffect(() => {
-    const root = document.documentElement;
-    const hadDark = root.classList.contains(STICKY_NOTES_DARK_CLASS);
-    const previousColorScheme = root.style.colorScheme;
-    applyStickyNotesColorScheme(resolvedMode, root);
-    return () => {
-      root.classList.toggle(STICKY_NOTES_DARK_CLASS, hadDark);
-      root.style.colorScheme = previousColorScheme;
-    };
-  }, [resolvedMode]);
-
   useEffect(() => {
     if (mode !== "system") return;
     return subscribeToSystemColorScheme(setSystemScheme);
@@ -111,10 +107,34 @@ export function StickyNotesThemeProvider({
     [mode, resolvedMode, setMode],
   );
 
+  const portalStyle = {
+    "--risn-z-overlay": String(chrome.zIndex),
+    colorScheme: resolvedMode,
+  } as CSSProperties;
+
   return (
     <StickyNotesThemeContext.Provider value={api}>
       {children}
+      {typeof document !== "undefined"
+        ? createPortal(
+            <div
+              ref={chrome.setPortalNode}
+              data-testid="sticky-notes-portal-root"
+              className={stickyNotesChromeClassName(resolvedMode)}
+              style={portalStyle}
+            />,
+            document.body,
+          )
+        : null}
     </StickyNotesThemeContext.Provider>
+  );
+}
+
+export function StickyNotesThemeProvider(props: StickyNotesThemeProviderProps) {
+  return (
+    <StickyNotesChromeProvider>
+      <StickyNotesThemeInner {...props} />
+    </StickyNotesChromeProvider>
   );
 }
 
@@ -127,3 +147,5 @@ export function useStickyNotesTheme(): StickyNotesThemeApi {
   }
   return value;
 }
+
+export { STICKY_NOTES_DEFAULT_Z_INDEX };

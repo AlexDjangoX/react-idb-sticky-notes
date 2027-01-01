@@ -13,10 +13,7 @@ if (typeof globalThis.ResizeObserver === "undefined") {
 
 import { resetStickyNotesDbCacheForTests } from "../src/store/indexedDb";
 import { resetStickyNotesWriteQueueForTests } from "../src/persistence/stickyNotesWriteQueue";
-import {
-  STICKY_NOTES_DARK_CLASS,
-  STICKY_NOTES_THEME_STORAGE_KEY,
-} from "../src/theme/colorScheme";
+import { STICKY_NOTES_DARK_CLASS } from "../src/theme/colorScheme";
 
 export function deleteIndexedDb(name: string): Promise<void> {
   return new Promise((resolve, reject) => {
@@ -34,7 +31,7 @@ beforeEach(async () => {
 });
 
 afterEach(() => {
-  document.documentElement.classList.remove(STICKY_NOTES_DARK_CLASS);
+  document.documentElement.classList.remove("dark", STICKY_NOTES_DARK_CLASS);
   document.documentElement.style.colorScheme = "";
-  window.localStorage.removeItem(STICKY_NOTES_THEME_STORAGE_KEY);
+  window.localStorage.clear();
 });

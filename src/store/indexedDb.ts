@@ -11,13 +11,6 @@ const DB_VERSION = 1;
 
 export type StickyNoteRecord = StickyNoteData & { scopeId: string };
 
-export class StickyNoteNotFoundError extends Error {
-  constructor() {
-    super(STICKY_NOTE_ERROR.notFound);
-    this.name = "StickyNoteNotFoundError";
-  }
-}
-
 export class StickyNotesQuotaError extends Error {
   constructor() {
     super(STICKY_NOTE_ERROR.quota);

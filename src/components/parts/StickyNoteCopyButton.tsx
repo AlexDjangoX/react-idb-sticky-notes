@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import { Check, Copy } from "lucide-react";
+import { Check, Copy } from "../../ui/icons";
 
 import { useStickyNotesMessages } from "../../i18n/MessagesContext";
 import { cn } from "../../lib/cn";

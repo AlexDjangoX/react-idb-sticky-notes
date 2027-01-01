@@ -3,6 +3,7 @@ import {
   getSystemColorScheme,
   resolveStickyNotesColorScheme,
   STICKY_NOTES_DARK_CLASS,
+  STICKY_NOTES_ROOT_CLASS,
 } from "../src/theme/colorScheme";
 
 function mockMatchMedia(matches: boolean) {
@@ -19,19 +20,20 @@ function mockMatchMedia(matches: boolean) {
 }
 
 describe("colorScheme", () => {
-  afterEach(() => {
-    document.documentElement.classList.remove(STICKY_NOTES_DARK_CLASS);
-    document.documentElement.style.colorScheme = "";
-  });
+  it("toggles the dark class and color-scheme on the given root", () => {
+    const root = document.createElement("div");
+    applyStickyNotesColorScheme("dark", root);
+    expect(root).toHaveClass(STICKY_NOTES_ROOT_CLASS);
+    expect(root).toHaveClass(STICKY_NOTES_DARK_CLASS);
+    expect(root.style.colorScheme).toBe("dark");
 
-  it("toggles the dark class and color-scheme on the root", () => {
-    applyStickyNotesColorScheme("dark");
-    expect(document.documentElement).toHaveClass(STICKY_NOTES_DARK_CLASS);
-    expect(document.documentElement.style.colorScheme).toBe("dark");
-
-    applyStickyNotesColorScheme("light");
+    applyStickyNotesColorScheme("light", root);
+    expect(root).toHaveClass(STICKY_NOTES_ROOT_CLASS);
+    expect(root).not.toHaveClass(STICKY_NOTES_DARK_CLASS);
+    expect(root.style.colorScheme).toBe("light");
     expect(document.documentElement).not.toHaveClass(STICKY_NOTES_DARK_CLASS);
-    expect(document.documentElement.style.colorScheme).toBe("light");
+    expect(document.documentElement).not.toHaveClass(STICKY_NOTES_ROOT_CLASS);
+    expect(document.documentElement.style.colorScheme).not.toBe("dark");
   });
 
   it("resolves system from matchMedia", () => {

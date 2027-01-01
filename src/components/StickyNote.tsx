@@ -1,12 +1,22 @@
-import { motion } from "framer-motion";
-
 import { useStickyNote } from "../hooks/useStickyNote";
 import { cn } from "../lib/cn";
 import { STICKY_NOTE_SURFACE_CLASS } from "../model/constants";
+import { stickyNoteColorClass } from "../model/noteColor";
 import { StickyNoteContentArea } from "./parts/StickyNoteContentArea";
 import { StickyNoteHeader } from "./parts/StickyNoteHeader";
 import { StickyNoteResizeHandle } from "./parts/StickyNoteResizeHandle";
 import type { StickyNoteProps } from "./types";
+
+function isStickyNoteInteractiveTarget(target: EventTarget | null): boolean {
+  return (
+    target instanceof Element &&
+    Boolean(
+      target.closest(
+        "input, button, a, textarea, select, label, [role='button']",
+      ),
+    )
+  );
+}
 
 export function StickyNote({
   note,
@@ -16,7 +26,9 @@ export function StickyNote({
   onActivate,
   isFocused = false,
   stackZIndex,
+  exiting = false,
 }: StickyNoteProps) {
+  const activate = () => onActivate?.(note.id);
   const {
     localNote,
     isDragging,
@@ -29,6 +41,7 @@ export function StickyNote({
     handleContentBlur,
     handleContentPaste,
     handleContentChange,
+    handlePreviewContentChange,
     handleColorChange,
     handleDelete,
     toggleContentEdit,
@@ -37,38 +50,33 @@ export function StickyNote({
     note,
     onUpdate,
     onDelete,
-    onActivate,
+    onActivate: activate,
   });
 
   return (
-    <motion.div
+    <div
       ref={setNoteRef}
       data-testid="sticky-note"
-      initial={{ opacity: 0, scale: 0.8 }}
-      animate={{ opacity: 1, scale: 1 }}
-      exit={{
-        opacity: 0,
-        scale: 0.8,
-        transition: { duration: 0.2, ease: "easeOut" },
-      }}
-      transition={{ duration: 0.3, ease: [0.25, 1, 0.5, 1.3] }}
-      layout={false}
       className={cn(
-        "sticky-note absolute flex flex-col",
+        "sticky-note risn:absolute risn:flex risn:flex-col",
         STICKY_NOTE_SURFACE_CLASS,
-        localNote.color,
-        isFocused && "ring-2 ring-amber-400/70 dark:ring-amber-500/50",
+        stickyNoteColorClass(localNote.color),
+        exiting && "sticky-note-exit",
+        isFocused &&
+          "risn:ring-2 risn:ring-amber-400/70 risn:dark:ring-amber-500/50",
       )}
-      onPointerDown={() => onActivate?.()}
+      onPointerDown={(event) => {
+        if (isStickyNoteInteractiveTarget(event.target)) return;
+        activate();
+      }}
       style={{
         top: `${localNote.position.top}px`,
         left: `${localNote.position.left}px`,
         width: `${renderedSize.width}px`,
         height: `${renderedSize.height}px`,
         cursor: "default",
-        pointerEvents: "auto",
-        touchAction: "none",
-        opacity: isDragging ? 0.85 : 1,
+        pointerEvents: exiting ? "none" : "auto",
+        ...(isDragging && !exiting ? { opacity: 0.85 } : {}),
         ...(stackZIndex !== undefined ? { zIndex: stackZIndex } : {}),
       }}
     >
@@ -83,11 +91,14 @@ export function StickyNote({
         onToggleContentEdit={toggleContentEdit}
         onToggleVisibility={onToggleVisibility}
         onDelete={handleDelete}
-        onActivate={onActivate}
+        onActivate={activate}
       />
       <div
         data-testid="sticky-note-paper"
-        className={cn("relative flex min-h-0 flex-1 flex-col", localNote.color)}
+        className={cn(
+          "risn:relative risn:flex risn:min-h-0 risn:flex-1 risn:flex-col",
+          stickyNoteColorClass(localNote.color),
+        )}
       >
         <StickyNoteContentArea
           content={localNote.content}
@@ -97,9 +108,10 @@ export function StickyNote({
           onBlur={handleContentBlur}
           onPaste={handleContentPaste}
           onChange={handleContentChange}
+          onPreviewContentChange={handlePreviewContentChange}
         />
         <StickyNoteResizeHandle onPointerDown={handleResizePointerDown} />
       </div>
-    </motion.div>
+    </div>
   );
 }

@@ -14,11 +14,17 @@ Live demo (GitHub Pages): https://alexdjangox.github.io/react-idb-sticky-notes/
 
 **Peer dependencies:** React **18 or later** and React DOM **18 or later**. Install `react` and `react-dom` in the host app; they are not bundled with this package.
 
+The main extra cost is **dnd-kit** (`@dnd-kit/react` and `@dnd-kit/dom`), which is how notes drag on desktop and mobile. That stack is a dependency, not a peer. Apps already on `@dnd-kit/react` **0.4** can share one copy; `@dnd-kit/core` v6 is a different package and does **not** dedupe.
+
+Markdown preview still pulls `react-markdown` and `remark-gfm`, but those load only when a note is previewed. Icons and enter/exit motion are in the package (no Lucide or Framer Motion). `idb` is small. For a lightweight one-off with no drag library already in the app, a smaller custom control will weigh less.
+
 Import the CSS **once** next to the overlay. Without it, notes and the dock have no layout or colors:
 
 ```ts
 import "react-idb-sticky-notes/styles.css";
 ```
+
+That stylesheet is scoped to the package (`risn:` utilities, no Tailwind Preflight). It does not reset host buttons, lists, or images, and it does not redefine global classes like `.flex`. If the host also uses Tailwind, import the host stylesheet **first** so Preflight stays in `@layer base` under the utilities.
 
 TypeScript types ship with the package (`StickyNotesOverlay`, `useStickyNotes`, `StickyNotesMessages`, …). No extra `@types` package.
 
@@ -48,7 +54,7 @@ const StickyNotesHost = dynamic(
 
 ## Usage
 
-Wrap your **app** (not only the overlay) so the page, notes, and tooltips share one theme.
+Wrap your **app** (not only the overlay) so notes, the dock, and tooltips share one session. Theme applies to package chrome only — not to `<html>`.
 
 ```tsx
 import {
@@ -164,7 +170,17 @@ export function App() {
 
 When you omit `dockOpen`, the overlay keeps its own open state and **starts open**. Closing the dock hides the panel only; notes already on the canvas stay visible until you hide or delete them.
 
-The overlay is `position: fixed` over the viewport at `z-index: 9999`. Host chrome you want clickable above notes (modals, your own FAB) needs a higher z-index, or to live outside the overlay’s stacking context.
+The overlay is `position: fixed` over the viewport.
+
+### Host integration
+
+The compiled CSS is prefixed (`risn:`) and does **not** include Tailwind Preflight. Import it once; it will not reset host buttons, lists, or images, and it will not emit global utilities such as `.flex`.
+
+Theme is scoped to package chrome (`.risn-root` / `.risn-dark` on the overlay and tooltip portal). The package never writes `dark` or `color-scheme` on `<html>`. Use `onResolvedThemeChange` if the page should follow, or pass `themeMode` + `themeStorageKey={null}` when the host already owns document theme (for example next-themes).
+
+Stacking defaults to **`z-index: 40`** (`--risn-z-overlay`, with notes, launcher, and tooltips at +1/+2/+3) so typical Radix/shadcn dialogs (`z-50`) stay on top. Pass `zIndex` on `StickyNotesOverlay` when notes should sit above host UI.
+
+localStorage keys are namespaced by `databaseName`: `react-idb-sticky-notes:${databaseName}:theme` and `react-idb-sticky-notes:${databaseName}:dock-position`. Older un-namespaced keys are read once and copied over.
 
 ### `StickyNotesProvider` props
 
@@ -173,8 +189,9 @@ The overlay is `position: fixed` over the viewport at `z-index: 9999`. Host chro
 - `messages` (optional) — `Partial<StickyNotesMessages>`. Missing keys fall back to `DEFAULT_STICKY_NOTES_MESSAGES` (English).
 - `themeMode` / `onThemeModeChange` (optional) — controlled `'light' | 'dark' | 'system'`. Omit both to let the package own the mode.
 - `defaultThemeMode` (optional, default `"system"`) — uncontrolled starting mode.
-- `onResolvedThemeChange` (optional) — `'light' | 'dark'` after system preference is applied.
-- `themeStorageKey` (optional) — localStorage key (default `react-idb-sticky-notes-theme`). Pass `null` to skip persistence.
+- `onResolvedThemeChange` (optional) — `'light' | 'dark'` after system preference is applied. Use this if the **host page** should follow the notes theme (toggle `html` class yourself). The package never writes `dark` on `<html>`.
+- `themeStorageKey` (optional) — localStorage key (default `react-idb-sticky-notes:${databaseName}:theme`). Pass `null` to skip persistence.
+- `onStorageError` (optional) — `(error: Error) => void` when IndexedDB load/save/delete fails. `StickyNotesQuotaError` is exported for quota.
 
 Changing `databaseName` or `scopeId` remounts the session (notes reload for that pair).
 
@@ -226,6 +243,7 @@ Import `DEFAULT_STICKY_NOTES_MESSAGES` if you want to spread and override a few 
 - `dockOpen` / `onDockOpenChange` (optional) — controlled dock. Omit both for an internal open state (default **open**). The launcher still toggles either way. If you pass `dockOpen`, you must update it from `onDockOpenChange` (including when the dock’s own close control fires).
 - `launcherPosition` (optional, default `"bottom-right"`) — `"bottom-right" | "bottom-left" | "top-right" | "top-left"`. Positions the built-in button **or** a custom `launcher` node. It does **not** move the dock panel.
 - `launcher` (optional) — omit (or `true`) for the built-in button. `false` or `null` hides it so you can use your own control (or `StickyNotesDockToggle`). A React node replaces the button in the chosen corner.
+- `zIndex` (optional, default `40`) — sets `--risn-z-overlay` for the overlay, notes, launcher, and tooltips. Raise it if notes must sit above host chrome.
 
 ### Dock panel (not the launcher)
 
@@ -234,8 +252,8 @@ The **dock** is the list of notes. The **launcher** is the round button that ope
 - Drag the panel (not its buttons) to move it. Arrow keys also nudge it when the panel is focused; Shift increases the step.
 - There is **no API and no overlay prop** to set the dock’s starting position.
 - First visit (nothing in storage) uses `{ top: 120, left: 24 }`.
-- After a drag, the spot is written to `localStorage` under **`sticky-notes-dock-position`** as `{ top, left }` numbers, and reused on later visits on that origin.
-- Clearing that key restores the default. The key is global per origin — not per `databaseName` or `scopeId`.
+- After a drag, the spot is written to `localStorage` under **`react-idb-sticky-notes:${databaseName}:dock-position`** as `{ top, left }` numbers.
+- Clearing that key restores the default. Different `databaseName` values do not share dock position.
 - Closing the dock does not move or delete notes.
 
 ### `StickyNotesDockToggle` props
@@ -334,9 +352,30 @@ function AddRecipeNote() {
 
 ## Light and dark
 
-The package owns color scheme. `StickyNotesProvider` puts class `dark` on `<html>` (needed because tooltips portal to `document.body`) and sets `color-scheme`. Your page `dark:` styles follow automatically.
+The package themes **only its chrome** (overlay, dock, notes, tooltips) with class `risn-dark` on those roots. It does **not** toggle `<html class="dark">` and does not set `document.documentElement.style.colorScheme`.
 
-Hook your own UI in **inside** the provider:
+`StickyNotesThemeToggle` / `useStickyNotesTheme()` change note chrome. To keep the host page in sync, listen and apply the host’s own dark class:
+
+```tsx
+<StickyNotesProvider
+  databaseName="my-app-sticky-notes"
+  onResolvedThemeChange={(scheme) => {
+    document.documentElement.classList.toggle("dark", scheme === "dark");
+  }}
+>
+```
+
+If the host already owns `<html class="dark">` (for example **next-themes**), pass that mode in and skip package persistence so the two do not fight. Package chrome still follows `themeMode`:
+
+```tsx
+<StickyNotesProvider
+  databaseName="my-app-sticky-notes"
+  themeMode={theme === 'light' || theme === 'dark' || theme === 'system' ? theme : 'system'}
+  themeStorageKey={null}
+>
+```
+
+Hook your own UI **inside** the provider:
 
 ```tsx
 import { useStickyNotesTheme } from "react-idb-sticky-notes";
@@ -354,21 +393,7 @@ function AppHeader() {
 }
 ```
 
-`useStickyNotesTheme()` also throws outside the provider. It returns `mode` (`light` / `dark` / `system`), `resolvedMode` (`light` / `dark`), and `setMode`.
-
-Or use `StickyNotesThemeToggle`, or listen with `onThemeModeChange` / `onResolvedThemeChange`.
-
-If the host already owns `<html class="dark">` (for example **next-themes**), pass the host theme in and skip package persistence so the two do not fight:
-
-```tsx
-<StickyNotesProvider
-  databaseName="my-app-sticky-notes"
-  themeMode={theme === 'light' || theme === 'dark' || theme === 'system' ? theme : 'system'}
-  themeStorageKey={null}
->
-```
-
-Do not let a second library also write `class="dark"` on `<html>` unless the package is in that controlled mode.
+`useStickyNotesTheme()` throws outside the provider. It returns `mode` (`light` / `dark` / `system`), `resolvedMode` (`light` / `dark`), and `setMode`.
 
 ## Scripts
 
@@ -387,6 +412,6 @@ npm run dev
 
 Notes live only in that browser (and origin). They do not sync across devices, tabs in real time, or user accounts. A second tab sees new notes after it reloads (or remounts the provider).
 
-Private / quota-restricted storage can fail writes; `addNote` then returns `null`.
+Private / quota-restricted storage can fail writes; `addNote` then returns `null`. Listen with `onStorageError`.
 
-The dock position key (`sticky-notes-dock-position`) and the default theme key (`react-idb-sticky-notes-theme`) are origin-wide `localStorage` keys, independent of `databaseName`.
+Dock position uses `react-idb-sticky-notes:${databaseName}:dock-position`. Theme (when uncontrolled) uses `react-idb-sticky-notes:${databaseName}:theme`. Note `color` is stored as a token (`yellow`, `green`, …); older class-string values are mapped on read.

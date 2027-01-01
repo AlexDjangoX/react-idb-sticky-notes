@@ -1,4 +1,4 @@
-import { Eye, EyeOff } from "lucide-react";
+import { Eye, EyeOff } from "../ui/icons";
 
 import { stickyNoteDockPreview } from "../content/stickyNoteFirstLine";
 import { formatCreatedAt } from "../i18n/messages";
@@ -8,6 +8,7 @@ import {
   STICKY_DOCK_CREATED_AT_CLASS,
   STICKY_DOCK_TITLE_CLASS,
 } from "../model/constants";
+import { stickyNoteColorClass } from "../model/noteColor";
 import type { StickyNoteData } from "../model/types";
 import { ConfirmDelete } from "../ui/ConfirmDelete";
 import { IconButton } from "../ui/IconButton";
@@ -45,22 +46,25 @@ export function StickyNotesDockRow({
     <li
       data-testid={`sticky-notes-dock-row-${note.id}`}
       className={cn(
-        "flex w-full min-w-0 items-center gap-1.5 border-b border-gray-200 px-3 py-2 dark:border-gray-800",
-        isFocused && "bg-amber-50/80 dark:bg-amber-950/30",
+        "risn:flex risn:w-full risn:min-w-0 risn:items-center risn:gap-1.5 risn:border-b risn:border-gray-200 risn:px-3 risn:py-2 risn:dark:border-gray-800",
+        isFocused && "risn:bg-amber-50/80 risn:dark:bg-amber-950/30",
       )}
     >
       <span
-        className={cn("size-3 shrink-0 rounded-full", note.color)}
+        className={cn(
+          "risn:size-3 risn:shrink-0 risn:rounded-full",
+          stickyNoteColorClass(note.color),
+        )}
         aria-hidden
       />
       <Tooltip
         label={titleLine || messages.untitledNote}
-        className="min-w-0 flex-1"
+        className="risn:min-w-0 risn:flex-1"
       >
         <button
           type="button"
           data-testid={`sticky-notes-dock-row-focus-${note.id}`}
-          className="min-w-0 w-full overflow-hidden text-left"
+          className="risn:min-w-0 risn:w-full risn:overflow-hidden risn:text-left"
           onClick={onFocus}
         >
           <span
@@ -85,18 +89,18 @@ export function StickyNotesDockRow({
         tooltip={note.visible ? messages.hideNote : messages.showNote}
         aria-pressed={note.visible}
         onClick={onToggleVisibility}
-        className="size-8 shrink-0 p-0"
+        className="risn:size-8 risn:shrink-0 risn:p-0"
       >
         {note.visible ? (
-          <Eye className="size-4" />
+          <Eye className="risn:size-4" />
         ) : (
-          <EyeOff className="size-4 text-gray-400" />
+          <EyeOff className="risn:size-4 risn:text-gray-400" />
         )}
       </IconButton>
       <ConfirmDelete
         onConfirm={onDelete}
         testId={`sticky-notes-dock-delete-${note.id}`}
-        className="size-8 p-0"
+        className="risn:size-8 risn:p-0"
       />
     </li>
   );

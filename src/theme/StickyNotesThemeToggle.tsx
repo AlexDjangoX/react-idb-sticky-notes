@@ -1,4 +1,4 @@
-import { Moon, Sun } from "lucide-react";
+import { Moon, Sun } from "../ui/icons";
 
 import { useStickyNotesMessages } from "../i18n/MessagesContext";
 import { cn } from "../lib/cn";
@@ -25,14 +25,14 @@ export function StickyNotesThemeToggle({
       aria-pressed={isDark}
       onClick={() => setMode(isDark ? "light" : "dark")}
       className={cn(
-        "size-9 border border-gray-200 bg-white p-0 shadow-sm dark:border-gray-700 dark:bg-gray-900",
+        "risn:size-9 risn:border risn:border-gray-200 risn:bg-white risn:p-0 risn:shadow-sm risn:dark:border-gray-700 risn:dark:bg-gray-900",
         className,
       )}
     >
       {isDark ? (
-        <Sun className="size-4" aria-hidden />
+        <Sun className="risn:size-4" aria-hidden />
       ) : (
-        <Moon className="size-4" aria-hidden />
+        <Moon className="risn:size-4" aria-hidden />
       )}
     </IconButton>
   );

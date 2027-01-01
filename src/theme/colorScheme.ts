@@ -2,9 +2,13 @@ export type StickyNotesColorScheme = "light" | "dark";
 export type StickyNotesThemeMode = StickyNotesColorScheme | "system";
 
 /** Class the compiled CSS uses for `dark:` utilities (`@custom-variant dark`). */
-export const STICKY_NOTES_DARK_CLASS = "dark";
+export const STICKY_NOTES_DARK_CLASS = "risn-dark";
+
+export const STICKY_NOTES_ROOT_CLASS = "risn-root";
 
 export const STICKY_NOTES_THEME_STORAGE_KEY = "react-idb-sticky-notes-theme";
+
+export const STICKY_NOTES_DEFAULT_Z_INDEX = 40;
 
 const THEME_MODES = new Set<StickyNotesThemeMode>(["light", "dark", "system"]);
 
@@ -32,21 +36,47 @@ export function resolveStickyNotesColorScheme(
   return mode === "system" ? getSystemColorScheme() : mode;
 }
 
+export function stickyNotesThemeStorageKey(databaseName: string): string {
+  return `react-idb-sticky-notes:${databaseName}:theme`;
+}
+
+export function stickyNotesDockStorageKey(databaseName: string): string {
+  return `react-idb-sticky-notes:${databaseName}:dock-position`;
+}
+
+export const STICKY_NOTES_LEGACY_DOCK_STORAGE_KEY =
+  "sticky-notes-dock-position";
+
 export function applyStickyNotesColorScheme(
   scheme: StickyNotesColorScheme,
-  root: HTMLElement = document.documentElement,
+  root: HTMLElement,
 ): void {
   root.classList.toggle(STICKY_NOTES_DARK_CLASS, scheme === "dark");
+  root.classList.add(STICKY_NOTES_ROOT_CLASS);
   root.style.colorScheme = scheme;
+}
+
+export function stickyNotesChromeClassName(
+  scheme: StickyNotesColorScheme,
+): string {
+  return scheme === "dark"
+    ? `${STICKY_NOTES_ROOT_CLASS} ${STICKY_NOTES_DARK_CLASS}`
+    : STICKY_NOTES_ROOT_CLASS;
 }
 
 export function readStoredThemeMode(
   storageKey: string,
+  legacyStorageKey?: string,
 ): StickyNotesThemeMode | null {
   if (typeof window === "undefined") return null;
   try {
     const stored = window.localStorage.getItem(storageKey);
-    return isStickyNotesThemeMode(stored) ? stored : null;
+    if (isStickyNotesThemeMode(stored)) return stored;
+    if (!legacyStorageKey) return null;
+    const legacy = window.localStorage.getItem(legacyStorageKey);
+    if (!isStickyNotesThemeMode(legacy)) return null;
+    window.localStorage.setItem(storageKey, legacy);
+    return legacy;
   } catch {
     return null;
   }

@@ -1,4 +1,4 @@
-import { Eye, EyeOff, NotepadText, PencilLine } from "lucide-react";
+import { Eye, EyeOff, NotepadText, PencilLine } from "../../ui/icons";
 
 import { useStickyNotesMessages } from "../../i18n/MessagesContext";
 import { cn } from "../../lib/cn";
@@ -36,7 +36,11 @@ export function StickyNoteToolbar({
 
   return (
     <div
-      className={cn(STICKY_NOTE_HEADER_ISLAND_CLASS, "gap-0.5")}
+      className={cn(
+        STICKY_NOTE_HEADER_ISLAND_CLASS,
+        "risn:min-w-0 risn:shrink risn:flex-nowrap risn:gap-0.5",
+      )}
+      style={{ flexWrap: "nowrap", minWidth: 0 }}
       onPointerDown={(event) => event.stopPropagation()}
     >
       {hasContent && (
@@ -98,7 +102,7 @@ export function StickyNoteToolbar({
       <ConfirmDelete
         onConfirm={onDelete}
         testId="sticky-note-delete"
-        className="!rounded-full"
+        className="risn:!rounded-full"
       />
     </div>
   );

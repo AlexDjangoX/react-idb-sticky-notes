@@ -1,11 +1,7 @@
-import {
-  STICKY_DEFAULT_SIZE,
-  STICKY_DEFAULT_WIDTH,
-  STICKY_NOTE_COLOR_CLASSES,
-} from "../model/constants";
+import { STICKY_DEFAULT_SIZE, STICKY_DEFAULT_WIDTH } from "../model/constants";
+import { stickyNoteColorToken } from "../model/noteColor";
 import type { StickyNoteData } from "../model/types";
 
-const DEFAULT_COLOR = STICKY_NOTE_COLOR_CLASSES[0];
 const DEFAULT_TOP = 100;
 const DEFAULT_LEFT = 120;
 
@@ -22,7 +18,7 @@ export function normalizeStickyNote(
   return {
     id: raw.id,
     content: raw.content ?? "",
-    color: raw.color ?? DEFAULT_COLOR,
+    color: stickyNoteColorToken(raw.color ?? "yellow"),
     position: {
       top: finiteNumber(position?.top, DEFAULT_TOP),
       left: finiteNumber(position?.left, DEFAULT_LEFT),

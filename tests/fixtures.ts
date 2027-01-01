@@ -12,7 +12,7 @@ export function createStickyNote(
 
   return {
     content: "",
-    color: "bg-yellow-100 dark:bg-yellow-300",
+    color: "yellow",
     position: { top: 100, left: 120 },
     size: { width: 200, height: 200 },
     visible: true,

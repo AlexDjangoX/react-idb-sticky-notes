@@ -1,5 +1,6 @@
 import { act, fireEvent, render, screen } from "@testing-library/react";
 
+import { StickyNotesThemeProvider } from "../src/theme/StickyNotesThemeProvider";
 import { Tooltip } from "../src/ui/Tooltip";
 
 describe("Tooltip", () => {
@@ -13,9 +14,11 @@ describe("Tooltip", () => {
 
   it("shows the label on hover after a short delay", () => {
     render(
-      <Tooltip label="Copy note to clipboard">
-        <button type="button">Copy</button>
-      </Tooltip>,
+      <StickyNotesThemeProvider storageKey={null}>
+        <Tooltip label="Copy note to clipboard">
+          <button type="button">Copy</button>
+        </Tooltip>
+      </StickyNotesThemeProvider>,
     );
 
     const trigger = screen.getByRole("button", { name: "Copy" }).parentElement;

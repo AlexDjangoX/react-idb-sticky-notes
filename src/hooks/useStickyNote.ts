@@ -349,6 +349,25 @@ export function useStickyNote({
     setIsEditingContent(true);
   };
 
+  const handlePreviewContentChange = useCallback(
+    (nextContent: string) => {
+      cancelPendingContentDebounce();
+      const value = nextContent.slice(0, STICKY_NOTE_CONTENT_MAX);
+      flushSync(() => {
+        contentDraftRef.current = value;
+        setContentDraft(value);
+      });
+      void (async () => {
+        try {
+          await persistNoteChange({ ...noteWithDraft(), content: value });
+        } catch {
+          // persistNoteChange already restored the parent content.
+        }
+      })();
+    },
+    [cancelPendingContentDebounce, noteWithDraft, persistNoteChange],
+  );
+
   const showContentPreview = !isEditingContent && Boolean(content.trim());
 
   const handleColorChange = (newColor: string) => {
@@ -391,6 +410,7 @@ export function useStickyNote({
     handleContentBlur,
     handleContentPaste,
     handleContentChange,
+    handlePreviewContentChange,
     handleColorChange,
     handleDelete,
     toggleContentEdit,

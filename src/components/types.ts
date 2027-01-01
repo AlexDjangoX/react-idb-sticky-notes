@@ -5,12 +5,15 @@ export type StickyNoteProps = {
   onUpdate: (updatedNote: StickyNoteData) => Promise<boolean>;
   onDelete: (id: string) => void;
   onToggleVisibility: () => void;
-  onActivate?: () => void;
+  onActivate?: (id: string) => void;
   isFocused?: boolean;
   stackZIndex?: number;
+  exiting?: boolean;
 };
 
 export type UseStickyNoteOptions = Pick<
   StickyNoteProps,
-  "note" | "onUpdate" | "onDelete" | "onActivate"
->;
+  "note" | "onUpdate" | "onDelete"
+> & {
+  onActivate?: () => void;
+};

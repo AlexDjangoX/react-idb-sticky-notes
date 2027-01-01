@@ -19,7 +19,7 @@ export function IconButton({
     <button
       type={type}
       className={cn(
-        "inline-flex items-center justify-center rounded-md text-gray-700 hover:bg-gray-100 dark:text-gray-200 dark:hover:bg-gray-800",
+        "risn:inline-flex risn:items-center risn:justify-center risn:rounded-md risn:text-gray-700 risn:hover:bg-gray-100 risn:dark:text-gray-200 risn:dark:hover:bg-gray-800",
         className,
       )}
       {...props}

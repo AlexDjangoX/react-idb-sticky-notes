@@ -1,4 +1,4 @@
-import { StickyNote } from "lucide-react";
+import { StickyNoteIcon } from "../ui/icons";
 
 import { useStickyNotesMessages } from "../i18n/MessagesContext";
 import { cn } from "../lib/cn";
@@ -26,11 +26,11 @@ export function StickyNotesDockToggle({
       aria-pressed={open}
       onClick={() => onOpenChange(!open)}
       className={cn(
-        "size-12 rounded-full border border-gray-200 bg-white text-gray-800 shadow-lg dark:border-gray-700 dark:bg-gray-900 dark:text-gray-100",
+        "risn:size-12 risn:rounded-full risn:border risn:border-gray-200 risn:bg-white risn:text-gray-800 risn:shadow-lg risn:dark:border-gray-700 risn:dark:bg-gray-900 risn:dark:text-gray-100",
         className,
       )}
     >
-      <StickyNote className="size-5" />
+      <StickyNoteIcon className="risn:size-5" />
     </IconButton>
   );
 }
