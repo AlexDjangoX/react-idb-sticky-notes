@@ -1,4 +1,10 @@
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import {
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
+  type ReactNode,
+} from "react";
 import { createPortal } from "react-dom";
 
 import { cn } from "../lib/cn";
@@ -42,10 +48,10 @@ export function Tooltip({ label, children, className }: TooltipProps) {
     }
   };
 
-  const hide = () => {
+  const hide = useCallback(() => {
     clearShowTimer();
     setOpen(false);
-  };
+  }, []);
 
   const show = () => {
     clearShowTimer();
@@ -68,7 +74,7 @@ export function Tooltip({ label, children, className }: TooltipProps) {
     const onScroll = () => hide();
     window.addEventListener("scroll", onScroll, true);
     return () => window.removeEventListener("scroll", onScroll, true);
-  }, [open]);
+  }, [open, hide]);
 
   const portalTarget =
     chrome?.portalNode ??

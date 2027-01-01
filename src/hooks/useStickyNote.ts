@@ -122,9 +122,11 @@ export function useStickyNote({
   abortResizeRef.current = abortResize;
 
   useEffect(() => {
+    const abortResize = abortResizeRef.current;
+    const persistFlush = persistFlushRef.current;
     return () => {
-      abortResizeRef.current();
-      persistFlushRef.current();
+      abortResize();
+      persistFlush();
     };
   }, [persistFlushRef]);
 
