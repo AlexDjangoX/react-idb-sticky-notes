@@ -6,16 +6,32 @@ import {
   StickyNotesThemeToggle,
   useStickyNotes,
   type StickyNotesColorScheme,
+  type StickyNotesLauncherCorner,
   type StickyNotesLauncherPosition,
 } from "../src/index";
 import { SAMPLE_NOTE_MARKDOWN } from "./sampleNoteMarkdown";
+
+const LAUNCHER_COORDINATES = { top: 80, left: 24 } as const;
+const LAUNCHER_COORDINATES_VALUE = "top: 80, left: 24";
 
 const LAUNCHER_POSITIONS: StickyNotesLauncherPosition[] = [
   "bottom-right",
   "bottom-left",
   "top-right",
   "top-left",
+  LAUNCHER_COORDINATES,
 ];
+
+function launcherSelectValue(position: StickyNotesLauncherPosition): string {
+  return typeof position === "string" ? position : LAUNCHER_COORDINATES_VALUE;
+}
+
+function parseLauncherSelect(value: string): StickyNotesLauncherPosition {
+  if (value === LAUNCHER_COORDINATES_VALUE) {
+    return { top: LAUNCHER_COORDINATES.top, left: LAUNCHER_COORDINATES.left };
+  }
+  return value as StickyNotesLauncherCorner;
+}
 
 function syncPageTheme(scheme: StickyNotesColorScheme) {
   document.documentElement.classList.toggle("dark", scheme === "dark");
@@ -107,18 +123,19 @@ function DemoPage() {
               backgroundSize: "12px 12px",
               backgroundPosition: "right 0.75rem center",
             }}
-            value={launcherPosition}
+            value={launcherSelectValue(launcherPosition)}
             onChange={(event) =>
-              setLauncherPosition(
-                event.target.value as StickyNotesLauncherPosition,
-              )
+              setLauncherPosition(parseLauncherSelect(event.target.value))
             }
           >
-            {LAUNCHER_POSITIONS.map((position) => (
-              <option key={position} value={position}>
-                {position}
-              </option>
-            ))}
+            {LAUNCHER_POSITIONS.map((position) => {
+              const value = launcherSelectValue(position);
+              return (
+                <option key={value} value={value}>
+                  {value}
+                </option>
+              );
+            })}
           </select>
         </label>
       </div>

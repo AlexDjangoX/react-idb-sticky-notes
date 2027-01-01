@@ -1,5 +1,9 @@
 # react-idb-sticky-notes
 
+<p>
+  <img src="demo/public/sticky-note-icon.jpg" width="128" height="128" alt="A yellow sticky note pinned to a dark card" />
+</p>
+
 Draggable, resizable sticky notes for React. Notes persist in **IndexedDB** in the visitor's browser — nothing is sent to a server.
 
 Type in a note, click away, and **markdown** (plain-text marks like `**bold**`) turns into formatted text. Hover icons show the package’s own tooltips (not native `title` tips).
@@ -74,10 +78,11 @@ export function App() {
 }
 ```
 
-The launcher reopens the dock after you close it. Default corner is bottom-right.
+The launcher reopens the dock after you close it. Default corner is bottom-right. Pass `{ top, left }` (CSS pixels from the viewport top-left) to place it exactly:
 
 ```tsx
 <StickyNotesOverlay launcherPosition="bottom-left" />
+<StickyNotesOverlay launcherPosition={{ top: 80, left: 24 }} />
 ```
 
 Hide the built-in button and use your own:
@@ -241,7 +246,7 @@ Import `DEFAULT_STICKY_NOTES_MESSAGES` if you want to spread and override a few 
 ### `StickyNotesOverlay` props
 
 - `dockOpen` / `onDockOpenChange` (optional) — controlled dock. Omit both for an internal open state (default **open**). The launcher still toggles either way. If you pass `dockOpen`, you must update it from `onDockOpenChange` (including when the dock’s own close control fires).
-- `launcherPosition` (optional, default `"bottom-right"`) — `"bottom-right" | "bottom-left" | "top-right" | "top-left"`. Positions the built-in button **or** a custom `launcher` node. It does **not** move the dock panel.
+- `launcherPosition` (optional, default `"bottom-right"`) — a corner (`"bottom-right" | "bottom-left" | "top-right" | "top-left"`) or `{ top: number; left: number }` in CSS pixels from the overlay’s top-left. Positions the built-in button **or** a custom `launcher` node. It does **not** move the dock panel.
 - `launcher` (optional) — omit (or `true`) for the built-in button. `false` or `null` hides it so you can use your own control (or `StickyNotesDockToggle`). A React node replaces the button in the chosen corner.
 - `zIndex` (optional, default `40`) — sets `--risn-z-overlay` for the overlay, notes, launcher, and tooltips. Raise it if notes must sit above host chrome.
 

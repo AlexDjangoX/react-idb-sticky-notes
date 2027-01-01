@@ -26,11 +26,11 @@ export function StickyNotesDockToggle({
       aria-pressed={open}
       onClick={() => onOpenChange(!open)}
       className={cn(
-        "risn:size-12 risn:rounded-full risn:border risn:border-gray-200 risn:bg-white risn:text-gray-800 risn:shadow-lg risn:dark:border-gray-700 risn:dark:bg-gray-900 risn:dark:text-gray-100",
+        "risn:size-12 risn:rounded-xl risn:border risn:border-yellow-400/80 risn:bg-yellow-200 risn:text-yellow-950 risn:shadow-lg risn:shadow-yellow-900/20 risn:dark:border-yellow-500/70 risn:dark:bg-yellow-300",
         className,
       )}
     >
-      <StickyNoteIcon className="risn:size-5" />
+      <StickyNoteIcon className="risn:size-8" />
     </IconButton>
   );
 }

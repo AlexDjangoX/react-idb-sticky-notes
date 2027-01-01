@@ -13,20 +13,38 @@ import { useStickyNotesChrome } from "../theme/StickyNotesChrome";
 import { useStickyNotesTheme } from "../theme/StickyNotesThemeProvider";
 import { StickyNotesDockToggle } from "./StickyNotesDockToggle";
 
-export type StickyNotesLauncherPosition =
+export type StickyNotesLauncherCorner =
   "bottom-right" | "bottom-left" | "top-right" | "top-left";
 
-const LAUNCHER_POSITION_CLASS: Record<StickyNotesLauncherPosition, string> = {
+/** CSS pixels from the overlay’s top-left (`fixed inset-0`, so the viewport). */
+export type StickyNotesLauncherCoordinates = {
+  top: number;
+  left: number;
+};
+
+export type StickyNotesLauncherPosition =
+  StickyNotesLauncherCorner | StickyNotesLauncherCoordinates;
+
+const LAUNCHER_POSITION_CLASS: Record<StickyNotesLauncherCorner, string> = {
   "bottom-right": "risn:right-4 risn:bottom-4",
   "bottom-left": "risn:left-4 risn:bottom-4",
   "top-right": "risn:right-4 risn:top-4",
   "top-left": "risn:left-4 risn:top-4",
 };
 
+function isLauncherCorner(
+  position: StickyNotesLauncherPosition,
+): position is StickyNotesLauncherCorner {
+  return typeof position === "string";
+}
+
 export type StickyNotesOverlayProps = {
   dockOpen?: boolean;
   onDockOpenChange?: (open: boolean) => void;
-  /** Corner for the built-in (or `launcher`) button. Default: `bottom-right`. */
+  /**
+   * Corner or `{ top, left }` for the built-in (or `launcher`) button.
+   * Default: `bottom-right`. Does not move the dock panel.
+   */
   launcherPosition?: StickyNotesLauncherPosition;
   /**
    * Dock open/close control.
@@ -96,11 +114,23 @@ export function StickyNotesOverlay({
       {launcherNode != null ? (
         <div
           data-testid="sticky-notes-launcher"
-          data-launcher-position={launcherPosition}
+          data-launcher-position={
+            isLauncherCorner(launcherPosition) ? launcherPosition : undefined
+          }
           className={cn(
             "risn-launcher risn:pointer-events-auto risn:absolute",
-            LAUNCHER_POSITION_CLASS[launcherPosition],
+            isLauncherCorner(launcherPosition)
+              ? LAUNCHER_POSITION_CLASS[launcherPosition]
+              : undefined,
           )}
+          style={
+            isLauncherCorner(launcherPosition)
+              ? undefined
+              : {
+                  top: launcherPosition.top,
+                  left: launcherPosition.left,
+                }
+          }
         >
           {launcherNode}
         </div>

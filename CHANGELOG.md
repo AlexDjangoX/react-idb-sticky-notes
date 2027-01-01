@@ -10,6 +10,7 @@ Not yet published to npm. Tag `v0.3.0` to run the publish workflow.
 - Markdown runtime loaded only when a note is previewed
 - ESLint, demo typecheck, Dependabot, and a React 18 CI job
 - Tests for confirm-delete, resize, and drag persistence
+- `launcherPosition` may be `{ top, left }` coordinates as well as a corner string
 
 ### Changed
 

@@ -46,6 +46,17 @@ describe("StickyNotesOverlay dock", () => {
     expect(launcher).toHaveClass("risn:left-4", "risn:bottom-4");
   });
 
+  it("places the launcher at explicit top and left coordinates", () => {
+    renderOverlay(
+      <StickyNotesOverlay launcherPosition={{ top: 80, left: 24 }} />,
+    );
+
+    const launcher = screen.getByTestId("sticky-notes-launcher");
+    expect(launcher).not.toHaveAttribute("data-launcher-position");
+    expect(launcher).not.toHaveClass("risn:right-4", "risn:bottom-4");
+    expect(launcher).toHaveStyle({ top: "80px", left: "24px" });
+  });
+
   it("hides the built-in launcher when launcher is false", () => {
     renderOverlay(<StickyNotesOverlay launcher={false} />);
 

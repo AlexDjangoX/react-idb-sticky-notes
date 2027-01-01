@@ -2,6 +2,8 @@ export { StickyNotesProvider } from "./session/StickyNotesProvider";
 export type { StickyNotesProviderProps } from "./session/StickyNotesProvider";
 export { StickyNotesOverlay } from "./overlay/StickyNotesOverlay";
 export type {
+  StickyNotesLauncherCoordinates,
+  StickyNotesLauncherCorner,
   StickyNotesLauncherPosition,
   StickyNotesOverlayProps,
 } from "./overlay/StickyNotesOverlay";

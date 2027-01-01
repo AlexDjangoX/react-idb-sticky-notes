@@ -87,10 +87,51 @@ export function X(props: IconProps) {
 
 export function StickyNoteIcon(props: IconProps) {
   return (
-    <Icon {...props}>
-      <path d="M16 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V8Z" />
-      <path d="M15 3v4a2 2 0 0 0 2 2h4" />
-    </Icon>
+    <svg
+      xmlns="http://www.w3.org/2000/svg"
+      width="24"
+      height="24"
+      viewBox="0 0 24 24"
+      fill="none"
+      aria-hidden
+      {...props}
+    >
+      <rect
+        x="4.5"
+        y="3.25"
+        width="15"
+        height="17.5"
+        rx="1.75"
+        fill="#fde047"
+        stroke="#ca8a04"
+        strokeWidth="2"
+      />
+      <path
+        d="M15.75 20.75 19.5 16.6v4.15Z"
+        fill="#fef9c3"
+        stroke="#ca8a04"
+        strokeWidth="2"
+        strokeLinejoin="round"
+      />
+      <path
+        d="M7.75 8.75h8.5"
+        stroke="#a16207"
+        strokeWidth="2.1"
+        strokeLinecap="round"
+      />
+      <path
+        d="M7.75 12h8.5"
+        stroke="#a16207"
+        strokeWidth="2.1"
+        strokeLinecap="round"
+      />
+      <path
+        d="M7.75 15.25h5.5"
+        stroke="#a16207"
+        strokeWidth="2.1"
+        strokeLinecap="round"
+      />
+    </svg>
   );
 }
 
