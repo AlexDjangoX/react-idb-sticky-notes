@@ -1,56 +1,19 @@
 import type React from "react";
-import {
-  useCallback,
-  useEffect,
-  useLayoutEffect,
-  useRef,
-  useState,
-} from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { useDragDropMonitor, useDraggable } from "@dnd-kit/react";
 import { flushSync } from "react-dom";
 
 import type { UseStickyNoteOptions } from "../components/types";
 import { looksLikeMarkdown } from "../content/looksLikeMarkdown";
-import { clampStickyNoteToViewport } from "../geometry/clampStickyNotePosition";
-import { computeStickyNoteSize } from "../geometry/computeStickyNoteSize";
+import { STICKY_NOTE_CONTENT_MAX } from "../model/constants";
 import {
-  isStickyNoteViewportReady,
-  useStickyNoteViewport,
-} from "./useStickyNoteViewport";
-import {
-  tryPointerCapture,
-  tryReleasePointerCapture,
-} from "../interaction/pointerCapture";
-import {
-  STICKY_CONTENT_PERSIST_DEBOUNCE_MS,
-  STICKY_NOTE_CONTENT_MAX,
-} from "../model/constants";
-import type { StickyNoteData } from "../model/types";
-
-type PendingGeometry = {
-  position: StickyNoteData["position"];
-  size: StickyNoteData["size"];
-};
-
-function displayedNote(
-  note: StickyNoteData,
-  viewport: { width: number; height: number },
-): StickyNoteData {
-  if (!isStickyNoteViewportReady(viewport)) return note;
-  return clampStickyNoteToViewport(note, viewport);
-}
-
-function geometryMatches(
-  note: StickyNoteData,
-  geometry: PendingGeometry,
-): boolean {
-  return (
-    note.position.left === geometry.position.left &&
-    note.position.top === geometry.position.top &&
-    note.size.width === geometry.size.width &&
-    note.size.height === geometry.size.height
-  );
-}
+  displayedNote,
+  geometryMatches,
+  type PendingGeometry,
+} from "./stickyNoteGeometry";
+import { useStickyNotePersist } from "./useStickyNotePersist";
+import { useStickyNoteResize } from "./useStickyNoteResize";
+import { useStickyNoteViewport } from "./useStickyNoteViewport";
 
 export function useStickyNote({
   note,
@@ -67,26 +30,23 @@ export function useStickyNote({
   } | null>(null);
   const [pendingGeometry, setPendingGeometry] =
     useState<PendingGeometry | null>(null);
-
   const textareaRef = useRef<HTMLTextAreaElement>(null);
-  const resizeAbortRef = useRef<AbortController | null>(null);
   const pendingPasteRef = useRef<string | null>(null);
-  const rafId = useRef(0);
-  const contentPersistTimerRef = useRef<ReturnType<typeof setTimeout> | null>(
-    null,
-  );
-  const contentPersistEpochRef = useRef(0);
-  const noteRef = useRef(note);
-  const contentDraftRef = useRef(contentDraft);
-  const persistFlushRef = useRef<() => void>(() => undefined);
 
-  useLayoutEffect(() => {
-    noteRef.current = note;
-  }, [note]);
-
-  useLayoutEffect(() => {
-    contentDraftRef.current = contentDraft;
-  }, [contentDraft]);
+  const persist = useStickyNotePersist({
+    note,
+    contentDraft,
+    setContentDraft,
+    onUpdate,
+  });
+  const {
+    contentDraftRef,
+    noteWithDraft,
+    persistNoteChange,
+    cancelPendingContentDebounce,
+    persistFlushRef,
+    scheduleContentPersist,
+  } = persist;
 
   if (contentDraft !== null && contentDraft === note.content) {
     setContentDraft(null);
@@ -109,61 +69,14 @@ export function useStickyNote({
     data: { kind: "sticky-note" as const },
   });
 
-  const noteWithDraft = useCallback(
-    (): StickyNoteData => ({
-      ...noteRef.current,
-      content: contentDraftRef.current ?? noteRef.current.content,
-    }),
-    [],
-  );
-
-  const cancelPendingContentDebounce = useCallback(() => {
-    if (contentPersistTimerRef.current) {
-      clearTimeout(contentPersistTimerRef.current);
-      contentPersistTimerRef.current = null;
-      contentPersistEpochRef.current += 1;
-    }
-  }, []);
-
-  const persistNoteChange = useCallback(
-    async (updated: StickyNoteData) => {
-      try {
-        const saved = await onUpdate(updated);
-        if (!saved && contentDraftRef.current === updated.content) {
-          setContentDraft(null);
-        }
-        return saved;
-      } catch (error) {
-        if (contentDraftRef.current === updated.content) {
-          setContentDraft(null);
-        }
-        throw error;
-      }
-    },
-    [onUpdate],
-  );
-
-  const flushPendingContentPersist = useCallback(() => {
-    if (!contentPersistTimerRef.current) return;
-
-    clearTimeout(contentPersistTimerRef.current);
-    contentPersistTimerRef.current = null;
-
-    const epoch = contentPersistEpochRef.current;
-    void (async () => {
-      try {
-        await persistNoteChange(noteWithDraft());
-      } catch {
-        // persistNoteChange already restored the parent content.
-      } finally {
-        if (contentPersistEpochRef.current === epoch) {
-          contentPersistTimerRef.current = null;
-        }
-      }
-    })();
-  }, [noteWithDraft, persistNoteChange]);
-
-  persistFlushRef.current = flushPendingContentPersist;
+  const { abortResize, handleResizePointerDown } = useStickyNoteResize({
+    viewport,
+    noteWithDraft,
+    persistNoteChange,
+    cancelPendingContentDebounce,
+    setLiveResizeSize,
+    setPendingGeometry,
+  });
 
   useDragDropMonitor({
     onDragEnd(event) {
@@ -211,91 +124,15 @@ export function useStickyNote({
     [ref],
   );
 
-  const handleResizePointerDown = useCallback(
-    (e: React.PointerEvent<HTMLButtonElement>) => {
-      e.preventDefault();
-      e.stopPropagation();
-
-      const handle = e.currentTarget;
-      const pointerId = e.pointerId;
-      tryPointerCapture(handle, pointerId);
-
-      const startX = e.clientX;
-      const startY = e.clientY;
-      const displayed = displayedNote(noteWithDraft(), viewport);
-      const baseWidth = displayed.size.width;
-      const baseHeight = displayed.size.height;
-      let finalWidth = baseWidth;
-      let finalHeight = baseHeight;
-
-      resizeAbortRef.current?.abort();
-      const controller = new AbortController();
-      resizeAbortRef.current = controller;
-      const { signal } = controller;
-
-      const onMove = (evt: PointerEvent) => {
-        const { width: newWidth, height: newHeight } = computeStickyNoteSize(
-          {
-            size: { width: baseWidth, height: baseHeight },
-            position: displayed.position,
-          },
-          { x: evt.clientX - startX, y: evt.clientY - startY },
-          viewport,
-        );
-        finalWidth = newWidth;
-        finalHeight = newHeight;
-        cancelAnimationFrame(rafId.current);
-        rafId.current = requestAnimationFrame(() => {
-          setLiveResizeSize({ width: newWidth, height: newHeight });
-        });
-      };
-
-      const onEnd = () => {
-        controller.abort();
-        resizeAbortRef.current = null;
-        cancelAnimationFrame(rafId.current);
-        tryReleasePointerCapture(handle, pointerId);
-
-        cancelPendingContentDebounce();
-        const base = noteWithDraft();
-        const updated = displayedNote(
-          { ...base, size: { width: finalWidth, height: finalHeight } },
-          viewport,
-        );
-
-        flushSync(() => {
-          setLiveResizeSize(null);
-          setPendingGeometry({
-            position: updated.position,
-            size: updated.size,
-          });
-        });
-
-        void (async () => {
-          try {
-            const saved = await persistNoteChange(updated);
-            if (!saved) setPendingGeometry(null);
-          } catch {
-            setPendingGeometry(null);
-          }
-        })();
-      };
-
-      handle.addEventListener("pointermove", onMove, { signal });
-      handle.addEventListener("pointerup", onEnd, { signal });
-      handle.addEventListener("pointercancel", onEnd, { signal });
-      handle.addEventListener("lostpointercapture", onEnd, { signal });
-    },
-    [cancelPendingContentDebounce, noteWithDraft, persistNoteChange, viewport],
-  );
+  const abortResizeRef = useRef(abortResize);
+  abortResizeRef.current = abortResize;
 
   useEffect(() => {
     return () => {
-      resizeAbortRef.current?.abort();
-      cancelAnimationFrame(rafId.current);
+      abortResizeRef.current();
       persistFlushRef.current();
     };
-  }, []);
+  }, [persistFlushRef]);
 
   const handleContentChange = (e: React.ChangeEvent<HTMLTextAreaElement>) => {
     onActivate?.();
@@ -313,25 +150,7 @@ export function useStickyNote({
 
     contentDraftRef.current = value;
     setContentDraft(value);
-
-    const epoch = ++contentPersistEpochRef.current;
-    if (contentPersistTimerRef.current) {
-      clearTimeout(contentPersistTimerRef.current);
-    }
-    contentPersistTimerRef.current = setTimeout(() => {
-      contentPersistTimerRef.current = null;
-      void (async () => {
-        try {
-          await persistNoteChange(noteWithDraft());
-        } catch {
-          // persistNoteChange already restored the parent content.
-        } finally {
-          if (contentPersistEpochRef.current === epoch) {
-            contentPersistTimerRef.current = null;
-          }
-        }
-      })();
-    }, STICKY_CONTENT_PERSIST_DEBOUNCE_MS);
+    scheduleContentPersist();
   };
 
   const handleContentPaste = (e: React.ClipboardEvent<HTMLTextAreaElement>) => {
@@ -365,7 +184,12 @@ export function useStickyNote({
         }
       })();
     },
-    [cancelPendingContentDebounce, noteWithDraft, persistNoteChange],
+    [
+      cancelPendingContentDebounce,
+      contentDraftRef,
+      noteWithDraft,
+      persistNoteChange,
+    ],
   );
 
   const showContentPreview = !isEditingContent && Boolean(content.trim());
@@ -396,12 +220,10 @@ export function useStickyNote({
     }
   };
 
-  const renderedSize = localNote.size;
-
   return {
     localNote,
     isDragging,
-    renderedSize,
+    renderedSize: localNote.size,
     handleRef,
     setNoteRef,
     showContentPreview,
