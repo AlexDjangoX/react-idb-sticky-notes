@@ -1,5 +1,5 @@
-import '@testing-library/jest-dom/vitest';
-import 'fake-indexeddb/auto';
+import "@testing-library/jest-dom/vitest";
+import "fake-indexeddb/auto";
 
 class ResizeObserverStub {
   observe(): void {}
@@ -7,22 +7,23 @@ class ResizeObserverStub {
   disconnect(): void {}
 }
 
-if (typeof globalThis.ResizeObserver === 'undefined') {
+if (typeof globalThis.ResizeObserver === "undefined") {
   globalThis.ResizeObserver = ResizeObserverStub;
 }
 
-import { resetStickyNotesDbCacheForTests } from '../src/store/indexedDb';
-import { resetStickyNotesWriteQueueForTests } from '../src/persistence/stickyNotesWriteQueue';
+import { resetStickyNotesDbCacheForTests } from "../src/store/indexedDb";
+import { resetStickyNotesWriteQueueForTests } from "../src/persistence/stickyNotesWriteQueue";
 import {
   STICKY_NOTES_DARK_CLASS,
   STICKY_NOTES_THEME_STORAGE_KEY,
-} from '../src/theme/colorScheme';
+} from "../src/theme/colorScheme";
 
 export function deleteIndexedDb(name: string): Promise<void> {
   return new Promise((resolve, reject) => {
     const request = indexedDB.deleteDatabase(name);
     request.onsuccess = () => resolve();
-    request.onerror = () => reject(request.error ?? new Error('deleteDatabase failed'));
+    request.onerror = () =>
+      reject(request.error ?? new Error("deleteDatabase failed"));
     request.onblocked = () => resolve();
   });
 }
@@ -34,6 +35,6 @@ beforeEach(async () => {
 
 afterEach(() => {
   document.documentElement.classList.remove(STICKY_NOTES_DARK_CLASS);
-  document.documentElement.style.colorScheme = '';
+  document.documentElement.style.colorScheme = "";
   window.localStorage.removeItem(STICKY_NOTES_THEME_STORAGE_KEY);
 });

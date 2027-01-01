@@ -4,8 +4,8 @@ import {
   STICKY_MAX_SIZE,
   STICKY_MIN_SIZE,
   STICKY_MIN_WIDTH,
-} from '../model/constants';
-import type { StickyNoteData } from '../model/types';
+} from "../model/constants";
+import type { StickyNoteData } from "../model/types";
 
 export type StickyNoteViewport = {
   width: number;
@@ -18,7 +18,7 @@ export function clampScalar(value: number, min: number, max: number): number {
 }
 
 export function readStickyNoteViewport(): StickyNoteViewport {
-  if (typeof window === 'undefined') {
+  if (typeof window === "undefined") {
     return { width: 0, height: 0 };
   }
 
@@ -41,9 +41,9 @@ function normalizeStickyNoteViewport(
 }
 
 function clampStickyNoteSize(
-  size: StickyNoteData['size'],
+  size: StickyNoteData["size"],
   viewport: StickyNoteViewport,
-): StickyNoteData['size'] {
+): StickyNoteData["size"] {
   const normalizedViewport = normalizeStickyNoteViewport(viewport);
   const availableHeight = Math.max(
     0,

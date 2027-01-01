@@ -1,13 +1,13 @@
-import { useState } from 'react';
-import { Ban, CircleCheckBig, Trash2 } from 'lucide-react';
+import { useState } from "react";
+import { Ban, CircleCheckBig, Trash2 } from "lucide-react";
 
-import { useStickyNotesMessages } from '../i18n/MessagesContext';
-import { cn } from '../lib/cn';
+import { useStickyNotesMessages } from "../i18n/MessagesContext";
+import { cn } from "../lib/cn";
 import {
   STICKY_CHROME_ICON_BUTTON_CLASS,
   STICKY_CHROME_ICON_GLYPH_CLASS,
-} from '../model/constants';
-import { IconButton } from './IconButton';
+} from "../model/constants";
+import { IconButton } from "./IconButton";
 
 type ConfirmDeleteProps = {
   onConfirm: () => void;
@@ -47,7 +47,7 @@ export function ConfirmDelete({
             tooltip={messages.confirmDelete}
             className={cn(
               buttonClass,
-              'bg-red-600 text-white hover:bg-red-700 hover:text-white dark:bg-red-600 dark:text-white dark:hover:bg-red-500',
+              "bg-red-600 text-white hover:bg-red-700 hover:text-white dark:bg-red-600 dark:text-white dark:hover:bg-red-500",
             )}
             onClick={() => {
               setConfirming(false);
@@ -64,7 +64,7 @@ export function ConfirmDelete({
           tooltip={messages.deleteNote}
           className={cn(
             buttonClass,
-            'text-red-500 hover:bg-red-50 hover:text-red-600 dark:text-red-400 dark:hover:bg-red-950/40',
+            "text-red-500 hover:bg-red-50 hover:text-red-600 dark:text-red-400 dark:hover:bg-red-950/40",
           )}
           onClick={() => setConfirming(true)}
         >

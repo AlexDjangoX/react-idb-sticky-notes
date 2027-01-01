@@ -1,9 +1,9 @@
-import { memo } from 'react';
-import { AnimatePresence } from 'framer-motion';
+import { memo } from "react";
+import { AnimatePresence } from "framer-motion";
 
-import type { StickyNoteData } from '../model/types';
-import { useStickyNotes } from '../session/stickyNotesContext';
-import { StickyNote } from './StickyNote';
+import type { StickyNoteData } from "../model/types";
+import { useStickyNotes } from "../session/stickyNotesContext";
+import { StickyNote } from "./StickyNote";
 
 type StickyNotesCanvasItemProps = {
   note: StickyNoteData;

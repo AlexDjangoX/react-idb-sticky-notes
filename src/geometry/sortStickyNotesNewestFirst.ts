@@ -1,4 +1,4 @@
-import type { StickyNoteData } from '../model/types';
+import type { StickyNoteData } from "../model/types";
 
 export function sortStickyNotesNewestFirst(
   notes: StickyNoteData[],

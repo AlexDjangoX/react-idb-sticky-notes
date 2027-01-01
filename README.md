@@ -17,7 +17,7 @@ Live demo (GitHub Pages): https://alexdjangox.github.io/react-idb-sticky-notes/
 Import the CSS **once** next to the overlay. Without it, notes and the dock have no layout or colors:
 
 ```ts
-import 'react-idb-sticky-notes/styles.css';
+import "react-idb-sticky-notes/styles.css";
 ```
 
 TypeScript types ship with the package (`StickyNotesOverlay`, `useStickyNotes`, `StickyNotesMessages`, …). No extra `@types` package.
@@ -34,12 +34,12 @@ IndexedDB, `localStorage`, and the overlay DOM are **browser-only**. They must n
 Sketch:
 
 ```tsx
-'use client';
+"use client";
 
-import dynamic from 'next/dynamic';
+import dynamic from "next/dynamic";
 
 const StickyNotesHost = dynamic(
-  () => import('./StickyNotesHost').then((mod) => mod.StickyNotesHost),
+  () => import("./StickyNotesHost").then((mod) => mod.StickyNotesHost),
   { ssr: false },
 );
 ```
@@ -55,8 +55,8 @@ import {
   StickyNotesProvider,
   StickyNotesOverlay,
   StickyNotesThemeToggle,
-} from 'react-idb-sticky-notes';
-import 'react-idb-sticky-notes/styles.css';
+} from "react-idb-sticky-notes";
+import "react-idb-sticky-notes/styles.css";
 
 export function App() {
   return (
@@ -77,13 +77,13 @@ The launcher reopens the dock after you close it. Default corner is bottom-right
 Hide the built-in button and use your own:
 
 ```tsx
-import { useState } from 'react';
+import { useState } from "react";
 import {
   StickyNotesProvider,
   StickyNotesOverlay,
   StickyNotesDockToggle,
-} from 'react-idb-sticky-notes';
-import 'react-idb-sticky-notes/styles.css';
+} from "react-idb-sticky-notes";
+import "react-idb-sticky-notes/styles.css";
 
 export function App() {
   const [dockOpen, setDockOpen] = useState(true);
@@ -94,10 +94,7 @@ export function App() {
         Open notes
       </button>
       {/* Or the packaged toggle, placed wherever you like: */}
-      <StickyNotesDockToggle
-        open={dockOpen}
-        onOpenChange={setDockOpen}
-      />
+      <StickyNotesDockToggle open={dockOpen} onOpenChange={setDockOpen} />
       <StickyNotesOverlay
         launcher={false}
         dockOpen={dockOpen}
@@ -115,12 +112,12 @@ Pass a node as `launcher` to keep the package’s corner placement but swap the 
 Hide the launcher and drive the dock from your own controls (toggle + add). Keep `dockOpen` in the host and pass it to the overlay. `useStickyNotes()` must run under `StickyNotesProvider`:
 
 ```tsx
-import { useState } from 'react';
+import { useState } from "react";
 import {
   StickyNotesProvider,
   StickyNotesOverlay,
   useStickyNotes,
-} from 'react-idb-sticky-notes';
+} from "react-idb-sticky-notes";
 
 function NotesChrome({
   dockOpen,
@@ -134,7 +131,7 @@ function NotesChrome({
   return (
     <>
       <button type="button" onClick={() => onDockOpenChange(!dockOpen)}>
-        {dockOpen ? 'Hide notes' : 'Show notes'}
+        {dockOpen ? "Hide notes" : "Show notes"}
       </button>
       <button
         type="button"
@@ -185,42 +182,42 @@ Changing `databaseName` or `scopeId` remounts the session (notes reload for that
 
 Pass any subset. `createdAt` is a template: keep the `{date}` placeholder (it is replaced with a short date).
 
-| Key | Default |
-| --- | --- |
-| `showNotes` | Show Notes |
-| `hideNotes` | Hide Notes |
-| `toggleNotes` | Open notes dock |
-| `addNote` | Add Note |
-| `addNoteError` | Could not create sticky note |
-| `typePlaceholder` | Type your note here... |
-| `dockTitle` | Sticky notes |
-| `dockAriaLabel` | Sticky notes list — drag to reposition |
-| `dockEmpty` | No notes yet. Add one to get started. |
-| `closeDock` | Close notes dock |
-| `showAll` | Show all |
-| `hideAll` | Hide all |
-| `showNote` | Show note on canvas |
-| `hideNote` | Hide note from canvas |
-| `deleteNote` | Delete note |
-| `editNoteContent` | Edit note |
-| `previewNoteContent` | Preview note |
-| `copyNoteContent` | Copy note to clipboard |
-| `copiedNoteContent` | Note copied to clipboard |
-| `copyFailed` | Could not copy note |
-| `untitledNote` | Untitled note |
-| `createdAt` | Created `{date}` |
-| `resizeNote` | Resize note |
-| `selectColorYellow` | Select yellow color |
-| `selectColorGreen` | Select green color |
-| `selectColorBlue` | Select blue color |
-| `selectColorPink` | Select pink color |
-| `selectColorPurple` | Select purple color |
-| `selectColorOrange` | Select orange color |
-| `delete` | Delete |
-| `confirmDelete` | Confirm delete |
-| `cancel` | Cancel |
-| `switchToLight` | Switch to light mode |
-| `switchToDark` | Switch to dark mode |
+| Key                  | Default                                |
+| -------------------- | -------------------------------------- |
+| `showNotes`          | Show Notes                             |
+| `hideNotes`          | Hide Notes                             |
+| `toggleNotes`        | Open notes dock                        |
+| `addNote`            | Add Note                               |
+| `addNoteError`       | Could not create sticky note           |
+| `typePlaceholder`    | Type your note here...                 |
+| `dockTitle`          | Sticky notes                           |
+| `dockAriaLabel`      | Sticky notes list — drag to reposition |
+| `dockEmpty`          | No notes yet. Add one to get started.  |
+| `closeDock`          | Close notes dock                       |
+| `showAll`            | Show all                               |
+| `hideAll`            | Hide all                               |
+| `showNote`           | Show note on canvas                    |
+| `hideNote`           | Hide note from canvas                  |
+| `deleteNote`         | Delete note                            |
+| `editNoteContent`    | Edit note                              |
+| `previewNoteContent` | Preview note                           |
+| `copyNoteContent`    | Copy note to clipboard                 |
+| `copiedNoteContent`  | Note copied to clipboard               |
+| `copyFailed`         | Could not copy note                    |
+| `untitledNote`       | Untitled note                          |
+| `createdAt`          | Created `{date}`                       |
+| `resizeNote`         | Resize note                            |
+| `selectColorYellow`  | Select yellow color                    |
+| `selectColorGreen`   | Select green color                     |
+| `selectColorBlue`    | Select blue color                      |
+| `selectColorPink`    | Select pink color                      |
+| `selectColorPurple`  | Select purple color                    |
+| `selectColorOrange`  | Select orange color                    |
+| `delete`             | Delete                                 |
+| `confirmDelete`      | Confirm delete                         |
+| `cancel`             | Cancel                                 |
+| `switchToLight`      | Switch to light mode                   |
+| `switchToDark`       | Switch to dark mode                    |
 
 Import `DEFAULT_STICKY_NOTES_MESSAGES` if you want to spread and override a few keys.
 
@@ -257,18 +254,18 @@ Use this when `launcher={false}` and you still want the packaged round button, p
 
 Click the note to edit. Click outside it, or the notepad icon, to see the formatted preview.
 
-| You type | You see |
-| --- | --- |
-| `**important**` | **important** |
-| `*whisper*` | *whisper* |
-| `` `code` `` | `code` |
-| `# Title` | A large heading |
-| `## Section` | A smaller heading |
-| `- milk` | A bullet |
-| `1. preheat oven` | A numbered step |
-| `> remember this` | A quoted aside |
+| You type                      | You see              |
+| ----------------------------- | -------------------- |
+| `**important**`               | **important**        |
+| `*whisper*`                   | _whisper_            |
+| `` `code` ``                  | `code`               |
+| `# Title`                     | A large heading      |
+| `## Section`                  | A smaller heading    |
+| `- milk`                      | A bullet             |
+| `1. preheat oven`             | A numbered step      |
+| `> remember this`             | A quoted aside       |
 | `[Docs](https://example.com)` | A link labelled Docs |
-| a GitHub-style pipe table | A formatted table |
+| a GitHub-style pipe table     | A formatted table    |
 
 A heading or list must sit at the **start of a line**. `**bold**` can sit in the middle of a sentence.
 
@@ -277,7 +274,7 @@ Paste this into a note to try several marks at once:
 ```md
 # Shopping
 
-Get **milk** and *bread*.
+Get **milk** and _bread_.
 
 ## Steps
 
@@ -289,9 +286,9 @@ Get **milk** and *bread*.
 - butter
 
 | Item | Qty |
-| --- | --- |
-| milk | 1 |
-| eggs | 6 |
+| ---- | --- |
+| milk | 1   |
+| eggs | 6   |
 
 > Don't forget the receipt.
 
@@ -303,7 +300,7 @@ Plain sentences with no marks stay plain. A lone `**word**` still becomes bold a
 ### Seed a note from your app
 
 ```tsx
-import { useStickyNotes } from 'react-idb-sticky-notes';
+import { useStickyNotes } from "react-idb-sticky-notes";
 
 function AddRecipeNote() {
   const { addNote } = useStickyNotes();
@@ -342,14 +339,14 @@ The package owns color scheme. `StickyNotesProvider` puts class `dark` on `<html
 Hook your own UI in **inside** the provider:
 
 ```tsx
-import { useStickyNotesTheme } from 'react-idb-sticky-notes';
+import { useStickyNotesTheme } from "react-idb-sticky-notes";
 
 function AppHeader() {
   const { mode, resolvedMode, setMode } = useStickyNotesTheme();
   return (
     <button
       type="button"
-      onClick={() => setMode(resolvedMode === 'dark' ? 'light' : 'dark')}
+      onClick={() => setMode(resolvedMode === "dark" ? "light" : "dark")}
     >
       {mode}
     </button>

@@ -1,35 +1,35 @@
-import type React from 'react';
+import type React from "react";
 import {
   useCallback,
   useEffect,
   useLayoutEffect,
   useRef,
   useState,
-} from 'react';
-import { useDragDropMonitor, useDraggable } from '@dnd-kit/react';
-import { flushSync } from 'react-dom';
+} from "react";
+import { useDragDropMonitor, useDraggable } from "@dnd-kit/react";
+import { flushSync } from "react-dom";
 
-import type { UseStickyNoteOptions } from '../components/types';
-import { looksLikeMarkdown } from '../content/looksLikeMarkdown';
-import { clampStickyNoteToViewport } from '../geometry/clampStickyNotePosition';
-import { computeStickyNoteSize } from '../geometry/computeStickyNoteSize';
+import type { UseStickyNoteOptions } from "../components/types";
+import { looksLikeMarkdown } from "../content/looksLikeMarkdown";
+import { clampStickyNoteToViewport } from "../geometry/clampStickyNotePosition";
+import { computeStickyNoteSize } from "../geometry/computeStickyNoteSize";
 import {
   isStickyNoteViewportReady,
   useStickyNoteViewport,
-} from './useStickyNoteViewport';
+} from "./useStickyNoteViewport";
 import {
   tryPointerCapture,
   tryReleasePointerCapture,
-} from '../interaction/pointerCapture';
+} from "../interaction/pointerCapture";
 import {
   STICKY_CONTENT_PERSIST_DEBOUNCE_MS,
   STICKY_NOTE_CONTENT_MAX,
-} from '../model/constants';
-import type { StickyNoteData } from '../model/types';
+} from "../model/constants";
+import type { StickyNoteData } from "../model/types";
 
 type PendingGeometry = {
-  position: StickyNoteData['position'];
-  size: StickyNoteData['size'];
+  position: StickyNoteData["position"];
+  size: StickyNoteData["size"];
 };
 
 function displayedNote(
@@ -106,7 +106,7 @@ export function useStickyNote({
 
   const { ref, handleRef, isDragging } = useDraggable({
     id: note.id,
-    data: { kind: 'sticky-note' as const },
+    data: { kind: "sticky-note" as const },
   });
 
   const noteWithDraft = useCallback(
@@ -281,10 +281,10 @@ export function useStickyNote({
         })();
       };
 
-      handle.addEventListener('pointermove', onMove, { signal });
-      handle.addEventListener('pointerup', onEnd, { signal });
-      handle.addEventListener('pointercancel', onEnd, { signal });
-      handle.addEventListener('lostpointercapture', onEnd, { signal });
+      handle.addEventListener("pointermove", onMove, { signal });
+      handle.addEventListener("pointerup", onEnd, { signal });
+      handle.addEventListener("pointercancel", onEnd, { signal });
+      handle.addEventListener("lostpointercapture", onEnd, { signal });
     },
     [cancelPendingContentDebounce, noteWithDraft, persistNoteChange, viewport],
   );
@@ -335,7 +335,7 @@ export function useStickyNote({
   };
 
   const handleContentPaste = (e: React.ClipboardEvent<HTMLTextAreaElement>) => {
-    pendingPasteRef.current = e.clipboardData.getData('text/plain');
+    pendingPasteRef.current = e.clipboardData.getData("text/plain");
   };
 
   const handleContentBlur = () => {
@@ -352,6 +352,7 @@ export function useStickyNote({
   const showContentPreview = !isEditingContent && Boolean(content.trim());
 
   const handleColorChange = (newColor: string) => {
+    onActivate?.();
     cancelPendingContentDebounce();
     const updated = { ...noteWithDraft(), color: newColor };
     void (async () => {

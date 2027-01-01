@@ -1,7 +1,7 @@
-import { useEffect, useRef, useState, type ReactNode } from 'react';
-import { createPortal } from 'react-dom';
+import { useEffect, useRef, useState, type ReactNode } from "react";
+import { createPortal } from "react-dom";
 
-import { cn } from '../lib/cn';
+import { cn } from "../lib/cn";
 
 const SHOW_DELAY_MS = 200;
 
@@ -64,27 +64,27 @@ export function Tooltip({ label, children, className }: TooltipProps) {
   useEffect(() => {
     if (!open) return;
     const onScroll = () => hide();
-    window.addEventListener('scroll', onScroll, true);
-    return () => window.removeEventListener('scroll', onScroll, true);
+    window.addEventListener("scroll", onScroll, true);
+    return () => window.removeEventListener("scroll", onScroll, true);
   }, [open]);
 
   return (
     <span
       ref={triggerRef}
-      className={cn('inline-flex', className)}
+      className={cn("inline-flex", className)}
       onMouseEnter={show}
       onMouseLeave={hide}
       onFocusCapture={show}
       onBlurCapture={hide}
     >
       {children}
-      {open && coords && typeof document !== 'undefined'
+      {open && coords && typeof document !== "undefined"
         ? createPortal(
             <span
               role="tooltip"
               data-testid="sticky-notes-tooltip"
               className={`pointer-events-none fixed z-[10060] -translate-x-1/2 rounded-md border border-slate-200/70 bg-white/95 px-2 py-1 text-xs whitespace-nowrap text-slate-700 shadow-md dark:border-slate-600/60 dark:bg-slate-900/95 dark:text-slate-200 ${
-                coords.placeBelow ? '' : '-translate-y-full'
+                coords.placeBelow ? "" : "-translate-y-full"
               }`}
               style={{ top: coords.top, left: coords.left }}
             >

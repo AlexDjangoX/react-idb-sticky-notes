@@ -2,17 +2,17 @@ import {
   clampScalar,
   readStickyNoteViewport,
   type StickyNoteViewport,
-} from './clampStickyNotePosition';
+} from "./clampStickyNotePosition";
 import {
   STICKY_CONTROLS_HEIGHT,
   STICKY_MAX_SIZE,
   STICKY_MIN_SIZE,
   STICKY_MIN_WIDTH,
-} from '../model/constants';
-import type { StickyNoteData } from '../model/types';
+} from "../model/constants";
+import type { StickyNoteData } from "../model/types";
 
 export function computeStickyNoteSize(
-  note: Pick<StickyNoteData, 'size' | 'position'>,
+  note: Pick<StickyNoteData, "size" | "position">,
   pointerDelta: { x: number; y: number },
   viewport: StickyNoteViewport = readStickyNoteViewport(),
 ): { width: number; height: number } {

@@ -1,6 +1,6 @@
-import type { ReactNode } from 'react';
+import type { ReactNode } from "react";
 
-import { useDraggablePanel } from './useDraggablePanel';
+import { useDraggablePanel } from "./useDraggablePanel";
 
 type DraggablePanelProps = {
   children: ReactNode;
@@ -15,8 +15,8 @@ export function DraggablePanel({
   children,
   initialPosition = { top: 0, left: 0 },
   storageKey,
-  className = '',
-  ariaLabel = 'Draggable panel',
+  className = "",
+  ariaLabel = "Draggable panel",
   headerHeight = 0,
 }: DraggablePanelProps) {
   const { position, dragRef, handlePointerDown, handleKeyDown } =
@@ -27,11 +27,11 @@ export function DraggablePanel({
       ref={dragRef}
       className={className}
       style={{
-        position: 'fixed',
+        position: "fixed",
         top: `${position.top}px`,
         left: `${position.left}px`,
-        cursor: 'grab',
-        userSelect: 'none',
+        cursor: "grab",
+        userSelect: "none",
       }}
       onPointerDown={handlePointerDown}
       onKeyDown={handleKeyDown}

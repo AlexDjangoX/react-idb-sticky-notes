@@ -1,9 +1,6 @@
-import { createContext, useContext, type ReactNode } from 'react';
+import { createContext, useContext, type ReactNode } from "react";
 
-import {
-  mergeStickyNotesMessages,
-  type StickyNotesMessages,
-} from './messages';
+import { mergeStickyNotesMessages, type StickyNotesMessages } from "./messages";
 
 const StickyNotesMessagesContext = createContext<StickyNotesMessages>(
   mergeStickyNotesMessages(),

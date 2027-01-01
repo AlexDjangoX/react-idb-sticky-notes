@@ -1,4 +1,4 @@
-import type { StickyNoteData } from '../model/types';
+import type { StickyNoteData } from "../model/types";
 
 export type StickyNoteProps = {
   note: StickyNoteData;
@@ -12,5 +12,5 @@ export type StickyNoteProps = {
 
 export type UseStickyNoteOptions = Pick<
   StickyNoteProps,
-  'note' | 'onUpdate' | 'onDelete' | 'onActivate'
+  "note" | "onUpdate" | "onDelete" | "onActivate"
 >;

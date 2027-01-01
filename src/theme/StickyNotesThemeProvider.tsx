@@ -7,7 +7,7 @@ import {
   useMemo,
   useState,
   type ReactNode,
-} from 'react';
+} from "react";
 
 import {
   applyStickyNotesColorScheme,
@@ -20,7 +20,7 @@ import {
   writeStoredThemeMode,
   type StickyNotesColorScheme,
   type StickyNotesThemeMode,
-} from './colorScheme';
+} from "./colorScheme";
 
 export type StickyNotesThemeApi = {
   mode: StickyNotesThemeMode;
@@ -43,12 +43,10 @@ export type StickyNotesThemeProviderProps = {
   storageKey?: string | null;
 };
 
-const StickyNotesThemeContext = createContext<StickyNotesThemeApi | null>(
-  null,
-);
+const StickyNotesThemeContext = createContext<StickyNotesThemeApi | null>(null);
 
 const useIsomorphicLayoutEffect =
-  typeof window !== 'undefined' ? useLayoutEffect : useEffect;
+  typeof window !== "undefined" ? useLayoutEffect : useEffect;
 
 function initialMode(
   defaultMode: StickyNotesThemeMode,
@@ -62,20 +60,20 @@ function initialMode(
 export function StickyNotesThemeProvider({
   children,
   mode: modeProp,
-  defaultMode = 'system',
+  defaultMode = "system",
   onModeChange,
   onResolvedModeChange,
   storageKey = STICKY_NOTES_THEME_STORAGE_KEY,
 }: StickyNotesThemeProviderProps) {
   const isControlled = modeProp !== undefined;
-  const [uncontrolledMode, setUncontrolledMode] = useState(
-    () => initialMode(defaultMode, storageKey, isControlled),
+  const [uncontrolledMode, setUncontrolledMode] = useState(() =>
+    initialMode(defaultMode, storageKey, isControlled),
   );
   const [systemScheme, setSystemScheme] = useState(getSystemColorScheme);
 
   const mode = isControlled ? modeProp : uncontrolledMode;
   const resolvedMode =
-    mode === 'system' ? systemScheme : resolveStickyNotesColorScheme(mode);
+    mode === "system" ? systemScheme : resolveStickyNotesColorScheme(mode);
 
   const setMode = useCallback(
     (next: StickyNotesThemeMode) => {
@@ -100,7 +98,7 @@ export function StickyNotesThemeProvider({
   }, [resolvedMode]);
 
   useEffect(() => {
-    if (mode !== 'system') return;
+    if (mode !== "system") return;
     return subscribeToSystemColorScheme(setSystemScheme);
   }, [mode]);
 
@@ -124,7 +122,7 @@ export function useStickyNotesTheme(): StickyNotesThemeApi {
   const value = useContext(StickyNotesThemeContext);
   if (!value) {
     throw new Error(
-      'useStickyNotesTheme must be used within StickyNotesProvider',
+      "useStickyNotesTheme must be used within StickyNotesProvider",
     );
   }
   return value;

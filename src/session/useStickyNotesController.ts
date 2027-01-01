@@ -5,32 +5,32 @@ import {
   useMemo,
   useRef,
   useState,
-} from 'react';
+} from "react";
 
-import { computeNewNotePosition } from '../geometry/computeNewNotePosition';
-import { normalizeStickyNote } from '../geometry/normalizeStickyNote';
+import { computeNewNotePosition } from "../geometry/computeNewNotePosition";
+import { normalizeStickyNote } from "../geometry/normalizeStickyNote";
 import {
   STICKY_DEFAULT_SIZE,
   STICKY_DEFAULT_WIDTH,
   STICKY_NOTE_COLOR_CLASSES,
-} from '../model/constants';
-import type { StickyNoteData } from '../model/types';
+} from "../model/constants";
+import type { StickyNoteData } from "../model/types";
 import {
   applyOptimisticNoteUpdate,
   rollbackBatchVisibility,
   rollbackNoteOnSaveFailure,
-} from '../persistence/stickyNotePersistence';
-import { isBenignStickyNotesAbortError } from '../persistence/stickyNotesStorageError';
+} from "../persistence/stickyNotePersistence";
+import { isBenignStickyNotesAbortError } from "../persistence/stickyNotesStorageError";
 import {
   enqueueStickyNoteAfterPending,
   enqueueStickyNoteDelete,
   enqueueStickyNotePut,
-} from '../persistence/stickyNotesWriteQueue';
+} from "../persistence/stickyNotesWriteQueue";
 import {
   createStickyNotesStore,
   StickyNoteNotFoundError,
   type StickyNotesStore,
-} from '../store/indexedDb';
+} from "../store/indexedDb";
 
 export type AddStickyNoteOptions = {
   content?: string;
@@ -55,7 +55,7 @@ export type StickyNotesApi = {
 
 function logOperationError(error: unknown): void {
   console.error(
-    'Operation error:',
+    "Operation error:",
     error instanceof Error ? error.constructor.name : typeof error,
   );
 }
@@ -65,7 +65,10 @@ function withUpdatedTimestamp(note: StickyNoteData): StickyNoteData {
 }
 
 function newNoteId(): string {
-  if (typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function') {
+  if (
+    typeof crypto !== "undefined" &&
+    typeof crypto.randomUUID === "function"
+  ) {
     return crypto.randomUUID();
   }
   return `note-${Date.now()}-${Math.random().toString(16).slice(2)}`;
@@ -136,7 +139,7 @@ export function useStickyNotesController(
     const createdAt = Date.now();
     const newNote = normalizeStickyNote({
       id: newNoteId(),
-      content: options?.content ?? '',
+      content: options?.content ?? "",
       color: STICKY_NOTE_COLOR_CLASSES[0],
       position: computeNewNotePosition(notesRef.current.length),
       size: { width: STICKY_DEFAULT_WIDTH, height: STICKY_DEFAULT_SIZE },
@@ -163,14 +166,14 @@ export function useStickyNotesController(
 
   const persistNoteRecord = async (
     updatedNote: StickyNoteData,
-    visibility: 'keep-stored' | boolean,
+    visibility: "keep-stored" | boolean,
   ): Promise<boolean> => {
     if (!mountedRef.current) return false;
     const normalized = withUpdatedTimestamp(updatedNote);
     const previousNote =
       notesRef.current.find((item) => item.id === normalized.id) ?? null;
     const visible =
-      visibility === 'keep-stored'
+      visibility === "keep-stored"
         ? (previousNote?.visible ?? normalized.visible)
         : visibility;
     const nextStored = { ...normalized, visible };
@@ -214,7 +217,7 @@ export function useStickyNotesController(
   };
 
   const updateNote = (updatedNote: StickyNoteData) =>
-    persistNoteRecord(updatedNote, 'keep-stored');
+    persistNoteRecord(updatedNote, "keep-stored");
 
   const deleteNote = async (id: string) => {
     try {

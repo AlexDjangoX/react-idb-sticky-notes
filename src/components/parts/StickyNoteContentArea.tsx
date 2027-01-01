@@ -1,9 +1,9 @@
-import type React from 'react';
-import { useMemo } from 'react';
+import type React from "react";
+import { useMemo } from "react";
 
-import { StickyNoteMarkdown } from '../../content/StickyNoteMarkdown';
-import { useStickyNotesMessages } from '../../i18n/MessagesContext';
-import { STICKY_NOTE_CONTENT_MAX } from '../../model/constants';
+import { StickyNoteMarkdown } from "../../content/StickyNoteMarkdown";
+import { useStickyNotesMessages } from "../../i18n/MessagesContext";
+import { STICKY_NOTE_CONTENT_MAX } from "../../model/constants";
 
 type StickyNoteContentAreaProps = {
   content: string;
@@ -56,8 +56,8 @@ export function StickyNoteContentArea({
       className="min-h-0 w-full flex-1 resize-none overflow-y-auto border-none bg-transparent p-3 text-sm leading-relaxed text-gray-800 placeholder:text-gray-500 focus:ring-0 sm:text-base dark:text-gray-900 dark:placeholder:text-gray-600"
       placeholder={messages.typePlaceholder}
       style={{
-        overflowWrap: 'break-word',
-        wordWrap: 'break-word',
+        overflowWrap: "break-word",
+        wordWrap: "break-word",
       }}
     />
   );

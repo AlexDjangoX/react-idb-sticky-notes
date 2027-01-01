@@ -1,9 +1,9 @@
-import type { Ref } from 'react';
+import type { Ref } from "react";
 
-import { cn } from '../../lib/cn';
-import { STICKY_NOTE_HEADER_CLASS } from '../../model/constants';
-import { StickyNoteColorPicker } from './StickyNoteColorPicker';
-import { StickyNoteToolbar } from './StickyNoteToolbar';
+import { cn } from "../../lib/cn";
+import { STICKY_NOTE_HEADER_CLASS } from "../../model/constants";
+import { StickyNoteColorPicker } from "./StickyNoteColorPicker";
+import { StickyNoteToolbar } from "./StickyNoteToolbar";
 
 type StickyNoteHeaderProps = {
   dragHandleRef: Ref<HTMLDivElement>;
@@ -16,6 +16,7 @@ type StickyNoteHeaderProps = {
   onToggleContentEdit: () => void;
   onToggleVisibility: () => void;
   onDelete: () => void;
+  onActivate?: () => void;
 };
 
 export function StickyNoteHeader({
@@ -29,6 +30,7 @@ export function StickyNoteHeader({
   onToggleContentEdit,
   onToggleVisibility,
   onDelete,
+  onActivate,
 }: StickyNoteHeaderProps) {
   return (
     <div
@@ -36,12 +38,13 @@ export function StickyNoteHeader({
       data-testid="sticky-note-header"
       className={cn(
         STICKY_NOTE_HEADER_CLASS,
-        'shrink-0 cursor-grab touch-none active:cursor-grabbing',
+        "shrink-0 cursor-grab touch-none active:cursor-grabbing",
       )}
     >
       <StickyNoteColorPicker
         selectedColor={selectedColor}
         onColorChange={onColorChange}
+        onActivate={onActivate}
       />
       <StickyNoteToolbar
         content={content}
@@ -51,6 +54,7 @@ export function StickyNoteHeader({
         onToggleContentEdit={onToggleContentEdit}
         onToggleVisibility={onToggleVisibility}
         onDelete={onDelete}
+        onActivate={onActivate}
       />
     </div>
   );

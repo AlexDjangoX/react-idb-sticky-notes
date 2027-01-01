@@ -1,15 +1,15 @@
-import { Eye, EyeOff, NotepadText, PencilLine } from 'lucide-react';
+import { Eye, EyeOff, NotepadText, PencilLine } from "lucide-react";
 
-import { useStickyNotesMessages } from '../../i18n/MessagesContext';
-import { cn } from '../../lib/cn';
+import { useStickyNotesMessages } from "../../i18n/MessagesContext";
+import { cn } from "../../lib/cn";
 import {
   STICKY_NOTE_HEADER_ACTION_BUTTON_CLASS,
   STICKY_NOTE_HEADER_ACTION_GLYPH_CLASS,
   STICKY_NOTE_HEADER_ISLAND_CLASS,
-} from '../../model/constants';
-import { ConfirmDelete } from '../../ui/ConfirmDelete';
-import { IconButton } from '../../ui/IconButton';
-import { StickyNoteCopyButton } from './StickyNoteCopyButton';
+} from "../../model/constants";
+import { ConfirmDelete } from "../../ui/ConfirmDelete";
+import { IconButton } from "../../ui/IconButton";
+import { StickyNoteCopyButton } from "./StickyNoteCopyButton";
 
 type StickyNoteToolbarProps = {
   content: string;
@@ -19,6 +19,7 @@ type StickyNoteToolbarProps = {
   onToggleContentEdit: () => void;
   onToggleVisibility: () => void;
   onDelete: () => void;
+  onActivate?: () => void;
 };
 
 export function StickyNoteToolbar({
@@ -29,17 +30,18 @@ export function StickyNoteToolbar({
   onToggleContentEdit,
   onToggleVisibility,
   onDelete,
+  onActivate,
 }: StickyNoteToolbarProps) {
   const messages = useStickyNotesMessages();
 
   return (
     <div
-      className={cn(STICKY_NOTE_HEADER_ISLAND_CLASS, 'gap-0.5')}
+      className={cn(STICKY_NOTE_HEADER_ISLAND_CLASS, "gap-0.5")}
       onPointerDown={(event) => event.stopPropagation()}
     >
       {hasContent && (
         <>
-          <StickyNoteCopyButton content={content} />
+          <StickyNoteCopyButton content={content} onActivate={onActivate} />
           <IconButton
             data-testid="sticky-note-content-toggle-edit"
             onMouseDown={(e) => e.preventDefault()}
@@ -72,7 +74,10 @@ export function StickyNoteToolbar({
       )}
       <IconButton
         data-testid="sticky-note-visibility"
-        onClick={onToggleVisibility}
+        onClick={() => {
+          onActivate?.();
+          onToggleVisibility();
+        }}
         aria-label={isVisible ? messages.hideNote : messages.showNote}
         tooltip={isVisible ? messages.hideNote : messages.showNote}
         aria-pressed={isVisible}

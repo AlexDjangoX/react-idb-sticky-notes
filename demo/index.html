@@ -7,14 +7,14 @@
     <script>
       (function () {
         try {
-          var stored = localStorage.getItem('react-idb-sticky-notes-theme');
+          var stored = localStorage.getItem("react-idb-sticky-notes-theme");
           var preferDark = window.matchMedia(
-            '(prefers-color-scheme: dark)',
+            "(prefers-color-scheme: dark)",
           ).matches;
           var dark =
-            stored === 'dark' ||
-            ((stored === 'system' || stored == null) && preferDark);
-          if (dark) document.documentElement.classList.add('dark');
+            stored === "dark" ||
+            ((stored === "system" || stored == null) && preferDark);
+          if (dark) document.documentElement.classList.add("dark");
         } catch (e) {}
       })();
     </script>

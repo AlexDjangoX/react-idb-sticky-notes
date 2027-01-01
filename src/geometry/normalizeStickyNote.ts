@@ -2,26 +2,26 @@ import {
   STICKY_DEFAULT_SIZE,
   STICKY_DEFAULT_WIDTH,
   STICKY_NOTE_COLOR_CLASSES,
-} from '../model/constants';
-import type { StickyNoteData } from '../model/types';
+} from "../model/constants";
+import type { StickyNoteData } from "../model/types";
 
 const DEFAULT_COLOR = STICKY_NOTE_COLOR_CLASSES[0];
 const DEFAULT_TOP = 100;
 const DEFAULT_LEFT = 120;
 
 function finiteNumber(value: unknown, fallback: number): number {
-  return typeof value === 'number' && Number.isFinite(value) ? value : fallback;
+  return typeof value === "number" && Number.isFinite(value) ? value : fallback;
 }
 
 export function normalizeStickyNote(
-  raw: Partial<StickyNoteData> & Pick<StickyNoteData, 'id'>,
+  raw: Partial<StickyNoteData> & Pick<StickyNoteData, "id">,
 ): StickyNoteData {
   const position = raw.position;
   const size = raw.size;
 
   return {
     id: raw.id,
-    content: raw.content ?? '',
+    content: raw.content ?? "",
     color: raw.color ?? DEFAULT_COLOR,
     position: {
       top: finiteNumber(position?.top, DEFAULT_TOP),

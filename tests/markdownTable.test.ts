@@ -2,38 +2,38 @@ import {
   hasJammedMarkdownTable,
   hasMarkdownTable,
   unjamMarkdownTables,
-} from '../src/content/markdownTable';
-import { looksLikeMarkdown } from '../src/content/looksLikeMarkdown';
+} from "../src/content/markdownTable";
+import { looksLikeMarkdown } from "../src/content/looksLikeMarkdown";
 
 const JAMMED =
-  '| Person | Polish | English | | ------------ | ------------ | ------------------------ | | ja | rozstrzygnę | I will decide | | ty | rozstrzygniesz | you will decide |';
+  "| Person | Polish | English | | ------------ | ------------ | ------------------------ | | ja | rozstrzygnę | I will decide | | ty | rozstrzygniesz | you will decide |";
 
-describe('markdown tables', () => {
-  it('detects a proper GFM table', () => {
-    const table = '| A | B |\n| --- | --- |\n| 1 | 2 |';
+describe("markdown tables", () => {
+  it("detects a proper GFM table", () => {
+    const table = "| A | B |\n| --- | --- |\n| 1 | 2 |";
     expect(hasMarkdownTable(table)).toBe(true);
     expect(looksLikeMarkdown(table)).toBe(true);
   });
 
-  it('detects a jammed one-line table', () => {
+  it("detects a jammed one-line table", () => {
     expect(hasMarkdownTable(JAMMED)).toBe(false);
     expect(hasJammedMarkdownTable(JAMMED)).toBe(true);
     expect(looksLikeMarkdown(JAMMED)).toBe(true);
   });
 
-  it('restores jammed tables into GFM rows', () => {
+  it("restores jammed tables into GFM rows", () => {
     const restored = unjamMarkdownTables(
       `**Title**\n\n${JAMMED}\n\nThis is part of the wider pattern.`,
     );
-    expect(restored).toContain('| Person | Polish | English |');
-    expect(restored).toContain('| --- | --- | --- |');
-    expect(restored).toContain('| ja | rozstrzygnę | I will decide |');
-    expect(restored).toContain('| ty | rozstrzygniesz | you will decide |');
+    expect(restored).toContain("| Person | Polish | English |");
+    expect(restored).toContain("| --- | --- | --- |");
+    expect(restored).toContain("| ja | rozstrzygnę | I will decide |");
+    expect(restored).toContain("| ty | rozstrzygniesz | you will decide |");
     expect(hasMarkdownTable(restored)).toBe(true);
   });
 
-  it('leaves an already valid table alone', () => {
-    const table = '| A | B |\n| --- | --- |\n| 1 | 2 |';
+  it("leaves an already valid table alone", () => {
+    const table = "| A | B |\n| --- | --- |\n| 1 | 2 |";
     expect(unjamMarkdownTables(table)).toBe(table);
   });
 });

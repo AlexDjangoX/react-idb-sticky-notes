@@ -1,7 +1,7 @@
-import type React from 'react';
+import type React from "react";
 
-import { useStickyNotesMessages } from '../../i18n/MessagesContext';
-import { Tooltip } from '../../ui/Tooltip';
+import { useStickyNotesMessages } from "../../i18n/MessagesContext";
+import { Tooltip } from "../../ui/Tooltip";
 
 type StickyNoteResizeHandleProps = {
   onPointerDown: (e: React.PointerEvent<HTMLButtonElement>) => void;
@@ -13,10 +13,7 @@ export function StickyNoteResizeHandle({
   const messages = useStickyNotesMessages();
 
   return (
-    <Tooltip
-      label={messages.resizeNote}
-      className="absolute right-0 bottom-0"
-    >
+    <Tooltip label={messages.resizeNote} className="absolute right-0 bottom-0">
       <button
         type="button"
         aria-label={messages.resizeNote}

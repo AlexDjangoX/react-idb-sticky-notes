@@ -1,17 +1,17 @@
-import { Eye, EyeOff } from 'lucide-react';
+import { Eye, EyeOff } from "lucide-react";
 
-import { stickyNoteDockPreview } from '../content/stickyNoteFirstLine';
-import { formatCreatedAt } from '../i18n/messages';
-import { useStickyNotesMessages } from '../i18n/MessagesContext';
-import { cn } from '../lib/cn';
+import { stickyNoteDockPreview } from "../content/stickyNoteFirstLine";
+import { formatCreatedAt } from "../i18n/messages";
+import { useStickyNotesMessages } from "../i18n/MessagesContext";
+import { cn } from "../lib/cn";
 import {
   STICKY_DOCK_CREATED_AT_CLASS,
   STICKY_DOCK_TITLE_CLASS,
-} from '../model/constants';
-import type { StickyNoteData } from '../model/types';
-import { ConfirmDelete } from '../ui/ConfirmDelete';
-import { IconButton } from '../ui/IconButton';
-import { Tooltip } from '../ui/Tooltip';
+} from "../model/constants";
+import type { StickyNoteData } from "../model/types";
+import { ConfirmDelete } from "../ui/ConfirmDelete";
+import { IconButton } from "../ui/IconButton";
+import { Tooltip } from "../ui/Tooltip";
 
 type StickyNotesDockRowProps = {
   note: StickyNoteData;
@@ -23,9 +23,9 @@ type StickyNotesDockRowProps = {
 
 function formatDateLabel(timestamp: number): string {
   return new Date(timestamp).toLocaleDateString(undefined, {
-    month: 'short',
-    day: 'numeric',
-    year: 'numeric',
+    month: "short",
+    day: "numeric",
+    year: "numeric",
   });
 }
 
@@ -45,12 +45,12 @@ export function StickyNotesDockRow({
     <li
       data-testid={`sticky-notes-dock-row-${note.id}`}
       className={cn(
-        'flex w-full min-w-0 items-center gap-1.5 border-b border-gray-200 px-3 py-2 dark:border-gray-800',
-        isFocused && 'bg-amber-50/80 dark:bg-amber-950/30',
+        "flex w-full min-w-0 items-center gap-1.5 border-b border-gray-200 px-3 py-2 dark:border-gray-800",
+        isFocused && "bg-amber-50/80 dark:bg-amber-950/30",
       )}
     >
       <span
-        className={cn('size-3 shrink-0 rounded-full', note.color)}
+        className={cn("size-3 shrink-0 rounded-full", note.color)}
         aria-hidden
       />
       <Tooltip

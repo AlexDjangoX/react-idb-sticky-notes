@@ -1,12 +1,12 @@
-import { useStickyNotesMessages } from '../i18n/MessagesContext';
+import { useStickyNotesMessages } from "../i18n/MessagesContext";
 import {
   STICKY_CHROME_SURFACE_CLASS,
   STICKY_HEADER_HEIGHT,
-} from '../model/constants';
-import { useStickyNotes } from '../session/stickyNotesContext';
-import { DraggablePanel } from '../ui/DraggablePanel';
-import { StickyNotesDockHeader } from './StickyNotesDockHeader';
-import { StickyNotesDockRow } from './StickyNotesDockRow';
+} from "../model/constants";
+import { useStickyNotes } from "../session/stickyNotesContext";
+import { DraggablePanel } from "../ui/DraggablePanel";
+import { StickyNotesDockHeader } from "./StickyNotesDockHeader";
+import { StickyNotesDockRow } from "./StickyNotesDockRow";
 
 type StickyNotesDockProps = {
   open: boolean;
@@ -29,7 +29,7 @@ export function StickyNotesDock({ open, onOpenChange }: StickyNotesDockProps) {
   return (
     <div
       hidden={!open}
-      className={open ? 'pointer-events-auto' : 'pointer-events-none'}
+      className={open ? "pointer-events-auto" : "pointer-events-none"}
       data-testid="sticky-notes-dock"
       aria-hidden={!open}
     >

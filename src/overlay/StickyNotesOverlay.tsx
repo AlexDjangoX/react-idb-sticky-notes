@@ -1,22 +1,19 @@
-import type { ReactNode } from 'react';
-import { useState } from 'react';
+import type { ReactNode } from "react";
+import { useState } from "react";
 
-import { StickyNoteDragDropShell } from '../components/StickyNoteDragDropShell';
-import { StickyNotesCanvas } from '../components/StickyNotesCanvas';
-import { StickyNotesDock } from '../dock/StickyNotesDock';
-import { StickyNotesDockToggle } from './StickyNotesDockToggle';
+import { StickyNoteDragDropShell } from "../components/StickyNoteDragDropShell";
+import { StickyNotesCanvas } from "../components/StickyNotesCanvas";
+import { StickyNotesDock } from "../dock/StickyNotesDock";
+import { StickyNotesDockToggle } from "./StickyNotesDockToggle";
 
 export type StickyNotesLauncherPosition =
-  | 'bottom-right'
-  | 'bottom-left'
-  | 'top-right'
-  | 'top-left';
+  "bottom-right" | "bottom-left" | "top-right" | "top-left";
 
 const LAUNCHER_POSITION_CLASS: Record<StickyNotesLauncherPosition, string> = {
-  'bottom-right': 'right-4 bottom-4',
-  'bottom-left': 'left-4 bottom-4',
-  'top-right': 'right-4 top-4',
-  'top-left': 'left-4 top-4',
+  "bottom-right": "right-4 bottom-4",
+  "bottom-left": "left-4 bottom-4",
+  "top-right": "right-4 top-4",
+  "top-left": "left-4 top-4",
 };
 
 export type StickyNotesOverlayProps = {
@@ -32,10 +29,7 @@ export type StickyNotesOverlayProps = {
   launcher?: ReactNode;
 };
 
-function launcherContent(
-  launcher: ReactNode,
-  fallback: ReactNode,
-): ReactNode {
+function launcherContent(launcher: ReactNode, fallback: ReactNode): ReactNode {
   if (launcher === undefined || launcher === true) return fallback;
   if (launcher === false || launcher === null) return null;
   return launcher;
@@ -44,7 +38,7 @@ function launcherContent(
 export function StickyNotesOverlay({
   dockOpen: dockOpenProp,
   onDockOpenChange,
-  launcherPosition = 'bottom-right',
+  launcherPosition = "bottom-right",
   launcher,
 }: StickyNotesOverlayProps = {}) {
   const [uncontrolledOpen, setUncontrolledOpen] = useState(true);

@@ -1,23 +1,23 @@
-import { useState } from 'react';
+import { useState } from "react";
 
 import {
   StickyNotesOverlay,
   StickyNotesProvider,
   StickyNotesThemeToggle,
   type StickyNotesLauncherPosition,
-} from '../src/index';
+} from "../src/index";
 
 const LAUNCHER_POSITIONS: StickyNotesLauncherPosition[] = [
-  'bottom-right',
-  'bottom-left',
-  'top-right',
-  'top-left',
+  "bottom-right",
+  "bottom-left",
+  "top-right",
+  "top-left",
 ];
 
 export function App() {
   const [dockOpen, setDockOpen] = useState(true);
   const [launcherPosition, setLauncherPosition] =
-    useState<StickyNotesLauncherPosition>('bottom-right');
+    useState<StickyNotesLauncherPosition>("bottom-right");
   const [showLauncher, setShowLauncher] = useState(true);
 
   return (
@@ -30,20 +30,20 @@ export function App() {
           <StickyNotesThemeToggle />
         </div>
         <p className="mt-2 max-w-xl text-slate-600 dark:text-slate-400">
-          Notes persist in IndexedDB in this browser. Add one from the dock, then
-          drag, resize, or hide it. Refresh to confirm they come back.
+          Notes persist in IndexedDB in this browser. Add one from the dock,
+          then drag, resize, or hide it. Refresh to confirm they come back.
         </p>
         <p className="mt-2 max-w-xl text-slate-600 dark:text-slate-400">
-          Notes use markdown. Headings, lists, links, and{' '}
+          Notes use markdown. Headings, lists, links, and{" "}
           <code className="rounded bg-slate-200 px-1 dark:bg-slate-800">
             **bold**
-          </code>{' '}
+          </code>{" "}
           preview when you leave the editor.
         </p>
         <p className="mt-2 max-w-xl text-slate-600 dark:text-slate-400">
-          Close the dock with X. Reopen it with the note button (pick a
-          corner below), or with Open dock. Uncheck the built-in launcher
-          to use only your own control.
+          Close the dock with X. Reopen it with the note button (pick a corner
+          below), or with Open dock. Uncheck the built-in launcher to use only
+          your own control.
         </p>
         <p className="mt-2 max-w-xl text-slate-600 dark:text-slate-400">
           The package owns light and dark. Host apps wrap with

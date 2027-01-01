@@ -1,9 +1,9 @@
-import { Plus, X } from 'lucide-react';
+import { Plus, X } from "lucide-react";
 
-import { useStickyNotesMessages } from '../i18n/MessagesContext';
-import { cn } from '../lib/cn';
-import { STICKY_CHROME_HEADER_CLASS } from '../model/constants';
-import { IconButton } from '../ui/IconButton';
+import { useStickyNotesMessages } from "../i18n/MessagesContext";
+import { cn } from "../lib/cn";
+import { STICKY_CHROME_HEADER_CLASS } from "../model/constants";
+import { IconButton } from "../ui/IconButton";
 
 type StickyNotesDockHeaderProps = {
   hasNotes: boolean;
@@ -24,7 +24,7 @@ export function StickyNotesDockHeader({
 
   return (
     <>
-      <div className={cn(STICKY_CHROME_HEADER_CLASS, 'px-3 py-2')}>
+      <div className={cn(STICKY_CHROME_HEADER_CLASS, "px-3 py-2")}>
         <h2 className="text-sm font-semibold text-gray-900 dark:text-gray-100">
           {messages.dockTitle}
         </h2>

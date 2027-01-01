@@ -1,19 +1,19 @@
-import { clampStickyNoteToViewport } from './clampStickyNotePosition';
+import { clampStickyNoteToViewport } from "./clampStickyNotePosition";
 import {
   STICKY_DEFAULT_SIZE,
   STICKY_DEFAULT_WIDTH,
   STICKY_HEADER_HEIGHT,
-} from '../model/constants';
-import type { StickyNoteData } from '../model/types';
+} from "../model/constants";
+import type { StickyNoteData } from "../model/types";
 
 export function computeNewNotePosition(
   noteIndex: number,
-): StickyNoteData['position'] {
+): StickyNoteData["position"] {
   const stagger = (noteIndex % 8) * 28;
   const draft = clampStickyNoteToViewport({
-    id: 'placement-draft',
-    content: '',
-    color: '',
+    id: "placement-draft",
+    content: "",
+    color: "",
     visible: true,
     createdAt: Date.now(),
     updatedAt: Date.now(),

@@ -1,13 +1,16 @@
-import type React from 'react';
-import { useCallback, useEffect, useRef, useState } from 'react';
+import type React from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 
-import { tryPointerCapture, tryReleasePointerCapture } from '../interaction/pointerCapture';
+import {
+  tryPointerCapture,
+  tryReleasePointerCapture,
+} from "../interaction/pointerCapture";
 
 type Position = { top: number; left: number };
 
 const NUDGE = 4;
 const NUDGE_SHIFT = 20;
-const ARROW_KEYS = new Set(['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight']);
+const ARROW_KEYS = new Set(["ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight"]);
 
 function clampPos(
   rawTop: number,
@@ -19,7 +22,10 @@ function clampPos(
   const vw = document.documentElement.clientWidth;
   const vh = document.documentElement.clientHeight;
   return {
-    top: Math.max(headerHeight, Math.min(rawTop, Math.max(headerHeight, vh - h))),
+    top: Math.max(
+      headerHeight,
+      Math.min(rawTop, Math.max(headerHeight, vh - h)),
+    ),
     left: Math.max(0, Math.min(rawLeft, Math.max(0, vw - w))),
   };
 }
@@ -59,8 +65,8 @@ export function useDraggablePanel(
       if (!saved) return;
       const parsed = JSON.parse(saved) as { top?: unknown; left?: unknown };
       if (
-        typeof parsed.top === 'number' &&
-        typeof parsed.left === 'number' &&
+        typeof parsed.top === "number" &&
+        typeof parsed.left === "number" &&
         Number.isFinite(parsed.top) &&
         Number.isFinite(parsed.left)
       ) {
@@ -74,7 +80,7 @@ export function useDraggablePanel(
 
   const dragRef = useCallback((el: HTMLElement | null) => {
     elementRef.current = el;
-    if (el) el.style.touchAction = 'none';
+    if (el) el.style.touchAction = "none";
   }, []);
 
   const handlePointerDown = useCallback(
@@ -86,9 +92,7 @@ export function useDraggablePanel(
           (node) =>
             node instanceof HTMLElement &&
             node !== e.currentTarget &&
-            node.matches(
-              'button, input, select, textarea, a, [role="button"]',
-            ),
+            node.matches('button, input, select, textarea, a, [role="button"]'),
         )
       ) {
         return;
@@ -129,13 +133,13 @@ export function useDraggablePanel(
 
       const onEnd = () => {
         tryReleasePointerCapture(el, e.pointerId);
-        el.removeEventListener('pointermove', onMove);
-        el.removeEventListener('pointerup', onEnd);
-        el.removeEventListener('pointercancel', onEnd);
+        el.removeEventListener("pointermove", onMove);
+        el.removeEventListener("pointerup", onEnd);
+        el.removeEventListener("pointercancel", onEnd);
         if (!drag.current.active) return;
         drag.current.active = false;
         cancelAnimationFrame(rafId.current);
-        el.style.transform = '';
+        el.style.transform = "";
         const next = {
           top: drag.current.finalTop,
           left: drag.current.finalLeft,
@@ -145,9 +149,9 @@ export function useDraggablePanel(
         savePosition(next);
       };
 
-      el.addEventListener('pointermove', onMove);
-      el.addEventListener('pointerup', onEnd);
-      el.addEventListener('pointercancel', onEnd);
+      el.addEventListener("pointermove", onMove);
+      el.addEventListener("pointerup", onEnd);
+      el.addEventListener("pointercancel", onEnd);
     },
     [headerHeight, savePosition],
   );
@@ -160,11 +164,17 @@ export function useDraggablePanel(
       e.preventDefault();
       const step = e.shiftKey ? NUDGE_SHIFT : NUDGE;
       let { top, left } = committedRef.current;
-      if (e.key === 'ArrowUp') top -= step;
-      if (e.key === 'ArrowDown') top += step;
-      if (e.key === 'ArrowLeft') left -= step;
-      if (e.key === 'ArrowRight') left += step;
-      const next = clampPos(top, left, el.offsetWidth, el.offsetHeight, headerHeight);
+      if (e.key === "ArrowUp") top -= step;
+      if (e.key === "ArrowDown") top += step;
+      if (e.key === "ArrowLeft") left -= step;
+      if (e.key === "ArrowRight") left += step;
+      const next = clampPos(
+        top,
+        left,
+        el.offsetWidth,
+        el.offsetHeight,
+        headerHeight,
+      );
       committedRef.current = next;
       setPosition(next);
       savePosition(next);

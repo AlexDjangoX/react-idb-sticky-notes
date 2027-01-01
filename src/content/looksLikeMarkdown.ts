@@ -1,4 +1,4 @@
-import { hasJammedMarkdownTable, hasMarkdownTable } from './markdownTable';
+import { hasJammedMarkdownTable, hasMarkdownTable } from "./markdownTable";
 
 const STRONG_MARKDOWN_PATTERNS = [
   /^#{1,6}\s+\S/m,
@@ -33,7 +33,7 @@ export function looksLikeMarkdown(content: string): boolean {
   ).length;
 
   if (weakHits >= 2) return true;
-  if (trimmed.includes('\n') && weakHits >= 1) return true;
+  if (trimmed.includes("\n") && weakHits >= 1) return true;
 
   return false;
 }

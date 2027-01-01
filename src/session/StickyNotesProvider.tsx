@@ -1,14 +1,14 @@
-import type { ReactNode } from 'react';
+import type { ReactNode } from "react";
 
-import { StickyNotesMessagesProvider } from '../i18n/MessagesContext';
-import type { StickyNotesMessages } from '../i18n/messages';
+import { StickyNotesMessagesProvider } from "../i18n/MessagesContext";
+import type { StickyNotesMessages } from "../i18n/messages";
 import type {
   StickyNotesColorScheme,
   StickyNotesThemeMode,
-} from '../theme/colorScheme';
-import { StickyNotesThemeProvider } from '../theme/StickyNotesThemeProvider';
-import { StickyNotesContext } from './stickyNotesContext';
-import { useStickyNotesController } from './useStickyNotesController';
+} from "../theme/colorScheme";
+import { StickyNotesThemeProvider } from "../theme/StickyNotesThemeProvider";
+import { StickyNotesContext } from "./stickyNotesContext";
+import { useStickyNotesController } from "./useStickyNotesController";
 
 export type StickyNotesProviderProps = {
   /** IndexedDB database name. Required so hosts on the same origin do not collide. */
@@ -48,7 +48,7 @@ function StickyNotesSession({
 
 export function StickyNotesProvider({
   databaseName,
-  scopeId = 'default',
+  scopeId = "default",
   messages,
   children,
   themeMode,

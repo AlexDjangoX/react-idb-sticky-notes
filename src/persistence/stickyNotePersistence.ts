@@ -1,5 +1,5 @@
-import { stickyNotesEqual } from '../geometry/clampStickyNotePosition';
-import type { StickyNoteData } from '../model/types';
+import { stickyNotesEqual } from "../geometry/clampStickyNotePosition";
+import type { StickyNoteData } from "../model/types";
 
 export function applyOptimisticNoteUpdate(
   prevNotes: StickyNoteData[],

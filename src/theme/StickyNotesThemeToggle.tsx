@@ -1,9 +1,9 @@
-import { Moon, Sun } from 'lucide-react';
+import { Moon, Sun } from "lucide-react";
 
-import { useStickyNotesMessages } from '../i18n/MessagesContext';
-import { cn } from '../lib/cn';
-import { IconButton } from '../ui/IconButton';
-import { useStickyNotesTheme } from './StickyNotesThemeProvider';
+import { useStickyNotesMessages } from "../i18n/MessagesContext";
+import { cn } from "../lib/cn";
+import { IconButton } from "../ui/IconButton";
+import { useStickyNotesTheme } from "./StickyNotesThemeProvider";
 
 type StickyNotesThemeToggleProps = {
   className?: string;
@@ -14,7 +14,7 @@ export function StickyNotesThemeToggle({
 }: StickyNotesThemeToggleProps) {
   const messages = useStickyNotesMessages();
   const { resolvedMode, setMode } = useStickyNotesTheme();
-  const isDark = resolvedMode === 'dark';
+  const isDark = resolvedMode === "dark";
   const label = isDark ? messages.switchToLight : messages.switchToDark;
 
   return (
@@ -23,9 +23,9 @@ export function StickyNotesThemeToggle({
       aria-label={label}
       tooltip={label}
       aria-pressed={isDark}
-      onClick={() => setMode(isDark ? 'light' : 'dark')}
+      onClick={() => setMode(isDark ? "light" : "dark")}
       className={cn(
-        'size-9 border border-gray-200 bg-white p-0 shadow-sm dark:border-gray-700 dark:bg-gray-900',
+        "size-9 border border-gray-200 bg-white p-0 shadow-sm dark:border-gray-700 dark:bg-gray-900",
         className,
       )}
     >

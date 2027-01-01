@@ -1,21 +1,25 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
-import { Check, Copy } from 'lucide-react';
+import { useCallback, useEffect, useRef, useState } from "react";
+import { Check, Copy } from "lucide-react";
 
-import { useStickyNotesMessages } from '../../i18n/MessagesContext';
-import { cn } from '../../lib/cn';
+import { useStickyNotesMessages } from "../../i18n/MessagesContext";
+import { cn } from "../../lib/cn";
 import {
   STICKY_NOTE_COPY_FEEDBACK_MS,
   STICKY_NOTE_HEADER_ACTION_BUTTON_CLASS,
   STICKY_NOTE_HEADER_ACTION_GLYPH_CLASS,
   STICKY_NOTE_HEADER_COPIED_ACTION_CLASS,
-} from '../../model/constants';
-import { IconButton } from '../../ui/IconButton';
+} from "../../model/constants";
+import { IconButton } from "../../ui/IconButton";
 
 type StickyNoteCopyButtonProps = {
   content: string;
+  onActivate?: () => void;
 };
 
-export function StickyNoteCopyButton({ content }: StickyNoteCopyButtonProps) {
+export function StickyNoteCopyButton({
+  content,
+  onActivate,
+}: StickyNoteCopyButtonProps) {
   const messages = useStickyNotesMessages();
   const [copied, setCopied] = useState(false);
   const isMountedRef = useRef(true);
@@ -33,6 +37,7 @@ export function StickyNoteCopyButton({ content }: StickyNoteCopyButtonProps) {
   }, []);
 
   const handleCopy = useCallback(async () => {
+    onActivate?.();
     try {
       await navigator.clipboard.writeText(content);
       if (!isMountedRef.current) return;
@@ -47,14 +52,16 @@ export function StickyNoteCopyButton({ content }: StickyNoteCopyButtonProps) {
     } catch {
       // clipboard may be denied
     }
-  }, [content]);
+  }, [content, onActivate]);
 
   return (
     <IconButton
       data-testid="sticky-note-copy"
       onMouseDown={(event) => event.preventDefault()}
       onClick={handleCopy}
-      aria-label={copied ? messages.copiedNoteContent : messages.copyNoteContent}
+      aria-label={
+        copied ? messages.copiedNoteContent : messages.copyNoteContent
+      }
       tooltip={copied ? messages.copiedNoteContent : messages.copyNoteContent}
       className={cn(
         STICKY_NOTE_HEADER_ACTION_BUTTON_CLASS,

@@ -1,9 +1,9 @@
-import { useSyncExternalStore } from 'react';
+import { useSyncExternalStore } from "react";
 
 import {
   readStickyNoteViewport,
   type StickyNoteViewport,
-} from '../geometry/clampStickyNotePosition';
+} from "../geometry/clampStickyNotePosition";
 
 const SERVER_VIEWPORT: StickyNoteViewport = { width: 0, height: 0 };
 
@@ -19,9 +19,9 @@ function readAndCacheViewport(): StickyNoteViewport {
 }
 
 function subscribeStickyNoteViewport(onStoreChange: () => void): () => void {
-  window.addEventListener('resize', onStoreChange);
+  window.addEventListener("resize", onStoreChange);
   return () => {
-    window.removeEventListener('resize', onStoreChange);
+    window.removeEventListener("resize", onStoreChange);
   };
 }
 
