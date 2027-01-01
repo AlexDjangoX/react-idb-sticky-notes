@@ -204,42 +204,46 @@ Changing `databaseName` or `scopeId` remounts the session (notes reload for that
 
 Pass any subset. `createdAt` is a template: keep the `{date}` placeholder (it is replaced with a short date).
 
-| Key                  | Default                                |
-| -------------------- | -------------------------------------- |
-| `showNotes`          | Show Notes                             |
-| `hideNotes`          | Hide Notes                             |
-| `toggleNotes`        | Open notes dock                        |
-| `addNote`            | Add Note                               |
-| `addNoteError`       | Could not create sticky note           |
-| `typePlaceholder`    | Type your note here...                 |
-| `dockTitle`          | Sticky notes                           |
-| `dockAriaLabel`      | Sticky notes list — drag to reposition |
-| `dockEmpty`          | No notes yet. Add one to get started.  |
-| `closeDock`          | Close notes dock                       |
-| `showAll`            | Show all                               |
-| `hideAll`            | Hide all                               |
-| `showNote`           | Show note on canvas                    |
-| `hideNote`           | Hide note from canvas                  |
-| `deleteNote`         | Delete note                            |
-| `editNoteContent`    | Edit note                              |
-| `previewNoteContent` | Preview note                           |
-| `copyNoteContent`    | Copy note to clipboard                 |
-| `copiedNoteContent`  | Note copied to clipboard               |
-| `copyFailed`         | Could not copy note                    |
-| `untitledNote`       | Untitled note                          |
-| `createdAt`          | Created `{date}`                       |
-| `resizeNote`         | Resize note                            |
-| `selectColorYellow`  | Select yellow color                    |
-| `selectColorGreen`   | Select green color                     |
-| `selectColorBlue`    | Select blue color                      |
-| `selectColorPink`    | Select pink color                      |
-| `selectColorPurple`  | Select purple color                    |
-| `selectColorOrange`  | Select orange color                    |
-| `delete`             | Delete                                 |
-| `confirmDelete`      | Confirm delete                         |
-| `cancel`             | Cancel                                 |
-| `switchToLight`      | Switch to light mode                   |
-| `switchToDark`       | Switch to dark mode                    |
+| Key                       | Default                                |
+| ------------------------- | -------------------------------------- |
+| `showNotes`               | Show Notes                             |
+| `hideNotes`               | Hide Notes                             |
+| `toggleNotes`             | Open notes dock                        |
+| `addNote`                 | Add Note                               |
+| `addNoteError`            | Could not create sticky note           |
+| `typePlaceholder`         | Type your note here...                 |
+| `dockTitle`               | Sticky notes                           |
+| `dockAriaLabel`           | Sticky notes list — drag to reposition |
+| `dockEmpty`               | No notes yet. Add one to get started.  |
+| `closeDock`               | Close notes dock                       |
+| `showAll`                 | Show all                               |
+| `hideAll`                 | Hide all                               |
+| `showNote`                | Show note on canvas                    |
+| `hideNote`                | Hide note from canvas                  |
+| `deleteNote`              | Delete note                            |
+| `editNoteContent`         | Edit note                              |
+| `previewNoteContent`      | Preview note                           |
+| `copyNoteContent`         | Copy note to clipboard                 |
+| `copiedNoteContent`       | Note copied to clipboard               |
+| `copyFailed`              | Could not copy note                    |
+| `markdownHelpAria`        | Markdown you can use in this note      |
+| `markdownHelpIntro`       | Remember AI can write your markup      |
+| `markdownHelpMarkdownCol` | Markdown                               |
+| `markdownHelpResultCol`   | Result                                 |
+| `untitledNote`            | Untitled note                          |
+| `createdAt`               | Created `{date}`                       |
+| `resizeNote`              | Resize note                            |
+| `selectColorYellow`       | Select yellow color                    |
+| `selectColorGreen`        | Select green color                     |
+| `selectColorBlue`         | Select blue color                      |
+| `selectColorPink`         | Select pink color                      |
+| `selectColorPurple`       | Select purple color                    |
+| `selectColorOrange`       | Select orange color                    |
+| `delete`                  | Delete                                 |
+| `confirmDelete`           | Confirm delete                         |
+| `cancel`                  | Cancel                                 |
+| `switchToLight`           | Switch to light mode                   |
+| `switchToDark`            | Switch to dark mode                    |
 
 Import `DEFAULT_STICKY_NOTES_MESSAGES` if you want to spread and override a few keys.
 

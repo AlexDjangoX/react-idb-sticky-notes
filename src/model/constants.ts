@@ -2,8 +2,9 @@ export const STICKY_HEADER_HEIGHT = 60;
 export const STICKY_CONTROLS_HEIGHT = 60;
 export const STICKY_MIN_SIZE = 150;
 /**
- * Preferred header width: palette + copy + edit + visibility + confirm/cancel
- * circles on one row. Clamp may go below this when the viewport is narrower.
+ * Preferred header width: palette + markdown help + copy + edit + visibility +
+ * confirm/cancel circles on one row. Clamp may go below this when the viewport
+ * is narrower.
  */
 export const STICKY_MIN_WIDTH = 300;
 export const STICKY_MAX_SIZE = 800;
@@ -68,3 +69,7 @@ export const STICKY_NOTE_HEADER_ACTION_GLYPH_CLASS =
 
 export const STICKY_NOTE_HEADER_COPIED_ACTION_CLASS =
   "risn:!text-emerald-600 risn:hover:!text-emerald-700 risn:dark:!text-emerald-700 risn:dark:hover:!text-emerald-800";
+
+/** Cheatsheet panel for the markdown help control. */
+export const STICKY_NOTES_HELP_POPOVER_CONTENT_CLASS =
+  "risn:h-fit risn:w-80 risn:max-w-[min(20rem,calc(100vw-1.5rem))] risn:overflow-hidden risn:p-2 risn:text-left risn:text-xs risn:leading-snug risn:whitespace-normal";

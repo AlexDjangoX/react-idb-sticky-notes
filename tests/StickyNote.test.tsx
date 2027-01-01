@@ -125,6 +125,57 @@ describe("StickyNote", () => {
     expect(onToggleVisibility).toHaveBeenCalled();
   });
 
+  it("toggles a markdown cheatsheet popover from the header help control", () => {
+    const { onActivate } = renderNote();
+    const help = screen.getByTestId("sticky-note-markdown-help");
+    expect(help).toHaveAttribute(
+      "aria-label",
+      "Markdown you can use in this note",
+    );
+    expect(help).toHaveAttribute("aria-expanded", "false");
+    expect(
+      screen.queryByTestId("sticky-note-markdown-help-popover"),
+    ).not.toBeInTheDocument();
+
+    fireEvent.pointerDown(help);
+    fireEvent.click(help);
+    expect(onActivate).toHaveBeenCalled();
+    expect(help).toHaveAttribute("aria-expanded", "true");
+
+    expect(
+      screen.getByTestId("sticky-note-markdown-help-intro"),
+    ).toHaveTextContent("Remember AI can write your markup");
+    const source = screen.getByTestId("sticky-note-markdown-help-source");
+    expect(source).toHaveTextContent("| Markdown | Result |");
+    expect(source).toHaveTextContent("| # heading | heading |");
+    const table = screen.getByTestId("sticky-note-markdown-help-table");
+    expect(table.querySelectorAll("thead th")).toHaveLength(2);
+    expect(table.querySelectorAll("tbody tr")).toHaveLength(1);
+    expect(table).toHaveTextContent("# heading");
+    expect(table).toHaveTextContent("**bold**");
+    expect(table).toHaveTextContent("*italic*");
+    expect(table).toHaveTextContent("`code`");
+    expect(table).toHaveTextContent("[text](url)");
+    expect(table).toHaveTextContent("- [ ] task");
+    expect(table).toHaveTextContent("[^1] footnote");
+    expect(table.querySelector("strong")).toHaveTextContent("bold");
+    expect(table.querySelector("em")).toHaveTextContent("italic");
+
+    fireEvent.click(help);
+    expect(
+      screen.queryByTestId("sticky-note-markdown-help-popover"),
+    ).not.toBeInTheDocument();
+
+    fireEvent.click(help);
+    expect(
+      screen.getByTestId("sticky-note-markdown-help-popover"),
+    ).toBeInTheDocument();
+    fireEvent.pointerDown(document.body);
+    expect(
+      screen.queryByTestId("sticky-note-markdown-help-popover"),
+    ).not.toBeInTheDocument();
+  });
+
   it("renders at the clamped width when the viewport is narrower than the header min", () => {
     defineViewport(200, 800);
     renderNote({

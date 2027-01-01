@@ -36,4 +36,24 @@ describe("Tooltip", () => {
     fireEvent.mouseLeave(trigger!);
     expect(screen.queryByRole("tooltip")).not.toBeInTheDocument();
   });
+
+  it("renders a React node label", () => {
+    render(
+      <StickyNotesThemeProvider storageKey={null}>
+        <Tooltip label={<strong>bold help</strong>}>
+          <button type="button">Help</button>
+        </Tooltip>
+      </StickyNotesThemeProvider>,
+    );
+
+    fireEvent.mouseEnter(
+      screen.getByRole("button", { name: "Help" }).parentElement!,
+    );
+    act(() => {
+      vi.advanceTimersByTime(200);
+    });
+    expect(
+      screen.getByRole("tooltip").querySelector("strong"),
+    ).toHaveTextContent("bold help");
+  });
 });

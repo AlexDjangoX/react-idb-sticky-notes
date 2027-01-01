@@ -19,6 +19,10 @@ export type StickyNotesMessages = {
   copyNoteContent: string;
   copiedNoteContent: string;
   copyFailed: string;
+  markdownHelpAria: string;
+  markdownHelpIntro: string;
+  markdownHelpMarkdownCol: string;
+  markdownHelpResultCol: string;
   untitledNote: string;
   createdAt: string;
   resizeNote: string;
@@ -56,6 +60,10 @@ export const DEFAULT_STICKY_NOTES_MESSAGES: StickyNotesMessages = {
   copyNoteContent: "Copy note to clipboard",
   copiedNoteContent: "Note copied to clipboard",
   copyFailed: "Could not copy note",
+  markdownHelpAria: "Markdown you can use in this note",
+  markdownHelpIntro: "Remember AI can write your markup",
+  markdownHelpMarkdownCol: "Markdown",
+  markdownHelpResultCol: "Result",
   untitledNote: "Untitled note",
   createdAt: "Created {date}",
   resizeNote: "Resize note",

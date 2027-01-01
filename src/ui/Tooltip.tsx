@@ -13,28 +13,43 @@ import { useOptionalStickyNotesChrome } from "../theme/StickyNotesChrome";
 const SHOW_DELAY_MS = 200;
 
 type TooltipProps = {
-  label: string;
+  label: ReactNode;
   children: ReactNode;
   className?: string;
+  contentClassName?: string;
+  side?: "auto" | "bottom";
+  align?: "center" | "end";
 };
 
 type TooltipCoords = {
   top: number;
-  left: number;
+  centerX: number;
+  right: number;
   placeBelow: boolean;
 };
 
-function coordsForTrigger(trigger: HTMLElement): TooltipCoords {
+function coordsForTrigger(
+  trigger: HTMLElement,
+  side: "auto" | "bottom",
+): TooltipCoords {
   const rect = trigger.getBoundingClientRect();
-  const placeBelow = rect.top < 36;
+  const placeBelow = side === "bottom" || rect.top < 36;
   return {
-    left: rect.left + rect.width / 2,
+    centerX: rect.left + rect.width / 2,
+    right: rect.right,
     top: placeBelow ? rect.bottom + 8 : rect.top - 8,
     placeBelow,
   };
 }
 
-export function Tooltip({ label, children, className }: TooltipProps) {
+export function Tooltip({
+  label,
+  children,
+  className,
+  contentClassName,
+  side = "auto",
+  align = "center",
+}: TooltipProps) {
   const triggerRef = useRef<HTMLSpanElement>(null);
   const showTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const chrome = useOptionalStickyNotesChrome();
@@ -58,7 +73,7 @@ export function Tooltip({ label, children, className }: TooltipProps) {
     showTimerRef.current = setTimeout(() => {
       const trigger = triggerRef.current;
       if (!trigger) return;
-      setCoords(coordsForTrigger(trigger));
+      setCoords(coordsForTrigger(trigger, side));
       setOpen(true);
     }, SHOW_DELAY_MS);
   };
@@ -92,17 +107,25 @@ export function Tooltip({ label, children, className }: TooltipProps) {
       {children}
       {open && coords && portalTarget
         ? createPortal(
-            <span
+            <div
               role="tooltip"
               data-testid="sticky-notes-tooltip"
               className={cn(
-                "risn-tooltip risn:pointer-events-none risn:fixed risn:-translate-x-1/2 risn:rounded-md risn:border risn:border-slate-200/70 risn:bg-white/95 risn:px-2 risn:py-1 risn:text-xs risn:whitespace-nowrap risn:text-slate-700 risn:shadow-md risn:dark:border-slate-600/60 risn:dark:bg-slate-900/95 risn:dark:text-slate-200",
+                "risn-tooltip risn:pointer-events-none risn:fixed risn:rounded-md risn:border risn:border-slate-200/70 risn:bg-white/95 risn:text-xs risn:text-slate-700 risn:shadow-md risn:dark:border-slate-600/60 risn:dark:bg-slate-900/95 risn:dark:text-slate-200",
                 coords.placeBelow ? "" : "risn:-translate-y-full",
+                align === "end"
+                  ? "risn:-translate-x-full"
+                  : "risn:-translate-x-1/2",
+                contentClassName ??
+                  "risn:px-2 risn:py-1 risn:whitespace-nowrap",
               )}
-              style={{ top: coords.top, left: coords.left }}
+              style={{
+                top: coords.top,
+                left: align === "end" ? coords.right : coords.centerX,
+              }}
             >
               {label}
-            </span>,
+            </div>,
             portalTarget,
           )
         : null}

@@ -10,6 +10,7 @@ import {
 import { ConfirmDelete } from "../../ui/ConfirmDelete";
 import { IconButton } from "../../ui/IconButton";
 import { StickyNoteCopyButton } from "./StickyNoteCopyButton";
+import { StickyNoteMarkdownHelp } from "./StickyNoteMarkdownHelp";
 
 type StickyNoteToolbarProps = {
   content: string;
@@ -43,6 +44,7 @@ export function StickyNoteToolbar({
       style={{ flexWrap: "nowrap", minWidth: 0 }}
       onPointerDown={(event) => event.stopPropagation()}
     >
+      <StickyNoteMarkdownHelp onActivate={onActivate} />
       {hasContent && (
         <>
           <StickyNoteCopyButton content={content} onActivate={onActivate} />
