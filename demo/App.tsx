@@ -23,29 +23,15 @@ function syncPageTheme(scheme: StickyNotesColorScheme) {
 }
 
 const DEMO_CREATE_NOTE_LABEL = "Markdown Gallery";
-
-let leftoverRememberAiNotesCleared = false;
+/** Keep in sync with the blocking script in `demo/index.html`. */
+export const DEMO_DATABASE_NAME = "react-idb-sticky-notes-demo";
 
 function DemoPage() {
-  const { addNote, deleteNote, notes, loadNotes } = useStickyNotes();
+  const { addNote } = useStickyNotes();
   const [dockOpen, setDockOpen] = useState(true);
   const [launcherPosition, setLauncherPosition] =
     useState<StickyNotesLauncherPosition>("bottom-right");
   const [showLauncher, setShowLauncher] = useState(true);
-
-  useEffect(() => {
-    void loadNotes();
-  }, [loadNotes]);
-
-  useEffect(() => {
-    if (leftoverRememberAiNotesCleared || notes.length === 0) return;
-    leftoverRememberAiNotesCleared = true;
-    for (const note of notes) {
-      if (note.content.includes("Remember AI can write markdown for you")) {
-        void deleteNote(note.id);
-      }
-    }
-  }, [deleteNote, notes]);
 
   return (
     <div className="min-h-screen bg-slate-100 p-8 dark:bg-slate-950">
@@ -156,7 +142,7 @@ export function App() {
 
   return (
     <StickyNotesProvider
-      databaseName="react-idb-sticky-notes-demo"
+      databaseName={DEMO_DATABASE_NAME}
       onResolvedThemeChange={syncPageTheme}
     >
       <DemoPage />

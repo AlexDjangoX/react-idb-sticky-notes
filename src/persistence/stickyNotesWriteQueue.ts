@@ -1,16 +1,20 @@
 const chains = new Map<string, Promise<unknown>>();
+/** Ids whose delete finished. Kept for the session so a late put cannot resurrect a note. */
 const deletedIds = new Set<string>();
 
 function run(id: string, job: () => Promise<void>): Promise<void> {
   const previous = chains.get(id) ?? Promise.resolve();
   const next = previous.then(job, job);
-  chains.set(
-    id,
-    next.then(
-      () => undefined,
-      () => undefined,
-    ),
+  const tracked = next.then(
+    () => undefined,
+    () => undefined,
   );
+  chains.set(id, tracked);
+  void tracked.then(() => {
+    if (chains.get(id) === tracked) {
+      chains.delete(id);
+    }
+  });
   return next;
 }
 

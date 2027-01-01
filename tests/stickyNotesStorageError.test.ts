@@ -15,6 +15,14 @@ describe("isBenignStickyNotesAbortError", () => {
     );
   });
 
+  it("returns false for QuotaExceededError", () => {
+    expect(
+      isBenignStickyNotesAbortError(
+        new DOMException("quota", "QuotaExceededError"),
+      ),
+    ).toBe(false);
+  });
+
   it("returns false for non-error values", () => {
     expect(isBenignStickyNotesAbortError("aborted")).toBe(false);
     expect(isBenignStickyNotesAbortError(null)).toBe(false);

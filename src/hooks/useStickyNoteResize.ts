@@ -17,9 +17,7 @@ type UseStickyNoteResizeOptions = {
   noteWithDraft: () => StickyNoteData;
   persistNoteChange: (updated: StickyNoteData) => Promise<boolean>;
   cancelPendingContentDebounce: () => void;
-  setLiveResizeSize: (
-    size: { width: number; height: number } | null,
-  ) => void;
+  setLiveResizeSize: (size: { width: number; height: number } | null) => void;
   setPendingGeometry: (geometry: PendingGeometry | null) => void;
 };
 

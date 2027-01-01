@@ -68,18 +68,10 @@ export function createStickyNoteMarkdownComponents({
   onContentChange?: (content: string) => void;
 }): Components {
   return {
-    h1: ({ children }) => (
-      <h1 className={MARKDOWN_ON_LIGHT.h1}>{children}</h1>
-    ),
-    h2: ({ children }) => (
-      <h2 className={MARKDOWN_ON_LIGHT.h2}>{children}</h2>
-    ),
-    h3: ({ children }) => (
-      <h3 className={MARKDOWN_ON_LIGHT.h3}>{children}</h3>
-    ),
-    h4: ({ children }) => (
-      <h4 className={MARKDOWN_ON_LIGHT.h4}>{children}</h4>
-    ),
+    h1: ({ children }) => <h1 className={MARKDOWN_ON_LIGHT.h1}>{children}</h1>,
+    h2: ({ children }) => <h2 className={MARKDOWN_ON_LIGHT.h2}>{children}</h2>,
+    h3: ({ children }) => <h3 className={MARKDOWN_ON_LIGHT.h3}>{children}</h3>,
+    h4: ({ children }) => <h4 className={MARKDOWN_ON_LIGHT.h4}>{children}</h4>,
     p: ({ children }) => <p className={MARKDOWN_TIGHT.p}>{children}</p>,
     ul: ({ children }) => <ul className={MARKDOWN_TIGHT.ul}>{children}</ul>,
     ol: ({ children }) => <ol className={MARKDOWN_TIGHT.ol}>{children}</ol>,

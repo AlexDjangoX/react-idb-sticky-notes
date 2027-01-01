@@ -9,6 +9,7 @@ import { STICKY_NOTE_CONTENT_MAX } from "../model/constants";
 import {
   displayedNote,
   geometryMatches,
+  noteAfterDragTransform,
   type PendingGeometry,
 } from "./stickyNoteGeometry";
 import { useStickyNotePersist } from "./useStickyNotePersist";
@@ -86,16 +87,9 @@ export function useStickyNote({
       if (!source || String(source.id) !== note.id) return;
 
       cancelPendingContentDebounce();
-      const base = noteWithDraft();
-      const fromDisplay = displayedNote(base, viewport);
-      const updated = displayedNote(
-        {
-          ...base,
-          position: {
-            left: fromDisplay.position.left + transform.x,
-            top: fromDisplay.position.top + transform.y,
-          },
-        },
+      const updated = noteAfterDragTransform(
+        noteWithDraft(),
+        transform,
         viewport,
       );
 

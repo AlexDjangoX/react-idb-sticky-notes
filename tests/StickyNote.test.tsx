@@ -2,6 +2,7 @@ import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 
 import { StickyNote } from "../src/components/StickyNote";
 import { STICKY_DEFAULT_SIZE, STICKY_MIN_WIDTH } from "../src/model/constants";
+import type { StickyNoteData } from "../src/model/types";
 import { createStickyNote } from "./fixtures";
 
 vi.mock("@dnd-kit/react", () => ({
@@ -56,17 +57,19 @@ describe("StickyNote", () => {
 
   function renderNote(
     props: Partial<{
-      note: ReturnType<typeof createStickyNote>;
-      onUpdate: ReturnType<typeof vi.fn>;
-      onDelete: ReturnType<typeof vi.fn>;
-      onToggleVisibility: ReturnType<typeof vi.fn>;
-      onActivate: ReturnType<typeof vi.fn>;
+      note: StickyNoteData;
+      onUpdate: (updatedNote: StickyNoteData) => Promise<boolean>;
+      onDelete: (id: string) => void;
+      onToggleVisibility: () => void;
+      onActivate: (id: string) => void;
     }> = {},
   ) {
-    const onUpdate = props.onUpdate ?? vi.fn().mockResolvedValue(true);
-    const onDelete = props.onDelete ?? vi.fn();
-    const onToggleVisibility = props.onToggleVisibility ?? vi.fn();
-    const onActivate = props.onActivate ?? vi.fn();
+    const onUpdate = props.onUpdate ?? vi.fn(async () => true);
+    const onDelete = vi.fn(props.onDelete ?? (() => undefined));
+    const onToggleVisibility = vi.fn(
+      props.onToggleVisibility ?? (() => undefined),
+    );
+    const onActivate = vi.fn(props.onActivate ?? (() => undefined));
 
     render(
       <StickyNote
@@ -131,5 +134,54 @@ describe("StickyNote", () => {
     expect(screen.getByTestId("sticky-note-header")).toHaveClass(
       "risn:flex-nowrap",
     );
+  });
+
+  it("deletes only after the confirm control is used", () => {
+    const note = createStickyNote({ id: "to-delete" });
+    const { onDelete } = renderNote({ note });
+
+    fireEvent.click(screen.getByTestId("delete-initiate-button"));
+    expect(onDelete).not.toHaveBeenCalled();
+
+    fireEvent.click(screen.getByTestId("delete-cancel-button"));
+    expect(onDelete).not.toHaveBeenCalled();
+
+    fireEvent.click(screen.getByTestId("delete-initiate-button"));
+    fireEvent.click(screen.getByTestId("delete-confirm-button"));
+    expect(onDelete).toHaveBeenCalledWith("to-delete");
+  });
+
+  it("persists a larger size after resize", async () => {
+    defineViewport(1200, 900);
+    const note = createStickyNote({
+      size: { width: STICKY_MIN_WIDTH, height: STICKY_DEFAULT_SIZE },
+      position: { top: 80, left: 40 },
+    });
+    const { onUpdate } = renderNote({ note });
+    const handle = screen.getByTestId("sticky-note-resize-handle");
+
+    fireEvent.pointerDown(handle, {
+      clientX: 340,
+      clientY: 280,
+      pointerId: 1,
+    });
+    fireEvent.pointerMove(handle, {
+      clientX: 420,
+      clientY: 360,
+      pointerId: 1,
+    });
+    fireEvent.pointerUp(handle, {
+      clientX: 420,
+      clientY: 360,
+      pointerId: 1,
+    });
+
+    await waitFor(() => {
+      expect(onUpdate).toHaveBeenCalledWith(
+        expect.objectContaining({
+          size: { width: 380, height: 280 },
+        }),
+      );
+    });
   });
 });

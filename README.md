@@ -12,9 +12,9 @@ npm install react-idb-sticky-notes
 
 Live demo (GitHub Pages): https://alexdjangox.github.io/react-idb-sticky-notes/
 
-**Peer dependencies:** React **18 or later** and React DOM **18 or later**. Install `react` and `react-dom` in the host app; they are not bundled with this package.
+**Peer dependencies:** React **18 or later** and React DOM **18 or later**. Install `react` and `react-dom` in the host app; they are not bundled with this package. Developing this repo needs **Node 22 or later**.
 
-The main extra cost is **dnd-kit** (`@dnd-kit/react` and `@dnd-kit/dom`), which is how notes drag on desktop and mobile. That stack is a dependency, not a peer. Apps already on `@dnd-kit/react` **0.4** can share one copy; `@dnd-kit/core` v6 is a different package and does **not** dedupe.
+The main extra cost is **dnd-kit** (`@dnd-kit/react` and `@dnd-kit/dom`), which is how notes drag on desktop and mobile. That stack is a dependency, not a peer. Apps already on `@dnd-kit/react` **0.5** can share one copy; `@dnd-kit/core` v6 is a different package and does **not** dedupe.
 
 Markdown preview still pulls `react-markdown` and `remark-gfm`, but those load only when a note is previewed. Icons and enter/exit motion are in the package (no Lucide or Framer Motion). `idb` is small. For a lightweight one-off with no drag library already in the app, a smaller custom control will weigh less.
 
@@ -401,12 +401,15 @@ These are for developing **this package**, not for apps that depend on it:
 
 ```bash
 npm test
+npm run typecheck
+npm run lint
+npm run format
 npm run build
 npm run build:demo
 npm run dev
 ```
 
-`npm run dev` opens the Vite playground in `demo/`. `npm run build:demo` writes `demo/dist` (used by GitHub Pages).
+`npm run dev` opens the Vite playground in `demo/`. `npm run build:demo` writes `demo/dist` (used by GitHub Pages). CI also runs `npm run format:check` and tests against React 18 and 19.
 
 ## Limits
 

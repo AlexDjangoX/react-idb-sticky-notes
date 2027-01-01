@@ -1,5 +1,9 @@
-import "@testing-library/jest-dom/vitest";
+import { expect as vitestExpect } from "vitest";
+import * as matchers from "@testing-library/jest-dom/matchers";
 import "fake-indexeddb/auto";
+
+vitestExpect.extend(matchers);
+Object.assign(globalThis, { expect: vitestExpect });
 
 class ResizeObserverStub {
   observe(): void {}
@@ -9,6 +13,13 @@ class ResizeObserverStub {
 
 if (typeof globalThis.ResizeObserver === "undefined") {
   globalThis.ResizeObserver = ResizeObserverStub;
+}
+
+if (typeof Document !== "undefined" && !Document.prototype.getAnimations) {
+  Document.prototype.getAnimations = () => [];
+}
+if (typeof Element !== "undefined" && !Element.prototype.getAnimations) {
+  Element.prototype.getAnimations = () => [];
 }
 
 import { resetStickyNotesDbCacheForTests } from "../src/store/indexedDb";

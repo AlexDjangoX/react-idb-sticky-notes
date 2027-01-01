@@ -4,6 +4,7 @@ import {
   resolveStickyNotesColorScheme,
   STICKY_NOTES_DARK_CLASS,
   STICKY_NOTES_ROOT_CLASS,
+  stickyNotesThemeStorageKey,
 } from "../src/theme/colorScheme";
 
 function mockMatchMedia(matches: boolean) {
@@ -44,5 +45,11 @@ describe("colorScheme", () => {
 
     mockMatchMedia(false);
     expect(resolveStickyNotesColorScheme("system")).toBe("light");
+  });
+
+  it("namespaces the theme storage key by database name", () => {
+    expect(stickyNotesThemeStorageKey("react-idb-sticky-notes-demo")).toBe(
+      "react-idb-sticky-notes:react-idb-sticky-notes-demo:theme",
+    );
   });
 });

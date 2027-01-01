@@ -15,6 +15,24 @@ export function displayedNote(
   return clampStickyNoteToViewport(note, viewport);
 }
 
+export function noteAfterDragTransform(
+  note: StickyNoteData,
+  transform: { x: number; y: number },
+  viewport: { width: number; height: number },
+): StickyNoteData {
+  const fromDisplay = displayedNote(note, viewport);
+  return displayedNote(
+    {
+      ...note,
+      position: {
+        left: fromDisplay.position.left + transform.x,
+        top: fromDisplay.position.top + transform.y,
+      },
+    },
+    viewport,
+  );
+}
+
 export function geometryMatches(
   note: StickyNoteData,
   geometry: PendingGeometry,
