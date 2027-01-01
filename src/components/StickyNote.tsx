@@ -1,3 +1,5 @@
+import { useEffect, useLayoutEffect, useState } from "react";
+
 import { useStickyNote } from "../hooks/useStickyNote";
 import { cn } from "../lib/cn";
 import { STICKY_NOTE_SURFACE_CLASS } from "../model/constants";
@@ -6,6 +8,8 @@ import { StickyNoteContentArea } from "./parts/StickyNoteContentArea";
 import { StickyNoteHeader } from "./parts/StickyNoteHeader";
 import { StickyNoteResizeHandle } from "./parts/StickyNoteResizeHandle";
 import type { StickyNoteProps } from "./types";
+
+const STICKY_NOTE_ENTER_MS = 300;
 
 function isStickyNoteInteractiveTarget(target: EventTarget | null): boolean {
   return (
@@ -52,6 +56,20 @@ export function StickyNote({
     onDelete,
     onActivate: activate,
   });
+  const [playEnter, setPlayEnter] = useState(!exiting);
+
+  useLayoutEffect(() => {
+    if (isDragging) setPlayEnter(false);
+  }, [isDragging]);
+
+  useEffect(() => {
+    if (!playEnter) return;
+    const timeout = window.setTimeout(
+      () => setPlayEnter(false),
+      STICKY_NOTE_ENTER_MS,
+    );
+    return () => window.clearTimeout(timeout);
+  }, [playEnter]);
 
   return (
     <div
@@ -61,10 +79,15 @@ export function StickyNote({
         "sticky-note risn:absolute risn:flex risn:flex-col",
         STICKY_NOTE_SURFACE_CLASS,
         stickyNoteColorClass(localNote.color),
+        playEnter && !exiting && "sticky-note-enter",
         exiting && "sticky-note-exit",
         isFocused &&
           "risn:ring-2 risn:ring-amber-400/70 risn:dark:ring-amber-500/50",
       )}
+      onAnimationEnd={(event) => {
+        if (event.animationName !== "risn-note-in") return;
+        setPlayEnter(false);
+      }}
       onPointerDown={(event) => {
         if (isStickyNoteInteractiveTarget(event.target)) return;
         activate();

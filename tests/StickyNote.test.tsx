@@ -1,4 +1,10 @@
-import { fireEvent, render, screen, waitFor } from "@testing-library/react";
+import {
+  act,
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+} from "@testing-library/react";
 
 import { StickyNote } from "../src/components/StickyNote";
 import { STICKY_DEFAULT_SIZE, STICKY_MIN_WIDTH } from "../src/model/constants";
@@ -134,6 +140,58 @@ describe("StickyNote", () => {
     expect(screen.getByTestId("sticky-note-header")).toHaveClass(
       "risn:flex-nowrap",
     );
+  });
+
+  it("plays the enter animation only on mount, not when position is committed", () => {
+    vi.useFakeTimers();
+    try {
+      const note = createStickyNote({ position: { top: 80, left: 40 } });
+      const { rerender } = render(
+        <StickyNote
+          note={note}
+          onUpdate={async () => true}
+          onDelete={() => undefined}
+          onToggleVisibility={() => undefined}
+        />,
+      );
+
+      expect(screen.getByTestId("sticky-note")).toHaveClass(
+        "sticky-note-enter",
+      );
+
+      rerender(
+        <StickyNote
+          note={{ ...note, position: { top: 120, left: 90 } }}
+          onUpdate={async () => true}
+          onDelete={() => undefined}
+          onToggleVisibility={() => undefined}
+        />,
+      );
+      expect(screen.getByTestId("sticky-note")).toHaveClass(
+        "sticky-note-enter",
+      );
+
+      act(() => {
+        vi.advanceTimersByTime(300);
+      });
+      expect(screen.getByTestId("sticky-note")).not.toHaveClass(
+        "sticky-note-enter",
+      );
+
+      rerender(
+        <StickyNote
+          note={{ ...note, position: { top: 160, left: 20 } }}
+          onUpdate={async () => true}
+          onDelete={() => undefined}
+          onToggleVisibility={() => undefined}
+        />,
+      );
+      expect(screen.getByTestId("sticky-note")).not.toHaveClass(
+        "sticky-note-enter",
+      );
+    } finally {
+      vi.useRealTimers();
+    }
   });
 
   it("deletes only after the confirm control is used", () => {
