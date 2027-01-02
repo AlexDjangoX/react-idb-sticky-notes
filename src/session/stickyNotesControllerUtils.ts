@@ -1,17 +1,13 @@
-import { computeNewNotePosition } from "../geometry/computeNewNotePosition";
-import { normalizeStickyNote } from "../geometry/normalizeStickyNote";
+import { computeNewNotePosition } from "../geometry";
+import { normalizeStickyNote } from "../model/noteRecord";
 import { STICKY_DEFAULT_SIZE, STICKY_DEFAULT_WIDTH } from "../model/constants";
 import type { StickyNoteData } from "../model/types";
-
-export function toError(error: unknown): Error {
-  return error instanceof Error ? error : new Error(String(error));
-}
 
 export function logOperationError(
   error: unknown,
   onStorageError?: (error: Error) => void,
 ): void {
-  const err = toError(error);
+  const err = error instanceof Error ? error : new Error(String(error));
   onStorageError?.(err);
   console.error("react-idb-sticky-notes:", err);
 }
@@ -20,7 +16,7 @@ export function withUpdatedTimestamp(note: StickyNoteData): StickyNoteData {
   return normalizeStickyNote({ ...note, updatedAt: Date.now() });
 }
 
-export function newNoteId(): string {
+function newNoteId(): string {
   if (
     typeof crypto !== "undefined" &&
     typeof crypto.randomUUID === "function"

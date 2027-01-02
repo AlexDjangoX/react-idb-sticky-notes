@@ -1,19 +1,20 @@
 import { openDB, type IDBPDatabase } from "idb";
 
-import { normalizeStickyNote } from "../geometry/normalizeStickyNote";
-import { sortStickyNotesNewestFirst } from "../geometry/sortStickyNotesNewestFirst";
-import { STICKY_NOTE_ERROR } from "../model/constants";
+import {
+  normalizeStickyNote,
+  sortStickyNotesNewestFirst,
+} from "../model/noteRecord";
 import type { StickyNoteData } from "../model/types";
 import { isQuotaError } from "../persistence/stickyNotesStorageError";
 
 const STORE_NAME = "notes";
 const DB_VERSION = 1;
 
-export type StickyNoteRecord = StickyNoteData & { scopeId: string };
+type StickyNoteRecord = StickyNoteData & { scopeId: string };
 
 export class StickyNotesQuotaError extends Error {
   constructor() {
-    super(STICKY_NOTE_ERROR.quota);
+    super("Storage quota exceeded");
     this.name = "StickyNotesQuotaError";
   }
 }

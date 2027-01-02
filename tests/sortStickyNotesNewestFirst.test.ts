@@ -1,4 +1,4 @@
-import { sortStickyNotesNewestFirst } from "../src/geometry/sortStickyNotesNewestFirst";
+import { sortStickyNotesNewestFirst } from "../src/model/noteRecord";
 import { createStickyNote } from "./fixtures";
 
 describe("sortStickyNotesNewestFirst", () => {

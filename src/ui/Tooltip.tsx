@@ -1,134 +1,88 @@
-import {
-  useCallback,
-  useEffect,
-  useRef,
-  useState,
-  type ReactNode,
-} from "react";
-import { createPortal } from "react-dom";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 
 import { cn } from "../lib/cn";
-import { useOptionalStickyNotesChrome } from "../theme/StickyNotesChrome";
+import { FloatingPortal } from "../theme/StickyNotesChrome";
 
 const SHOW_DELAY_MS = 200;
+
+export const FLOATING_SURFACE_CLASS =
+  "risn-tooltip risn:fixed risn:rounded-md risn:border risn:border-slate-200/70 risn:bg-white/95 risn:text-xs risn:text-slate-700 risn:shadow-md risn:dark:border-slate-600/60 risn:dark:bg-slate-900/95 risn:dark:text-slate-200";
 
 type TooltipProps = {
   label: ReactNode;
   children: ReactNode;
   className?: string;
-  contentClassName?: string;
-  side?: "auto" | "bottom";
-  align?: "center" | "end";
 };
 
-type TooltipCoords = {
-  top: number;
-  centerX: number;
-  right: number;
-  placeBelow: boolean;
-};
+type TooltipPosition = { top: number; left: number; below: boolean };
 
-function coordsForTrigger(
-  trigger: HTMLElement,
-  side: "auto" | "bottom",
-): TooltipCoords {
+function positionFor(trigger: HTMLElement): TooltipPosition {
   const rect = trigger.getBoundingClientRect();
-  const placeBelow = side === "bottom" || rect.top < 36;
+  const below = rect.top < 36;
   return {
-    centerX: rect.left + rect.width / 2,
-    right: rect.right,
-    top: placeBelow ? rect.bottom + 8 : rect.top - 8,
-    placeBelow,
+    left: rect.left + rect.width / 2,
+    top: below ? rect.bottom + 8 : rect.top - 8,
+    below,
   };
 }
 
-export function Tooltip({
-  label,
-  children,
-  className,
-  contentClassName,
-  side = "auto",
-  align = "center",
-}: TooltipProps) {
-  const triggerRef = useRef<HTMLSpanElement>(null);
-  const showTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
-  const chrome = useOptionalStickyNotesChrome();
-  const [open, setOpen] = useState(false);
-  const [coords, setCoords] = useState<TooltipCoords | null>(null);
+export function Tooltip({ label, children, className }: TooltipProps) {
+  const showTimerRef = useRef<ReturnType<typeof setTimeout> | undefined>(
+    undefined,
+  );
+  const [position, setPosition] = useState<TooltipPosition | null>(null);
+  const open = position !== null;
 
-  const clearShowTimer = () => {
-    if (showTimerRef.current) {
-      clearTimeout(showTimerRef.current);
-      showTimerRef.current = null;
-    }
+  const hide = () => {
+    clearTimeout(showTimerRef.current);
+    setPosition(null);
   };
 
-  const hide = useCallback(() => {
-    clearShowTimer();
-    setOpen(false);
-  }, []);
-
-  const show = () => {
-    clearShowTimer();
-    showTimerRef.current = setTimeout(() => {
-      const trigger = triggerRef.current;
-      if (!trigger) return;
-      setCoords(coordsForTrigger(trigger, side));
-      setOpen(true);
-    }, SHOW_DELAY_MS);
+  const show = (trigger: HTMLElement) => {
+    clearTimeout(showTimerRef.current);
+    showTimerRef.current = setTimeout(
+      () => setPosition(positionFor(trigger)),
+      SHOW_DELAY_MS,
+    );
   };
 
-  useEffect(() => {
-    return () => {
-      clearShowTimer();
-    };
-  }, []);
+  useEffect(() => () => clearTimeout(showTimerRef.current), []);
 
   useEffect(() => {
     if (!open) return;
-    const onScroll = () => hide();
+    const onScroll = () => {
+      clearTimeout(showTimerRef.current);
+      setPosition(null);
+    };
     window.addEventListener("scroll", onScroll, true);
     return () => window.removeEventListener("scroll", onScroll, true);
-  }, [open, hide]);
-
-  const portalTarget =
-    chrome?.portalNode ??
-    (typeof document !== "undefined" ? document.body : null);
+  }, [open]);
 
   return (
     <span
-      ref={triggerRef}
       className={cn("risn:inline-flex", className)}
-      onMouseEnter={show}
+      onMouseEnter={(event) => show(event.currentTarget)}
       onMouseLeave={hide}
-      onFocusCapture={show}
+      onFocusCapture={(event) => show(event.currentTarget)}
       onBlurCapture={hide}
     >
       {children}
-      {open && coords && portalTarget
-        ? createPortal(
-            <div
-              role="tooltip"
-              data-testid="sticky-notes-tooltip"
-              className={cn(
-                "risn-tooltip risn:pointer-events-none risn:fixed risn:rounded-md risn:border risn:border-slate-200/70 risn:bg-white/95 risn:text-xs risn:text-slate-700 risn:shadow-md risn:dark:border-slate-600/60 risn:dark:bg-slate-900/95 risn:dark:text-slate-200",
-                coords.placeBelow ? "" : "risn:-translate-y-full",
-                align === "end"
-                  ? "risn:-translate-x-full"
-                  : "risn:-translate-x-1/2",
-                contentClassName ??
-                  "risn:px-2 risn:py-1 risn:whitespace-nowrap",
-              )}
-              style={{
-                top: coords.top,
-                left: align === "end" ? coords.right : coords.centerX,
-              }}
-            >
-              {label}
-            </div>,
-            portalTarget,
-          )
-        : null}
+      {position && (
+        <FloatingPortal>
+          <div
+            role="tooltip"
+            data-testid="sticky-notes-tooltip"
+            className={cn(
+              FLOATING_SURFACE_CLASS,
+              "risn:pointer-events-none risn:-translate-x-1/2 risn:px-2 risn:py-1 risn:whitespace-nowrap",
+              !position.below && "risn:-translate-y-full",
+            )}
+            style={{ top: position.top, left: position.left }}
+          >
+            {label}
+          </div>
+        </FloatingPortal>
+      )}
     </span>
   );
 }

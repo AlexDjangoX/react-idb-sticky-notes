@@ -23,6 +23,22 @@ jobs:
         env:
           GITHUB_PAGES: "1"
 
+  # Fails when a pull request introduces dead code, complexity, or duplication.
+  fallow-audit:
+    runs-on: ubuntu-latest
+    if: github.event_name == 'pull_request'
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm exec -- fallow audit --base "origin/$GITHUB_BASE_REF"
+
   test:
     runs-on: ubuntu-latest
     strategy:

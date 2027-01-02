@@ -86,7 +86,6 @@ export function StickyNotesDockRow({
       <IconButton
         data-testid={`sticky-note-visibility-toggle-${note.id}`}
         aria-label={note.visible ? messages.hideNote : messages.showNote}
-        tooltip={note.visible ? messages.hideNote : messages.showNote}
         aria-pressed={note.visible}
         onClick={onToggleVisibility}
         className="risn:size-8 risn:shrink-0 risn:p-0"

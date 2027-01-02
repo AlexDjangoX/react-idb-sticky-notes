@@ -1,19 +1,12 @@
-import type { CSSProperties, ReactNode } from "react";
-import { useLayoutEffect, useState } from "react";
+import type { ReactNode } from "react";
+import { Fragment, useState } from "react";
 
-import { StickyNoteDragDropShell } from "../components/StickyNoteDragDropShell";
 import { StickyNotesCanvas } from "../components/StickyNotesCanvas";
 import { StickyNotesDock } from "../dock/StickyNotesDock";
 import { cn } from "../lib/cn";
-import {
-  STICKY_NOTES_DEFAULT_Z_INDEX,
-  stickyNotesChromeClassName,
-} from "../theme/colorScheme";
-import {
-  markdownColorsToStyle,
-  useStickyNotesMarkdownColors,
-} from "../theme/markdownColors";
-import { useStickyNotesChrome } from "../theme/StickyNotesChrome";
+import { useStickyNotesHostConfig } from "../session/hostConfig";
+import { STICKY_NOTES_DEFAULT_Z_INDEX } from "../theme/colorScheme";
+import { useChromeProps, useChromeZIndex } from "../theme/StickyNotesChrome";
 import { useStickyNotesTheme } from "../theme/StickyNotesThemeProvider";
 import { StickyNotesDockToggle } from "./StickyNotesDockToggle";
 
@@ -79,18 +72,12 @@ export function StickyNotesOverlay({
   zIndex = STICKY_NOTES_DEFAULT_Z_INDEX,
 }: StickyNotesOverlayProps = {}) {
   const { resolvedMode } = useStickyNotesTheme();
-  const { setZIndex } = useStickyNotesChrome();
-  const markdownColors = useStickyNotesMarkdownColors();
+  const { scopeKey } = useStickyNotesHostConfig();
+  const chrome = useChromeProps(resolvedMode, zIndex);
+  useChromeZIndex(zIndex);
   const [uncontrolledOpen, setUncontrolledOpen] = useState(true);
   const isControlled = dockOpenProp !== undefined;
   const dockOpen = isControlled ? dockOpenProp : uncontrolledOpen;
-
-  useLayoutEffect(() => {
-    setZIndex(zIndex);
-    return () => {
-      setZIndex(STICKY_NOTES_DEFAULT_Z_INDEX);
-    };
-  }, [setZIndex, zIndex]);
 
   const setDockOpen = (open: boolean) => {
     if (!isControlled) {
@@ -104,20 +91,14 @@ export function StickyNotesOverlay({
     <StickyNotesDockToggle open={dockOpen} onOpenChange={setDockOpen} />,
   );
 
-  const overlayStyle = {
-    "--risn-z-overlay": String(zIndex),
-    colorScheme: resolvedMode,
-    ...markdownColorsToStyle(markdownColors),
-  } as CSSProperties;
-
   return (
     <div
       data-testid="sticky-notes-overlay"
       className={cn(
-        stickyNotesChromeClassName(resolvedMode),
+        chrome.className,
         "risn-overlay risn:pointer-events-none risn:fixed risn:inset-0",
       )}
-      style={overlayStyle}
+      style={chrome.style}
     >
       {launcherNode != null ? (
         <div
@@ -143,10 +124,10 @@ export function StickyNotesOverlay({
           {launcherNode}
         </div>
       ) : null}
-      <StickyNoteDragDropShell>
+      <Fragment key={scopeKey}>
         <StickyNotesDock open={dockOpen} onOpenChange={setDockOpen} />
         <StickyNotesCanvas />
-      </StickyNoteDragDropShell>
+      </Fragment>
     </div>
   );
 }

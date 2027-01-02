@@ -36,14 +36,12 @@ export function ConfirmDelete({
     <div
       className="risn:inline-flex risn:min-w-0 risn:shrink"
       data-testid={testId}
-      onPointerDown={(event) => event.stopPropagation()}
     >
       {confirming ? (
         <div className="risn:inline-flex risn:flex-nowrap risn:flex-row-reverse risn:items-center risn:gap-0.5">
           <IconButton
             data-testid="delete-cancel-button"
             aria-label={messages.cancel}
-            tooltip={messages.cancel}
             className={cn(
               confirmPairClass,
               "risn:bg-emerald-600 risn:text-white risn:hover:!bg-emerald-700 risn:hover:!text-white risn:hover:!rounded-full risn:dark:bg-emerald-600 risn:dark:text-white risn:dark:hover:!bg-emerald-500",
@@ -55,7 +53,6 @@ export function ConfirmDelete({
           <IconButton
             data-testid="delete-confirm-button"
             aria-label={messages.confirmDelete}
-            tooltip={messages.confirmDelete}
             className={cn(
               confirmPairClass,
               "risn:bg-red-600 risn:text-white risn:hover:bg-red-700 risn:hover:text-white risn:dark:bg-red-600 risn:dark:text-white risn:dark:hover:bg-red-500",
@@ -72,7 +69,6 @@ export function ConfirmDelete({
         <IconButton
           data-testid="delete-initiate-button"
           aria-label={messages.deleteNote}
-          tooltip={messages.deleteNote}
           className={cn(
             buttonClass,
             "risn:text-red-500 risn:hover:bg-red-50 risn:hover:text-red-600 risn:dark:text-red-400 risn:dark:hover:bg-red-950/40",

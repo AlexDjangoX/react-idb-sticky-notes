@@ -2,7 +2,6 @@ import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { useState } from "react";
 
 import { StickyNote } from "../src/components/StickyNote";
-import { StickyNoteDragDropShell } from "../src/components/StickyNoteDragDropShell";
 import { StickyNotesMessagesProvider } from "../src/i18n/MessagesContext";
 import { SAMPLE_NOTE_MARKDOWN } from "../demo/sampleNoteMarkdown";
 import { createStickyNote } from "./fixtures";
@@ -14,22 +13,20 @@ function GalleryNote() {
 
   return (
     <StickyNotesMessagesProvider>
-      <StickyNoteDragDropShell>
-        <StickyNote
-          note={note}
-          onUpdate={async (next) => {
-            setNote(next);
-            return true;
-          }}
-          onDelete={() => undefined}
-          onToggleVisibility={() => undefined}
-        />
-      </StickyNoteDragDropShell>
+      <StickyNote
+        note={note}
+        onUpdate={async (next) => {
+          setNote(next);
+          return true;
+        }}
+        onDelete={() => undefined}
+        onToggleVisibility={() => undefined}
+      />
     </StickyNotesMessagesProvider>
   );
 }
 
-describe("StickyNote gallery task checkboxes with dnd-kit", () => {
+describe("StickyNote gallery task checkboxes", () => {
   it("toggles third task and persists content on the note", async () => {
     render(<GalleryNote />);
 

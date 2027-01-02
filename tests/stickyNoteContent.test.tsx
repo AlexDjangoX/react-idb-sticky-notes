@@ -1,0 +1,56 @@
+import { fireEvent, screen, waitFor } from "@testing-library/react";
+
+import { createTestDatabase, findNote, typeInNote } from "./renderStickyNotes";
+
+async function renderNote(content = "") {
+  const db = createTestDatabase();
+  await db.seed({ content });
+  db.render();
+  await findNote();
+  return async () => (await db.stored())[0]!;
+}
+
+describe("editing a note", () => {
+  it("saves typed text after a short pause", async () => {
+    const storedNote = await renderNote();
+    typeInNote("Hello");
+    expect(screen.getByTestId("sticky-note-content")).toHaveValue("Hello");
+    await waitFor(async () => {
+      expect((await storedNote()).content).toBe("Hello");
+    });
+  });
+
+  it("saves pending text together with a color change", async () => {
+    const storedNote = await renderNote();
+    typeInNote("Hello");
+    fireEvent.click(screen.getByTestId("sticky-note-color-2"));
+    expect(await storedNote()).toMatchObject({
+      content: "Hello",
+      color: "blue",
+    });
+  });
+
+  it("focuses the editor when switching from the preview", async () => {
+    await renderNote("Hello");
+    fireEvent.click(screen.getByTestId("sticky-note-content-toggle-edit"));
+    expect(screen.getByTestId("sticky-note-content")).toHaveFocus();
+  });
+
+  it("saves a ticked task right away", async () => {
+    const storedNote = await renderNote("- [ ] Milk");
+    fireEvent.click(await screen.findByRole("checkbox"));
+    expect((await storedNote()).content).toBe("- [x] Milk");
+    expect(screen.getByRole("checkbox")).toBeChecked();
+  });
+
+  it("keeps the same checkbox in place after ticking it", async () => {
+    await renderNote("- [ ] Milk\n- [ ] Milk");
+    const [, second] = await screen.findAllByRole("checkbox");
+    fireEvent.click(second!);
+
+    const boxes = screen.getAllByRole("checkbox");
+    expect(boxes[1]).toBe(second);
+    expect(boxes[0]).not.toBeChecked();
+    expect(boxes[1]).toBeChecked();
+  });
+});

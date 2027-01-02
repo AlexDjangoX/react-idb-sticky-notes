@@ -61,14 +61,11 @@
 
 .sticky-note {
   z-index: var(--risn-z-note);
+  animation: risn-note-in 0.3s cubic-bezier(0.25, 1, 0.5, 1.3) backwards;
 }
 
 .sticky-note-focused {
   z-index: calc(var(--risn-z-note) + 1);
-}
-
-.sticky-note-enter {
-  animation: risn-note-in 0.3s cubic-bezier(0.25, 1, 0.5, 1.3) both;
 }
 
 .sticky-note-exit {
@@ -77,14 +74,10 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .sticky-note-enter,
+  .sticky-note,
   .sticky-note-exit {
     animation: none;
   }
-}
-
-.sticky-note-controls {
-  z-index: calc(var(--risn-z-note) + 1);
 }
 
 .sticky-note textarea::-webkit-scrollbar,
@@ -186,16 +179,6 @@
 [data-risn-md] blockquote,
 [data-risn-md] .risn-md-quote {
   border-color: var(--risn-md-accent);
-}
-
-/* Gallery sample: keep the Markdown mark icon-sized, not full-width */
-.sticky-note [data-testid="sticky-note-markdown"] img[alt="Markdown logo"],
-.sticky-note [data-testid="sticky-note-markdown"] img[src*="markdown-logo"] {
-  display: block;
-  height: 1.5rem;
-  width: auto;
-  max-height: 1.5rem;
-  max-width: 2.5rem;
 }
 
 /* Windows draws ↩ as a circled-P emoji; replace it with a text-style return arrow. */

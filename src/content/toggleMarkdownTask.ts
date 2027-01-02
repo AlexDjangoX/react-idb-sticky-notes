@@ -1,80 +1,56 @@
-const TASK_ITEM_LINE = /^(\s*[-*+]\s+)\[([ xX])\](.*)$/;
+import { MARKDOWN_BLOCK_SEPARATOR, unjamBlock } from "./markdownTable";
 
-function splitMarkdownLines(content: string): string[] {
-  return content.replace(/\r\n/g, "\n").replace(/\r/g, "\n").split("\n");
+const TASK_ITEM_LINE = /^(\s*[-*+]\s+)\[[ xX]\](.*)$/;
+
+function splitLines(content: string): string[] {
+  return content.split(/\r\n?|\n/);
 }
 
-function joinMarkdownLines(lines: string[]): string {
-  return lines.join("\n");
-}
-
-/** Toggle a GFM task item on a 1-based source line from the markdown AST. */
-export function toggleMarkdownTaskOnLine(
-  content: string,
-  lineNumber1Based: number,
-  checked: boolean,
-): string {
-  const mark = checked ? "x" : " ";
-  const lines = splitMarkdownLines(content);
-  const index = lineNumber1Based - 1;
-  if (index < 0 || index >= lines.length) return content;
-
-  const match = TASK_ITEM_LINE.exec(lines[index] ?? "");
-  if (!match) return content;
-
-  const [, prefix, , rest] = match;
-  lines[index] = `${prefix}[${mark}]${rest}`;
-  return joinMarkdownLines(lines);
+function findTasks(lines: string[], start = 0) {
+  return lines.flatMap((text, i) => {
+    const match = TASK_ITEM_LINE.exec(text);
+    return match
+      ? [{ index: start + i, prefix: match[1], label: match[2] }]
+      : [];
+  });
 }
 
 /**
- * Toggle using the preview (display) line, then apply the same label change to
- * `sourceContent` so jammed-table unjam does not desync indices.
+ * Tasks in `source` that are still tasks in the preview. Repairing a table
+ * folds the lines after it in the same block into that table.
  */
-export function toggleMarkdownTaskFromPreviewLine(
-  sourceContent: string,
-  displayContent: string,
-  displayLine1Based: number,
-  checked: boolean,
-): string {
-  const displayLines = splitMarkdownLines(displayContent);
-  const displayIdx = displayLine1Based - 1;
-  const displayLine = displayLines[displayIdx] ?? "";
-  const displayMatch = TASK_ITEM_LINE.exec(displayLine);
-  if (!displayMatch) return sourceContent;
-
-  const [, , , labelRest] = displayMatch;
-  const mark = checked ? "x" : " ";
-
-  const sourceLines = splitMarkdownLines(sourceContent);
-  for (let i = 0; i < sourceLines.length; i += 1) {
-    const match = TASK_ITEM_LINE.exec(sourceLines[i] ?? "");
-    if (match && match[3] === labelRest) {
-      const [, prefix] = match;
-      sourceLines[i] = `${prefix}[${mark}]${labelRest}`;
-      return joinMarkdownLines(sourceLines);
-    }
-  }
-
-  return toggleMarkdownTaskOnLine(sourceContent, displayLine1Based, checked);
+function findVisibleTasks(source: string) {
+  const separators = source.match(MARKDOWN_BLOCK_SEPARATOR) ?? [];
+  let start = 0;
+  return source.split(MARKDOWN_BLOCK_SEPARATOR).flatMap((block, i) => {
+    const lines = splitLines(block);
+    const visible = findTasks(splitLines(unjamBlock(block))).length;
+    const tasks = findTasks(lines, start).slice(0, visible);
+    start += lines.length + (separators[i]?.length ?? 1) - 1;
+    return tasks;
+  });
 }
 
-/** Toggle the Nth GFM task item (0-based) in document order. */
-export function toggleMarkdownTaskAt(
-  content: string,
-  taskIndex: number,
+/**
+ * Toggles the task shown on `previewLine` (1-based). The same task is found
+ * in `source` by its order among all tasks, because repairing tables can
+ * shift line numbers in the preview.
+ */
+export function toggleMarkdownTask(
+  source: string,
+  preview: string,
+  previewLine: number,
   checked: boolean,
 ): string {
-  const mark = checked ? "x" : " ";
-  let index = 0;
-
-  return joinMarkdownLines(
-    splitMarkdownLines(content).map((line) => {
-      const match = TASK_ITEM_LINE.exec(line);
-      if (!match) return line;
-      if (index++ !== taskIndex) return line;
-      const [, prefix, , rest] = match;
-      return `${prefix}[${mark}]${rest}`;
-    }),
+  const previewTasks = findTasks(splitLines(preview));
+  const order = previewTasks.findIndex(
+    (task) => task.index === previewLine - 1,
   );
+
+  const task = findVisibleTasks(source)[order];
+  if (!task || task.label !== previewTasks[order]?.label) return source;
+
+  const lines = splitLines(source);
+  lines[task.index] = `${task.prefix}[${checked ? "x" : " "}]${task.label}`;
+  return lines.join("\n");
 }

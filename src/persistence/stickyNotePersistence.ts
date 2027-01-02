@@ -1,15 +1,14 @@
-import { stickyNotesEqual } from "../geometry/clampStickyNotePosition";
+import { sameGeometry } from "../geometry";
 import type { StickyNoteData } from "../model/types";
 
-export function applyOptimisticNoteUpdate(
-  prevNotes: StickyNoteData[],
-  updatedNote: StickyNoteData,
-): { nextNotes: StickyNoteData[]; previousNote: StickyNoteData | null } {
-  const previousNote = prevNotes.find((n) => n.id === updatedNote.id) ?? null;
-  const nextNotes = prevNotes.map((item) =>
-    item.id === updatedNote.id ? updatedNote : item,
+function stickyNotesEqual(a: StickyNoteData, b: StickyNoteData): boolean {
+  return (
+    a.id === b.id &&
+    a.content === b.content &&
+    a.color === b.color &&
+    a.visible === b.visible &&
+    sameGeometry(a, b)
   );
-  return { nextNotes, previousNote };
 }
 
 export function rollbackNoteOnSaveFailure(
@@ -17,9 +16,8 @@ export function rollbackNoteOnSaveFailure(
   updatedNote: StickyNoteData,
   previousNote: StickyNoteData,
 ): StickyNoteData[] {
-  const noteId = updatedNote.id;
   return currentNotes.map((item) =>
-    item.id === noteId && stickyNotesEqual(item, updatedNote)
+    item.id === updatedNote.id && stickyNotesEqual(item, updatedNote)
       ? previousNote
       : item,
   );

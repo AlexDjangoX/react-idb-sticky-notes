@@ -1,6 +1,6 @@
 import type { StickyNoteData } from "../src/model/types";
 
-export const STICKY_NOTE_FIXTURE_UPDATED_AT = 1_700_000_000_000;
+const STICKY_NOTE_FIXTURE_UPDATED_AT = 1_700_000_000_000;
 
 let stickyNoteFixtureId = 0;
 

@@ -1,28 +1,41 @@
-import type { Element } from "hast";
 import type { ComponentProps, MouseEvent, ReactNode } from "react";
-
-import type { Components } from "react-markdown";
+import type { Components, ExtraProps } from "react-markdown";
 
 import { cn } from "../lib/cn";
 import { MARKDOWN_ON_LIGHT, MARKDOWN_TIGHT } from "./markdownClasses";
-import { MarkdownTaskLineContext } from "./markdownTaskLineContext";
-import {
-  isMarkdownTaskCheckboxProps,
-  MarkdownTaskCheckbox,
-} from "./markdownTaskCheckbox";
+import { MarkdownTaskCheckbox, TaskLineContext } from "./markdownTaskCheckbox";
 import { scrollMarkdownHash } from "./scrollMarkdownHash";
 
-type MarkdownElementProps = {
-  children?: ReactNode;
-  node?: Element;
-};
+type StyledTag =
+  | "h1"
+  | "h2"
+  | "h3"
+  | "h4"
+  | "p"
+  | "ol"
+  | "strong"
+  | "em"
+  | "code"
+  | "pre"
+  | "tbody"
+  | "tr"
+  | "th"
+  | "td"
+  | "hr"
+  | "blockquote";
 
-export function isTaskListItemNode(node: Element | undefined): boolean {
-  const first = node?.children?.[0];
+function styled(Tag: StyledTag, className: string) {
+  return function StyledElement({ children }: { children?: ReactNode }) {
+    return <Tag className={className}>{children}</Tag>;
+  };
+}
+
+function isTaskListItem(node: ExtraProps["node"]): boolean {
+  const first = node?.children[0];
   return (
     first?.type === "element" &&
     first.tagName === "input" &&
-    first.properties?.type === "checkbox"
+    first.properties.type === "checkbox"
   );
 }
 
@@ -31,14 +44,12 @@ function MarkdownLink({
   children,
   node: _node,
   className,
-  onClick,
   ...props
-}: ComponentProps<"a"> & MarkdownElementProps) {
+}: ComponentProps<"a"> & ExtraProps) {
   const isHash = Boolean(href?.startsWith("#"));
 
   const handleClick = (event: MouseEvent<HTMLAnchorElement>) => {
-    onClick?.(event);
-    if (event.defaultPrevented || !isHash || !href) return;
+    if (!isHash || !href) return;
     event.preventDefault();
     event.stopPropagation();
     scrollMarkdownHash(event.currentTarget, href);
@@ -58,108 +69,76 @@ function MarkdownLink({
   );
 }
 
-export function createStickyNoteMarkdownComponents({
-  sourceContent,
-  displayContent,
-  onContentChange,
-}: {
-  sourceContent: string;
-  displayContent: string;
-  onContentChange?: (content: string) => void;
-}): Components {
-  return {
-    h1: ({ children }) => <h1 className={MARKDOWN_ON_LIGHT.h1}>{children}</h1>,
-    h2: ({ children }) => <h2 className={MARKDOWN_ON_LIGHT.h2}>{children}</h2>,
-    h3: ({ children }) => <h3 className={MARKDOWN_ON_LIGHT.h3}>{children}</h3>,
-    h4: ({ children }) => <h4 className={MARKDOWN_ON_LIGHT.h4}>{children}</h4>,
-    p: ({ children }) => <p className={MARKDOWN_TIGHT.p}>{children}</p>,
-    ul: ({ children, className }) => (
-      <ul
+export const markdownComponents: Components = {
+  h1: styled("h1", MARKDOWN_ON_LIGHT.h1),
+  h2: styled("h2", MARKDOWN_ON_LIGHT.h2),
+  h3: styled("h3", MARKDOWN_ON_LIGHT.h3),
+  h4: styled("h4", MARKDOWN_ON_LIGHT.h4),
+  p: styled("p", MARKDOWN_TIGHT.p),
+  ol: styled("ol", MARKDOWN_TIGHT.ol),
+  strong: styled("strong", MARKDOWN_ON_LIGHT.strong),
+  em: styled("em", MARKDOWN_ON_LIGHT.em),
+  code: styled("code", MARKDOWN_ON_LIGHT.code),
+  pre: styled("pre", MARKDOWN_ON_LIGHT.pre),
+  tbody: styled("tbody", MARKDOWN_ON_LIGHT.tbody),
+  tr: styled("tr", MARKDOWN_ON_LIGHT.tr),
+  th: styled("th", MARKDOWN_ON_LIGHT.th),
+  td: styled("td", MARKDOWN_ON_LIGHT.td),
+  hr: styled("hr", MARKDOWN_ON_LIGHT.hr),
+  blockquote: styled("blockquote", MARKDOWN_ON_LIGHT.blockquote),
+  ul: ({ children, className }) => (
+    <ul
+      className={cn(
+        MARKDOWN_TIGHT.ul,
+        className,
+        className?.includes("contains-task-list") && "risn:list-none risn:pl-1",
+      )}
+    >
+      {children}
+    </ul>
+  ),
+  li: ({ children, node, id }) => {
+    const taskLine = isTaskListItem(node)
+      ? node?.position?.start.line
+      : undefined;
+    const item = (
+      <li
+        id={id}
         className={cn(
-          MARKDOWN_TIGHT.ul,
-          className,
-          className?.includes("contains-task-list") &&
-            "risn:list-none risn:pl-1",
+          MARKDOWN_TIGHT.li,
+          taskLine !== undefined && "risn:list-none",
         )}
       >
         {children}
-      </ul>
-    ),
-    ol: ({ children }) => <ol className={MARKDOWN_TIGHT.ol}>{children}</ol>,
-    li: ({ children, node, id }: MarkdownElementProps & { id?: string }) => {
-      const taskLine = isTaskListItemNode(node)
-        ? node?.position?.start?.line
-        : undefined;
-      const listItem = (
-        <li
-          id={id}
-          className={cn(
-            MARKDOWN_TIGHT.li,
-            taskLine !== undefined && "risn:list-none",
-          )}
-        >
-          {children}
-        </li>
-      );
-      if (taskLine === undefined) return listItem;
-      return (
-        <MarkdownTaskLineContext.Provider value={taskLine}>
-          {listItem}
-        </MarkdownTaskLineContext.Provider>
-      );
-    },
-    strong: ({ children }) => (
-      <strong className={MARKDOWN_ON_LIGHT.strong}>{children}</strong>
-    ),
-    em: ({ children }) => <em className={MARKDOWN_ON_LIGHT.em}>{children}</em>,
-    code: ({ children }) => (
-      <code className={MARKDOWN_ON_LIGHT.code}>{children}</code>
-    ),
-    pre: ({ children }) => (
-      <pre className={MARKDOWN_ON_LIGHT.pre}>{children}</pre>
-    ),
-    table: ({ children }) => (
-      <div className={MARKDOWN_ON_LIGHT.tableWrap}>
-        <table className="risn:min-w-full risn:border-collapse risn:text-xs">
-          {children}
-        </table>
-      </div>
-    ),
-    thead: ({ children }) => <thead>{children}</thead>,
-    tbody: ({ children }) => (
-      <tbody className={MARKDOWN_ON_LIGHT.tbody}>{children}</tbody>
-    ),
-    tr: ({ children }) => <tr className={MARKDOWN_ON_LIGHT.tr}>{children}</tr>,
-    th: ({ children }) => <th className={MARKDOWN_ON_LIGHT.th}>{children}</th>,
-    td: ({ children }) => <td className={MARKDOWN_ON_LIGHT.td}>{children}</td>,
-    hr: () => <hr className={MARKDOWN_ON_LIGHT.hr} />,
-    blockquote: ({ children }) => (
-      <blockquote className={MARKDOWN_ON_LIGHT.blockquote}>
+      </li>
+    );
+    if (taskLine === undefined) return item;
+    return (
+      <TaskLineContext.Provider value={taskLine}>
+        {item}
+      </TaskLineContext.Provider>
+    );
+  },
+  table: ({ children }) => (
+    <div className={MARKDOWN_ON_LIGHT.tableWrap}>
+      <table className="risn:min-w-full risn:border-collapse risn:text-xs">
         {children}
-      </blockquote>
+      </table>
+    </div>
+  ),
+  a: MarkdownLink,
+  img: ({ src, alt }) => (
+    <img
+      src={src}
+      alt={alt ?? ""}
+      referrerPolicy="no-referrer"
+      className="risn:my-0.5 risn:inline-block risn:h-auto risn:max-h-16 risn:max-w-full risn:rounded-sm risn:align-middle"
+    />
+  ),
+  input: ({ node: _node, ...props }) =>
+    props.type === "checkbox" ? (
+      <MarkdownTaskCheckbox checked={Boolean(props.checked)} />
+    ) : (
+      <input {...props} />
     ),
-    a: MarkdownLink,
-    img: ({ src, alt }) => (
-      <img
-        src={src}
-        alt={alt ?? ""}
-        referrerPolicy="no-referrer"
-        className="risn:my-0.5 risn:inline-block risn:h-auto risn:max-h-16 risn:max-w-full risn:rounded-sm risn:align-middle"
-      />
-    ),
-    input: (inputProps: ComponentProps<"input">) => {
-      if (!isMarkdownTaskCheckboxProps(inputProps)) {
-        const { type, ...rest } = inputProps;
-        return <input type={type} {...rest} />;
-      }
-      return (
-        <MarkdownTaskCheckbox
-          checked={Boolean(inputProps.checked)}
-          sourceContent={sourceContent}
-          displayContent={displayContent}
-          onContentChange={onContentChange}
-        />
-      );
-    },
-  };
-}
+};

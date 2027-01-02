@@ -2,6 +2,8 @@ import { createContext, useContext } from "react";
 
 export type StickyNotesHostConfig = {
   databaseName: string;
+  /** Identifies the current database and scope. */
+  scopeKey: string;
 };
 
 export const StickyNotesHostConfigContext =
@@ -15,8 +17,4 @@ export function useStickyNotesHostConfig(): StickyNotesHostConfig {
     );
   }
   return value;
-}
-
-export function useOptionalStickyNotesHostConfig(): StickyNotesHostConfig | null {
-  return useContext(StickyNotesHostConfigContext);
 }

@@ -28,9 +28,7 @@ export const STICKY_NOTE_COLOR_CLASSES: Record<StickyNoteColorToken, string> = {
   orange: "risn:bg-orange-100 risn:dark:bg-orange-300",
 };
 
-export function isStickyNoteColorToken(
-  value: string,
-): value is StickyNoteColorToken {
+function isStickyNoteColorToken(value: string): value is StickyNoteColorToken {
   return (STICKY_NOTE_COLOR_TOKENS as readonly string[]).includes(value);
 }
 

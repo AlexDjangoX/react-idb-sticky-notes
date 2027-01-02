@@ -1,5 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from "react";
-import { Check, Copy } from "../../ui/icons";
+import { useEffect, useState } from "react";
 
 import { useStickyNotesMessages } from "../../i18n/MessagesContext";
 import { cn } from "../../lib/cn";
@@ -10,49 +9,29 @@ import {
   STICKY_NOTE_HEADER_COPIED_ACTION_CLASS,
 } from "../../model/constants";
 import { IconButton } from "../../ui/IconButton";
+import { Check, Copy } from "../../ui/icons";
 
-type StickyNoteCopyButtonProps = {
-  content: string;
-  onActivate?: () => void;
-};
-
-export function StickyNoteCopyButton({
-  content,
-  onActivate,
-}: StickyNoteCopyButtonProps) {
+export function StickyNoteCopyButton({ content }: { content: string }) {
   const messages = useStickyNotesMessages();
-  const [copied, setCopied] = useState(false);
-  const isMountedRef = useRef(true);
-  const copyResetTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  // Counting copies restarts the timer when the button is pressed again.
+  const [copies, setCopies] = useState(0);
+  const copied = copies > 0;
+  const Icon = copied ? Check : Copy;
 
   useEffect(() => {
-    isMountedRef.current = true;
-    return () => {
-      isMountedRef.current = false;
-      if (copyResetTimerRef.current) {
-        clearTimeout(copyResetTimerRef.current);
-        copyResetTimerRef.current = null;
-      }
-    };
-  }, []);
+    if (copies === 0) return;
+    const timer = setTimeout(() => setCopies(0), STICKY_NOTE_COPY_FEEDBACK_MS);
+    return () => clearTimeout(timer);
+  }, [copies]);
 
-  const handleCopy = useCallback(async () => {
-    onActivate?.();
+  const handleCopy = async () => {
     try {
       await navigator.clipboard.writeText(content);
-      if (!isMountedRef.current) return;
-      setCopied(true);
-      if (copyResetTimerRef.current) {
-        clearTimeout(copyResetTimerRef.current);
-      }
-      copyResetTimerRef.current = setTimeout(() => {
-        copyResetTimerRef.current = null;
-        setCopied(false);
-      }, STICKY_NOTE_COPY_FEEDBACK_MS);
+      setCopies((count) => count + 1);
     } catch {
       // clipboard may be denied
     }
-  }, [content, onActivate]);
+  };
 
   return (
     <IconButton
@@ -62,23 +41,15 @@ export function StickyNoteCopyButton({
       aria-label={
         copied ? messages.copiedNoteContent : messages.copyNoteContent
       }
-      tooltip={copied ? messages.copiedNoteContent : messages.copyNoteContent}
       className={cn(
         STICKY_NOTE_HEADER_ACTION_BUTTON_CLASS,
         copied && STICKY_NOTE_HEADER_COPIED_ACTION_CLASS,
       )}
     >
-      {copied ? (
-        <Check
-          className={STICKY_NOTE_HEADER_ACTION_GLYPH_CLASS}
-          strokeWidth={2.25}
-        />
-      ) : (
-        <Copy
-          className={STICKY_NOTE_HEADER_ACTION_GLYPH_CLASS}
-          strokeWidth={2.25}
-        />
-      )}
+      <Icon
+        className={STICKY_NOTE_HEADER_ACTION_GLYPH_CLASS}
+        strokeWidth={2.25}
+      />
     </IconButton>
   );
 }

@@ -1,0 +1,193 @@
+# yaml-language-server: $schema=https://coderabbit.ai/integrations/schema.v2.json
+# CodeRabbit review config for react-idb-sticky-notes.
+# Docs: https://docs.coderabbit.ai/configuration/file
+# See the resolved config on a PR with: @coderabbitai configuration
+
+language: en-US
+
+tone_instructions: >
+  High-signal review. Lost data, broken compatibility, and real bugs first.
+  One comment per root cause with the smallest fix. Skip formatting and
+  speculative edge cases.
+
+reviews:
+  profile: assertive
+  high_level_summary: true
+  high_level_summary_in_walkthrough: true
+  review_details: true
+  poem: false
+  in_progress_fortune: false
+
+  auto_review:
+    enabled: true
+    auto_incremental_review: true
+    base_branches:
+      - ".*"
+
+  high_level_summary_instructions: |
+    Summarize the full PR in short bullets:
+    - What changed and why, grouped by area.
+    - Impact on host apps: public API, behavior, stored data, and bundle size.
+    - Risk of lost notes or notes leaking between scopes.
+    - Behavior changes that have no test, README update, or CHANGELOG entry.
+
+  path_filters:
+    - "!package-lock.json"
+    - "!**/*.svg"
+
+  path_instructions:
+    - path: "src/**"
+      instructions: |
+        This is a public React component library published to npm.
+        - Compatibility: everything exported from src/index.ts is public API, including
+          props, hook return values, types, and message keys. Flag removed or renamed
+          exports, new required props or fields, and changed defaults or return values.
+        - React: code must run on both React 18 and 19. Flag React 19-only APIs.
+        - Design: prefer plain, readable React. Suggest the smallest fix that solves a
+          problem a user can hit. Do not ask for new abstractions, options, or defensive
+          handling of unlikely cases.
+        - Host isolation: the package must not change <html>, <body>, global styles, or
+          host state. Tailwind classes need the `risn:` prefix.
+        - Privacy: notes stay in the browser. Flag any code that sends note data elsewhere.
+        - Accessibility: new interactive controls need an accessible name.
+
+    - path: "src/session/**"
+      instructions: |
+        High severity. Each session owns the notes of one databaseName and scopeId.
+        Hosts use scopeId to separate users on a shared browser.
+        - A command must only touch the session that created it, even when it finishes
+          after the scope changed or the provider unmounted.
+        - Changing scope must clear the previous notes at once and keep host children mounted.
+        - Failed writes must roll back the optimistic update and reach onStorageError.
+        - updateNote keeps the stored visibility. Only the visibility commands change it.
+
+    - path: "src/store/**"
+      instructions: |
+        High severity. IndexedDB holds the only copy of users' notes.
+        - Reads, deletes, and visibility updates must be limited to the given scopeId.
+        - Notes saved by earlier versions must still load. A schema change needs a
+          version bump and an upgrade path.
+        - Keep quota failures mapped to StickyNotesQuotaError.
+
+    - path: "src/persistence/**"
+      instructions: |
+        High severity. Writes to the same note run in order, a late write must not bring
+        back a deleted note, and loading waits for pending writes.
+
+    - path: "src/model/**"
+      instructions: |
+        Stored notes are normalized on read. Keep accepting older values, such as
+        legacy color class strings.
+
+    - path: "src/hooks/**"
+      instructions: |
+        - Typed text is saved after a short delay. It must still be saved when the note
+          unmounts or the scope changes, and other edits must carry it along.
+        - Dragging and resizing must work with mouse, touch, and pen. Cancelling restores
+          the previous geometry. Listeners and timers need cleanup.
+        - Derive values during render. Do not suggest copying session state into local state.
+
+    - path: "src/content/**"
+      instructions: |
+        - The Markdown engine must stay lazy-loaded. Flag static imports of
+          react-markdown or remark-gfm outside src/content/MarkdownEngine.tsx.
+        - Table repair affects the preview only and must not rewrite the stored text.
+        - Ticking a task changes exactly that task and leaves the rest of the note alone.
+        - Flag anything that renders raw HTML or allows unsafe URLs.
+
+    - path: "src/i18n/**"
+      instructions: |
+        New user-facing text belongs in messages. Make new keys optional and never
+        remove existing ones, so hosts that pass a full StickyNotesMessages object
+        keep compiling.
+
+    - path: "src/theme/**"
+      instructions: |
+        The theme applies only to .risn-root elements. Keep reading legacy localStorage
+        keys. Blocked storage is expected to fail silently.
+
+    - path: "src/styles/**"
+      instructions: |
+        Styles must stay scoped to the package. Flag global resets, unprefixed utilities,
+        and demo-only rules. Keep the stacking order and reduced-motion handling.
+
+    - path: "tests/**"
+      instructions: |
+        Assert observable behavior with the real components and fake-indexeddb.
+        Flag mocks of the package's own modules. Stubbing browser APIs that jsdom
+        lacks, such as layout or the clipboard, is fine. Prefer the shared helpers
+        in tests/renderStickyNotes.tsx.
+
+    - path: "demo/**"
+      instructions: |
+        The demo is deployed under a subpath on GitHub Pages. Asset URLs need
+        import.meta.env.BASE_URL or a relative path. Use only the public API.
+
+    - path: "README.md"
+      instructions: |
+        This is the npm page. It should describe the current version accurately.
+        Flag mismatches with the code and mentions of removed dependencies or past
+        behavior, which belong in CHANGELOG.md.
+
+    - path: "package.json"
+      instructions: |
+        Flag new runtime dependencies without a clear need, changes to exports or
+        files that could break consumers, and a narrower React peer range.
+
+    - path: "tsup.config.ts"
+      instructions: |
+        Both the ESM and CommonJS builds must keep React external and load the
+        Markdown engine lazily.
+
+    - path: ".github/workflows/**"
+      instructions: |
+        Keep the React 18 and 19 test jobs and the checks that run before publishing.
+        Flag broader token permissions or secrets exposed to pull requests.
+
+  pre_merge_checks:
+    custom_checks:
+      - mode: error
+        name: Backward compatibility
+        instructions: |
+          PASS when existing host apps keep working: public exports, props, and message
+          keys are unchanged or only extended in an optional way.
+          FAIL when the PR removes or renames a public export, prop, or message key, adds
+          a required one, or uses a React API that React 18 lacks, unless the PR
+          description declares it as a breaking change.
+      - mode: error
+        name: Stored notes and scope isolation
+        instructions: |
+          PASS when notes saved by earlier versions still load and every read and write
+          stays within its own scopeId.
+          FAIL when the PR can lose or corrupt saved notes, or show or write one scope's
+          notes in another.
+      - mode: warning
+        name: Tests for changed behavior
+        instructions: |
+          PASS when new behavior and bug fixes in src/ have a matching test in tests/,
+          or when the PR only refactors, restyles, or edits docs.
+          FAIL when a bug fix or new behavior in src/ has no test.
+      - mode: warning
+        name: README and changelog
+        instructions: |
+          PASS when the PR has no user-visible changes, or when those changes have a
+          CHANGELOG.md entry and README.md still matches the public API.
+          FAIL when a user-visible change has no CHANGELOG.md entry, or when a changed
+          export, prop, or default is missing or wrong in README.md.
+
+  # Tests and comments are written by hand.
+  finishing_touches:
+    unit_tests:
+      enabled: false
+    docstrings:
+      enabled: false
+
+  tools:
+    # Prettier formats Markdown in CI.
+    markdownlint:
+      enabled: false
+
+knowledge_base:
+  learnings:
+    # Public repo: keep learnings from private repos out of these reviews.
+    scope: local
