@@ -1,7 +1,6 @@
 import {
   createContext,
   useContext,
-  useLayoutEffect,
   useMemo,
   useState,
   type CSSProperties,
@@ -9,6 +8,7 @@ import {
 } from "react";
 import { createPortal } from "react-dom";
 
+import { useIsClient, useIsomorphicLayoutEffect } from "../hooks/useIsClient";
 import {
   STICKY_NOTES_DEFAULT_Z_INDEX,
   stickyNotesChromeClassName,
@@ -51,11 +51,12 @@ export function StickyNotesChromeProvider({
   const [portalNode, setPortalNode] = useState<HTMLElement | null>(null);
   const chrome = useMemo(() => ({ portalNode, setZIndex }), [portalNode]);
   const rootProps = useChromeProps(scheme, zIndex);
+  const isClient = useIsClient();
 
   return (
     <ChromeContext.Provider value={chrome}>
       {children}
-      {typeof document !== "undefined" &&
+      {isClient &&
         createPortal(
           <div
             ref={setPortalNode}
@@ -71,7 +72,7 @@ export function StickyNotesChromeProvider({
 /** Stacks tooltips and popovers with the overlay while it is mounted. */
 export function useChromeZIndex(zIndex: number) {
   const setZIndex = useContext(ChromeContext)?.setZIndex;
-  useLayoutEffect(() => {
+  useIsomorphicLayoutEffect(() => {
     if (!setZIndex) return;
     setZIndex(zIndex);
     return () => setZIndex(STICKY_NOTES_DEFAULT_Z_INDEX);

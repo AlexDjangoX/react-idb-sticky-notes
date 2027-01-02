@@ -42,9 +42,14 @@ function countLeadingDividers(cells: string[], max: number): number {
   return Math.min(end === -1 ? cells.length : end, max);
 }
 
-function chunkRows(cells: string[], colCount: number): string[][] {
+function chunkRows(
+  cells: string[],
+  colCount: number,
+  hasRowGaps: boolean,
+): string[][] {
   const rows: string[][] = [];
   for (let offset = 0; offset < cells.length; offset += colCount) {
+    if (hasRowGaps && cells[offset] === "") offset += 1;
     const row = cells.slice(offset, offset + colCount);
     if (row.some((cell) => cell !== "")) {
       rows.push(fillRow(row, colCount, ""));
@@ -55,13 +60,18 @@ function chunkRows(cells: string[], colCount: number): string[][] {
 
 function unjamTableSource(source: string): string | null {
   const cells = splitJammedCells(source);
-  const colCount = cells.findIndex(isDividerCell);
+  const firstDivider = cells.findIndex(isDividerCell);
+  // Where one row's closing pipe meets the next row's opening pipe
+  // (`| b | | --- |`), splitting leaves an empty cell between the rows.
+  const hasRowGaps = cells[firstDivider - 1] === "";
+  const colCount = hasRowGaps ? firstDivider - 1 : firstDivider;
   if (colCount < 2) return null;
 
-  const rest = cells.slice(colCount);
+  const rest = cells.slice(firstDivider);
   const body = chunkRows(
     rest.slice(countLeadingDividers(rest, colCount)),
     colCount,
+    hasRowGaps,
   );
   if (body.length === 0) return null;
 

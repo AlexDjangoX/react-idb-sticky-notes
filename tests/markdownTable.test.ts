@@ -32,6 +32,22 @@ describe("markdown tables", () => {
     expect(hasMarkdownTable(restored)).toBe(true);
   });
 
+  it.each([
+    "| A | B | | --- | --- | | 1 | 2 | | 3 | 4 |",
+    "| A | B || --- | --- || 1 | 2 || 3 | 4 |",
+    "| A | B | --- | --- | 1 | 2 | 3 | 4 |",
+  ])("keeps columns aligned in %s", (jammed) => {
+    expect(unjamMarkdownTables(jammed)).toBe(
+      "| A | B |\n| --- | --- |\n| 1 | 2 |\n| 3 | 4 |",
+    );
+  });
+
+  it("keeps an empty cell at the start of a row", () => {
+    expect(
+      unjamMarkdownTables("| A | B | | --- | --- | |  | 2 | | 3 | 4 |"),
+    ).toBe("| A | B |\n| --- | --- |\n|  | 2 |\n| 3 | 4 |");
+  });
+
   it("leaves an already valid table alone", () => {
     const table = "| A | B |\n| --- | --- |\n| 1 | 2 |";
     expect(unjamMarkdownTables(table)).toBe(table);

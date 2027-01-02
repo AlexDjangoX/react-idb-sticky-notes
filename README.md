@@ -4,163 +4,144 @@
   <img src="demo/public/sticky-note-icon.jpg" width="128" height="128" alt="A yellow sticky note pinned to a dark card" />
 </p>
 
-Draggable, resizable sticky notes for React. Notes persist in **IndexedDB** in the visitor's browser — nothing is sent to a server.
+Draggable, resizable sticky notes for React apps. Notes float above your page, render Markdown, and are saved in the browser with IndexedDB, so you don't need a backend.
 
-Type in a note, click away, and **markdown** (plain-text marks like `**bold**`) turns into formatted text. Hover icons show the package’s own tooltips (not native `title` tips).
+**[Live demo](https://alexdjangox.github.io/react-idb-sticky-notes/)** · [Changelog](https://github.com/AlexDjangoX/react-idb-sticky-notes/blob/main/CHANGELOG.md) · [Issues](https://github.com/AlexDjangoX/react-idb-sticky-notes/issues)
 
-## Install
+<img src="docs/screenshot.png" width="720" alt="Four colorful sticky notes in dark mode showing a checklist, a bulleted list with a footnote, a code block, and a table" />
+
+## Features
+
+- **Local persistence.** Notes save automatically and survive page reloads, with no server involved.
+- **Markdown.** GitHub Flavored Markdown with tables, interactive task lists, code blocks, footnotes, and a built-in cheatsheet.
+- **Mouse, touch, and keyboard.** Move notes with any pointer or with the arrow keys.
+- **Dock.** A movable panel lists every note and lets users show, hide, or delete them.
+- **Separate notes per user.** Scope notes to a user or workspace on a shared browser.
+- **Theming.** Light, dark, and system themes, six note colors, and configurable Markdown colors.
+- **Customizable text.** Rename or translate the interface labels.
+- **Safe to embed.** Styles and theme are scoped to the notes and leave the rest of your app alone.
+- **Typed.** Written in TypeScript and shipped as ESM and CommonJS.
+
+## Contents
+
+- [Getting started](#getting-started)
+- [Guides](#guides)
+- [Theming](#theming)
+- [Markdown](#markdown)
+- [Markdown colors](#markdown-colors)
+- [Customizing text](#customizing-text)
+- [Styling and layout](#styling-and-layout)
+- [Storage](#storage)
+- [API reference](#api-reference)
+- [Bundle size](#bundle-size)
+
+## Getting started
+
+Install the package. It requires React and React DOM 18 or later.
 
 ```bash
 npm install react-idb-sticky-notes
 ```
 
-Live demo (GitHub Pages): https://alexdjangox.github.io/react-idb-sticky-notes/
-
-**Peer dependencies:** React **18 or later** and React DOM **18 or later**. Install `react` and `react-dom` in the host app; they are not bundled with this package.
-
-**Dependencies:** Markdown preview loads `react-markdown` and `remark-gfm` only when a note is shown. Persistence uses `idb`.
-
-Import the CSS **once** next to the overlay. Without it, notes and the dock have no layout or colors:
-
-```ts
-import "react-idb-sticky-notes/styles.css";
-```
-
-That stylesheet is scoped to the package (`risn:` utilities, no Tailwind Preflight). It does not reset host buttons, lists, or images, and it does not redefine global classes like `.flex`. If the host also uses Tailwind, import the host stylesheet **first** so Preflight stays in `@layer base` under the utilities.
-
-TypeScript types ship with the package (`StickyNoteData`, `StickyNotesApi`, `StickyNotesMessages`, …). No extra `@types` package.
-
-### Next.js and SSR
-
-IndexedDB, `localStorage`, and the overlay DOM are **browser-only**. They must not run during server render.
-
-- Mount `StickyNotesProvider` and `StickyNotesOverlay` from a `'use client'` module.
-- In the App Router, if that module is pulled in from a server layout, load it with `next/dynamic` and `ssr: false`.
-- Pages Router: dynamic import with `{ ssr: false }`, or only render after `useEffect`.
-- Do not import this package from a Server Component, a Route Handler, or any file that runs at build time.
-
-Sketch:
-
-```tsx
-"use client";
-
-import dynamic from "next/dynamic";
-
-const StickyNotesHost = dynamic(
-  () => import("./StickyNotesHost").then((mod) => mod.StickyNotesHost),
-  { ssr: false },
-);
-```
-
-`StickyNotesHost` is your client file that imports the provider, overlay, and `react-idb-sticky-notes/styles.css`.
-
-## Usage
-
-Wrap your **app** (not only the overlay) so notes, the dock, and tooltips share one session. Theme applies to package chrome only — not to `<html>`.
+Wrap your app in `StickyNotesProvider`, render `StickyNotesOverlay`, and import the stylesheet once.
 
 ```tsx
 import {
   StickyNotesProvider,
   StickyNotesOverlay,
-  StickyNotesThemeToggle,
 } from "react-idb-sticky-notes";
 import "react-idb-sticky-notes/styles.css";
 
-export function App() {
+export default function App() {
   return (
-    <StickyNotesProvider databaseName="my-app-sticky-notes">
-      <StickyNotesThemeToggle />
+    <StickyNotesProvider databaseName="my-app-notes">
+      <main>Your app</main>
       <StickyNotesOverlay />
     </StickyNotesProvider>
   );
 }
 ```
 
-The launcher reopens the dock after you close it. Default corner is bottom-right. Pass `{ top, left }` (CSS pixels from the viewport top-left) to place it exactly:
+This adds three elements to the page:
+
+- **Notes** float above your content and can be moved, resized, and recolored.
+- **The dock** is a panel that lists all notes. Users create new notes here.
+- **The launcher** is the button in the corner that opens and closes the dock.
+
+### Next.js
+
+The provider works with server rendering, so you can wrap your whole app in it. Create a client component for the provider:
 
 ```tsx
-<StickyNotesOverlay launcherPosition="bottom-left" />
-<StickyNotesOverlay launcherPosition={{ top: 80, left: 24 }} />
-```
+// app/providers.tsx
+"use client";
 
-Hide the built-in button and use your own:
-
-```tsx
-import { useState } from "react";
+import type { ReactNode } from "react";
 import {
   StickyNotesProvider,
   StickyNotesOverlay,
-  StickyNotesDockToggle,
 } from "react-idb-sticky-notes";
 import "react-idb-sticky-notes/styles.css";
 
-export function App() {
-  const [dockOpen, setDockOpen] = useState(true);
-
+export function Providers({ children }: { children: ReactNode }) {
   return (
-    <StickyNotesProvider databaseName="my-app-sticky-notes">
-      <button type="button" onClick={() => setDockOpen(true)}>
-        Open notes
-      </button>
-      {/* Or the packaged toggle, placed wherever you like: */}
-      <StickyNotesDockToggle open={dockOpen} onOpenChange={setDockOpen} />
-      <StickyNotesOverlay
-        launcher={false}
-        dockOpen={dockOpen}
-        onDockOpenChange={setDockOpen}
-      />
+    <StickyNotesProvider databaseName="my-app-notes">
+      {children}
+      <StickyNotesOverlay />
     </StickyNotesProvider>
   );
 }
 ```
 
-`StickyNotesDockToggle` only needs `StickyNotesProvider` if you pass custom `messages` (defaults work without it). `useStickyNotes` and `StickyNotesThemeToggle` always need the provider.
+Then use it in your root layout:
 
-Pass a node as `launcher` to keep the package’s corner placement but swap the button. That node is **not** wired for you — give it your own `onClick` that calls `onDockOpenChange`, and still pass `dockOpen` / `onDockOpenChange` on the overlay.
+```tsx
+// app/layout.tsx
+import type { ReactNode } from "react";
+import { Providers } from "./providers";
 
-Hide the launcher and drive the dock from your own controls (toggle + add). Keep `dockOpen` in the host and pass it to the overlay. `useStickyNotes()` must run under `StickyNotesProvider`:
+export default function RootLayout({ children }: { children: ReactNode }) {
+  return (
+    <html lang="en">
+      <body>
+        <Providers>{children}</Providers>
+      </body>
+    </html>
+  );
+}
+```
+
+Your pages are still rendered on the server, and the notes appear once the page loads in the browser. Any client component can now call `useStickyNotes()`. The same approach works in other server-rendered React frameworks. With the Pages Router, wrap `<Component />` in `pages/_app` and import the stylesheet there.
+
+## Guides
+
+### Controlling the dock
+
+By default the dock starts open, with the launcher in the bottom-right corner. Use `launcherPosition` to pick another corner, such as `"bottom-left"`, or exact coordinates in pixels:
+
+```tsx
+<StickyNotesOverlay launcherPosition={{ top: 80, left: 24 }} />
+```
+
+To control the dock yourself, for example to start with it closed, pass `dockOpen` and `onDockOpenChange`. This example hides the launcher and uses a button in the header:
 
 ```tsx
 import { useState } from "react";
 import {
   StickyNotesProvider,
   StickyNotesOverlay,
-  useStickyNotes,
 } from "react-idb-sticky-notes";
 
-function NotesChrome({
-  dockOpen,
-  onDockOpenChange,
-}: {
-  dockOpen: boolean;
-  onDockOpenChange: (open: boolean) => void;
-}) {
-  const { addNote } = useStickyNotes();
-
-  return (
-    <>
-      <button type="button" onClick={() => onDockOpenChange(!dockOpen)}>
-        {dockOpen ? "Hide dock" : "Show dock"}
-      </button>
-      <button
-        type="button"
-        onClick={() => {
-          onDockOpenChange(true);
-          void addNote();
-        }}
-      >
-        Add note
-      </button>
-    </>
-  );
-}
-
-export function App() {
+export default function App() {
   const [dockOpen, setDockOpen] = useState(false);
 
   return (
-    <StickyNotesProvider databaseName="my-app-sticky-notes">
-      <NotesChrome dockOpen={dockOpen} onDockOpenChange={setDockOpen} />
+    <StickyNotesProvider databaseName="my-app-notes">
+      <header>
+        <button type="button" onClick={() => setDockOpen(!dockOpen)}>
+          {dockOpen ? "Close notes" : "Open notes"}
+        </button>
+      </header>
       <StickyNotesOverlay
         launcher={false}
         dockOpen={dockOpen}
@@ -171,23 +152,113 @@ export function App() {
 }
 ```
 
-When you omit `dockOpen`, the overlay keeps its own open state and **starts open**. Closing the dock hides the panel only; notes already on the canvas stay visible until you hide or delete them.
+The same `dockOpen` state works with two other setups:
 
-The overlay is `position: fixed` over the viewport.
+- To reuse the built-in button in your header, swap in `<StickyNotesDockToggle open={dockOpen} onOpenChange={setDockOpen} />`.
+- To keep your own button in the launcher's corner, pass it as the `launcher` prop on `StickyNotesOverlay`.
 
-### Moving and resizing notes
+### Creating notes from code
 
-- Drag a note by its header with a mouse, touch, or pen.
-- With the header focused, the arrow keys move the note 10px, or 50px with Shift.
-- Drag the bottom-right corner to resize a note.
-- Press Escape while dragging or resizing to cancel and put the note back.
-- Clicking a note, or moving keyboard focus into it, brings it to the front.
+`useStickyNotes()` returns the current notes and functions to manage them. Call it from any component inside `StickyNotesProvider`.
 
-Notes stay inside the viewport, and their position and size are saved automatically.
+```tsx
+import { useStickyNotes } from "react-idb-sticky-notes";
 
-### Notes per user
+const CHECKLIST = `## Release checklist
 
-Pass the signed-in user's id as `scopeId` to give each user their own notes, and render the provider only while someone is signed in:
+- [ ] Run the tests
+- [ ] Tag the release`;
+
+export function AddChecklist() {
+  const { notes, addNote } = useStickyNotes();
+
+  return (
+    <button type="button" onClick={() => addNote({ content: CHECKLIST })}>
+      Add checklist ({notes.length})
+    </button>
+  );
+}
+```
+
+### Adding a welcome note
+
+`notes` is empty until loading finishes. To check whether the user has any notes, wait for `loadNotes()`:
+
+```tsx
+import { useEffect } from "react";
+import { useStickyNotes } from "react-idb-sticky-notes";
+
+export function WelcomeNote() {
+  const { loadNotes, addNote } = useStickyNotes();
+
+  useEffect(() => {
+    let cancelled = false;
+
+    loadNotes().then((notes) => {
+      if (!cancelled && notes.length === 0) {
+        addNote({ content: "# Welcome\n\nDrag this note anywhere." });
+      }
+    });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [loadNotes, addNote]);
+
+  return null;
+}
+```
+
+Render `<WelcomeNote />` inside the provider. It adds the note whenever there are no notes.
+
+### Updating notes from code
+
+Pass a modified copy of a note to `updateNote`. This example lists the notes and lets users recolor or open them:
+
+```tsx
+import {
+  STICKY_NOTE_COLOR_TOKENS,
+  useStickyNotes,
+} from "react-idb-sticky-notes";
+
+export function NoteList() {
+  const { notes, updateNote, focusNote } = useStickyNotes();
+
+  return (
+    <ul>
+      {notes.map((note) => (
+        <li key={note.id}>
+          <button
+            type="button"
+            onClick={() => focusNote(note.id, { revealIfHidden: true })}
+          >
+            {note.content.split("\n")[0] || "Untitled"}
+          </button>
+          <select
+            aria-label="Note color"
+            value={note.color}
+            onChange={(event) =>
+              updateNote({ ...note, color: event.target.value })
+            }
+          >
+            {STICKY_NOTE_COLOR_TOKENS.map((color) => (
+              <option key={color} value={color}>
+                {color}
+              </option>
+            ))}
+          </select>
+        </li>
+      ))}
+    </ul>
+  );
+}
+```
+
+See the [`useStickyNotes` reference](#usestickynotes) for every function.
+
+### Separate notes per user
+
+If several people use your app in the same browser, pass the signed-in user's ID as `scopeId`:
 
 ```tsx
 import {
@@ -199,361 +270,482 @@ export function UserNotes({ user }: { user: { id: string } | null }) {
   if (!user) return null;
 
   return (
-    <StickyNotesProvider databaseName="my-app-sticky-notes" scopeId={user.id}>
+    <StickyNotesProvider databaseName="my-app-notes" scopeId={user.id}>
       <StickyNotesOverlay />
     </StickyNotesProvider>
   );
 }
 ```
 
-Without `scopeId`, everyone using the same browser shares one set of notes. Notes stay in the browser after sign-out, so they are there when that user signs in again. `scopeId` keeps notes apart in the interface, but anyone with access to the browser profile can still read IndexedDB.
+Each user sees only their own notes, which are still there the next time they sign in. You can also change `scopeId` while the provider is mounted, for example to switch workspaces. The notes reload and your components inside the provider keep their state.
 
-### Host integration
+`scopeId` separates notes in the interface. It doesn't encrypt them, so anyone with access to the browser profile can read the stored data.
 
-The compiled CSS is prefixed (`risn:`) and does **not** include Tailwind Preflight. Import it once; it will not reset host buttons, lists, or images, and it will not emit global utilities such as `.flex`.
+### Controls
 
-Theme is scoped to package chrome (`.risn-root` / `.risn-dark` on the overlay and tooltip portal). The package never writes `dark` or `color-scheme` on `<html>`. Use `onResolvedThemeChange` if the page should follow, or pass `themeMode` + `themeStorageKey={null}` when the host already owns document theme (for example next-themes).
+| Action           | How                                                                |
+| ---------------- | ------------------------------------------------------------------ |
+| Create a note    | Click **+** in the dock                                            |
+| Edit a note      | Click the pencil icon in the note header                           |
+| Preview Markdown | Click outside the editor, or click the preview icon                |
+| Move a note      | Drag its header, or focus the header and use the arrow keys        |
+| Resize a note    | Drag its bottom-right corner                                       |
+| Cancel           | Press Escape while moving or resizing                              |
+| Hide a note      | Click the eye icon. The note stays in the dock                     |
+| Bring to front   | Click or focus the note, or select it in the dock                  |
+| Move the dock    | Drag an empty area of the dock, or focus it and use the arrow keys |
 
-Stacking defaults to **`z-index: 40`** (`--risn-z-overlay`). Notes sit at +1, the focused note at +2, the dock at +3, the launcher at +4, and tooltips at +5, so typical Radix/shadcn dialogs (`z-50`) stay on top. Pass `zIndex` on `StickyNotesOverlay` when notes should sit above host UI.
+Hold Shift with the arrow keys to move faster. Changes save automatically, and closing the dock leaves notes on screen.
 
-localStorage keys are namespaced by `databaseName`: `react-idb-sticky-notes:${databaseName}:theme` and `react-idb-sticky-notes:${databaseName}:dock-position`.
+## Theming
 
-### `StickyNotesProvider` props
+Notes follow the operating system's light or dark preference by default. Add `StickyNotesThemeToggle` anywhere inside the provider to let users switch. Their choice is remembered.
 
-- `databaseName` (required) — IndexedDB database name. Use a name unique to your app so notes do not collide with other sites on the same origin. The store is `notes` at schema version `1` and **requires** a `scopeId` index. Do not reuse an existing database that is not this schema; the package does not bump the version for you.
-- `scopeId` (optional, default `"default"`) — partition inside the store. Pass a user id to keep profiles separate on a shared device.
-- `messages` (optional) — `Partial<StickyNotesMessages>`. Missing keys fall back to `DEFAULT_STICKY_NOTES_MESSAGES` (English).
-- `themeMode` / `onThemeModeChange` (optional) — controlled `'light' | 'dark' | 'system'`. Omit both to let the package own the mode.
-- `defaultThemeMode` (optional, default `"system"`) — uncontrolled starting mode, used when no mode is stored.
-- `onResolvedThemeChange` (optional) — `'light' | 'dark'` after system preference is applied. Use this if the **host page** should follow the notes theme (toggle `html` class yourself). The package never writes `dark` on `<html>`.
-- `themeStorageKey` (optional) — localStorage key (default `react-idb-sticky-notes:${databaseName}:theme`). Pass `null` to skip persistence.
-- `onStorageError` (optional) — `(error: Error) => void` when IndexedDB load/save/delete fails. When the storage quota is exceeded, the error is an instance of the exported `StickyNotesQuotaError`.
-- `markdownColors` (optional) — see [Markdown colors](#markdown-colors).
+The theme affects only the notes, dock, and tooltips. These are the same notes in light mode:
 
-Changing `databaseName` or `scopeId` loads the notes for that pair. Your components inside the provider stay mounted, and unsaved text is saved to the scope it was typed in.
+<img src="docs/screenshot-light.png" width="720" alt="Four pastel sticky notes in light mode" />
 
-### UI copy (`messages`)
+### Applying the notes theme to your page
 
-Buttons, tooltips, placeholders, and aria labels in the overlay come from `messages` on `StickyNotesProvider`. In the table below, **Key** is the field name and **Default** is the English text shipped with the package.
+```tsx
+import {
+  StickyNotesProvider,
+  StickyNotesOverlay,
+  StickyNotesThemeToggle,
+  type StickyNotesColorScheme,
+} from "react-idb-sticky-notes";
 
-Pass only the keys you want to change, for example to translate them. Omitted keys keep their default. `createdAt` is the accessible label for the date in each dock row. Keep `{date}` in it, and it is replaced with a short date such as `Jan 2, 2027`.
+function applyPageTheme(scheme: StickyNotesColorScheme) {
+  document.documentElement.classList.toggle("dark", scheme === "dark");
+}
+
+export default function App() {
+  return (
+    <StickyNotesProvider
+      databaseName="my-app-notes"
+      onResolvedThemeChange={applyPageTheme}
+    >
+      <StickyNotesThemeToggle />
+      <StickyNotesOverlay />
+    </StickyNotesProvider>
+  );
+}
+```
+
+### Following your app's theme
+
+If your app already manages its theme, pass it in through `themeMode`. This example uses [next-themes](https://github.com/pacocoursey/next-themes):
+
+```tsx
+"use client";
+
+import { useTheme } from "next-themes";
+import {
+  StickyNotesProvider,
+  StickyNotesOverlay,
+  StickyNotesThemeToggle,
+} from "react-idb-sticky-notes";
+
+export default function ThemedNotes() {
+  const { theme, setTheme } = useTheme();
+
+  return (
+    <StickyNotesProvider
+      databaseName="my-app-notes"
+      themeMode={theme === "light" || theme === "dark" ? theme : "system"}
+      onThemeModeChange={setTheme}
+    >
+      <StickyNotesThemeToggle />
+      <StickyNotesOverlay />
+    </StickyNotesProvider>
+  );
+}
+```
+
+### Building a custom theme control
+
+```tsx
+import { useStickyNotesTheme } from "react-idb-sticky-notes";
+
+export function ThemeButton() {
+  const { resolvedMode, setMode } = useStickyNotesTheme();
+  const isDark = resolvedMode === "dark";
+
+  return (
+    <button type="button" onClick={() => setMode(isDark ? "light" : "dark")}>
+      {isDark ? "Light mode" : "Dark mode"}
+    </button>
+  );
+}
+```
+
+## Markdown
+
+Notes are written as plain text and rendered as Markdown when the user leaves the editor. The help icon in each note header opens a cheatsheet.
+
+| Syntax                                  | Result                                  |
+| --------------------------------------- | --------------------------------------- |
+| `# Heading`                             | Heading, levels 1 to 6                  |
+| `**bold**`, `*italic*`                  | **bold**, _italic_                      |
+| `~~removed~~`                           | ~~removed~~                             |
+| `` `code` ``                            | Inline code                             |
+| `- item`, `1. item`                     | Bulleted and numbered lists             |
+| `- [ ] task`                            | Task with a checkbox that can be ticked |
+| `> quote`                               | Blockquote                              |
+| `[Docs](https://example.com)`           | Link that opens in a new tab            |
+| `![Logo](https://example.com/logo.png)` | Image                                   |
+| `---`                                   | Horizontal rule                         |
+
+Tables, code blocks, and footnotes use standard GitHub Flavored Markdown:
+
+````md
+| Task  | Status |
+| ----- | ------ |
+| Tests | Done   |
+
+```js
+console.log("Hello");
+```
+
+Release notes are due Friday.[^1]
+
+[^1]: Or Monday at the latest.
+````
+
+To see everything rendered, click **Markdown Gallery** in the [live demo](https://alexdjangox.github.io/react-idb-sticky-notes/).
+
+## Markdown colors
+
+Set the colors of rendered Markdown with `markdownColors`. Each value can be any CSS color.
 
 ```tsx
 <StickyNotesProvider
-  databaseName="my-app-sticky-notes"
+  databaseName="my-app-notes"
+  markdownColors={{ heading: "#0f766e", text: "#1e293b", accent: "#0d9488" }}
+>
+  <StickyNotesOverlay />
+</StickyNotesProvider>
+```
+
+| Key       | Applies to                                      | Default           |
+| --------- | ----------------------------------------------- | ----------------- |
+| `heading` | Headings (levels 1–4) and table headers         | `#7e22ce`         |
+| `text`    | Body text, lists, table cells, bold, and quotes | `#111827`         |
+| `accent`  | Links, italics, code, and quote borders         | Same as `heading` |
+
+These colors also apply to the cheatsheet and don't affect note backgrounds. You can experiment with them in the [live demo](https://alexdjangox.github.io/react-idb-sticky-notes/).
+
+The same colors are available as CSS variables. Load these rules after the package stylesheet:
+
+```css
+.risn-root {
+  --risn-md-heading: #0f766e;
+  --risn-md-text: #1e293b;
+  --risn-md-accent: #0d9488;
+}
+```
+
+## Customizing text
+
+Pass `messages` to rename or translate interface text. Include only the keys you want to change, and the rest keep their English defaults.
+
+```tsx
+<StickyNotesProvider
+  databaseName="my-app-notes"
   messages={{
+    dockTitle: "Mes notes",
     addNote: "Nouvelle note",
-    createdAt: "Créée le {date}",
+    typePlaceholder: "Écrivez votre note…",
   }}
 >
   <StickyNotesOverlay />
 </StickyNotesProvider>
 ```
 
-| Key                       | Default                                |
-| ------------------------- | -------------------------------------- |
-| `showNotes`               | Show Notes                             |
-| `hideNotes`               | Hide Notes                             |
-| `addNote`                 | Add Note                               |
-| `typePlaceholder`         | Type your note here...                 |
-| `dockTitle`               | Sticky notes                           |
-| `dockAriaLabel`           | Sticky notes list — drag to reposition |
-| `dockEmpty`               | No notes yet. Add one to get started.  |
-| `closeDock`               | Close notes dock                       |
-| `showAll`                 | Show all                               |
-| `hideAll`                 | Hide all                               |
-| `showNote`                | Show note on canvas                    |
-| `hideNote`                | Hide note from canvas                  |
-| `deleteNote`              | Delete note                            |
-| `editNoteContent`         | Edit note                              |
-| `previewNoteContent`      | Preview note                           |
-| `copyNoteContent`         | Copy note to clipboard                 |
-| `copiedNoteContent`       | Note copied to clipboard               |
-| `markdownHelpAria`        | Markdown you can use in this note      |
-| `markdownHelpIntro`       | Remember AI can write your markup      |
-| `markdownHelpMarkdownCol` | Markdown                               |
-| `markdownHelpResultCol`   | Result                                 |
-| `untitledNote`            | Untitled note                          |
-| `createdAt`               | Created `{date}`                       |
-| `resizeNote`              | Resize note                            |
-| `dragNote`                | Move note with arrow keys              |
-| `selectColorYellow`       | Select yellow color                    |
-| `selectColorGreen`        | Select green color                     |
-| `selectColorBlue`         | Select blue color                      |
-| `selectColorPink`         | Select pink color                      |
-| `selectColorPurple`       | Select purple color                    |
-| `selectColorOrange`       | Select orange color                    |
-| `confirmDelete`           | Confirm delete                         |
-| `cancel`                  | Cancel                                 |
-| `switchToLight`           | Switch to light mode                   |
-| `switchToDark`            | Switch to dark mode                    |
+Most keys are used as both the tooltip and the accessible label of a button. The sample words inside the Markdown cheatsheet, such as "heading" and "bold", are fixed.
 
-Import `DEFAULT_STICKY_NOTES_MESSAGES` if you want to spread and override a few keys.
+<details>
+<summary>All message keys</summary>
 
-### `StickyNotesOverlay` props
+**Launcher and dock**
 
-- `dockOpen` / `onDockOpenChange` (optional) — controlled dock. Omit both for an internal open state (default **open**). The launcher still toggles either way. If you pass `dockOpen`, you must update it from `onDockOpenChange` (including when the dock’s own close control fires).
-- `launcherPosition` (optional, default `"bottom-right"`) — a corner (`"bottom-right" | "bottom-left" | "top-right" | "top-left"`) or `{ top: number; left: number }` in CSS pixels from the overlay’s top-left. Positions the built-in button **or** a custom `launcher` node. It does **not** move the dock panel.
-- `launcher` (optional) — omit (or `true`) for the built-in button. `false` or `null` hides it so you can use your own control (or `StickyNotesDockToggle`). A React node replaces the button in the chosen corner.
-- `zIndex` (optional, default `40`) — sets `--risn-z-overlay` for the overlay, notes, dock, launcher, and tooltips (notes +1, focused note +2, dock +3, launcher +4, tooltips +5). Raise it if notes must sit above host chrome.
+| Key             | Default                                | Used for                                                                         |
+| --------------- | -------------------------------------- | -------------------------------------------------------------------------------- |
+| `showNotes`     | Show Notes                             | Launcher, when the dock is closed                                                |
+| `hideNotes`     | Hide Notes                             | Launcher, when the dock is open                                                  |
+| `dockTitle`     | Sticky notes                           | Dock heading                                                                     |
+| `dockAriaLabel` | Sticky notes list — drag to reposition | Accessible label of the dock                                                     |
+| `dockEmpty`     | No notes yet. Add one to get started.  | Shown when there are no notes                                                    |
+| `addNote`       | Add Note                               | Add button                                                                       |
+| `closeDock`     | Close notes dock                       | Close button                                                                     |
+| `showAll`       | Show all                               | Show all button                                                                  |
+| `hideAll`       | Hide all                               | Hide all button                                                                  |
+| `untitledNote`  | Untitled note                          | Title of an empty note                                                           |
+| `createdAt`     | Created `{date}`                       | Accessible label of a note's date. `{date}` is filled in using the user's locale |
 
-### Dock panel (not the launcher)
+**Notes**
 
-The **dock** is the list of notes. The **launcher** is the button that opens and closes it. They are separate.
+| Key                  | Default                   | Used for                            |
+| -------------------- | ------------------------- | ----------------------------------- |
+| `typePlaceholder`    | Type your note here...    | Editor placeholder                  |
+| `dragNote`           | Move note with arrow keys | Accessible label of the note header |
+| `editNoteContent`    | Edit note                 | Edit button                         |
+| `previewNoteContent` | Preview note              | Preview button                      |
+| `copyNoteContent`    | Copy note to clipboard    | Copy button                         |
+| `copiedNoteContent`  | Note copied to clipboard  | Copy button, after copying          |
+| `showNote`           | Show note on canvas       | Button that shows a hidden note     |
+| `hideNote`           | Hide note from canvas     | Button that hides a note            |
+| `resizeNote`         | Resize note               | Resize handle                       |
+| `deleteNote`         | Delete note               | Delete button                       |
+| `confirmDelete`      | Confirm delete            | Confirm deletion button             |
+| `cancel`             | Cancel                    | Cancel deletion button              |
 
-- Click a note's title in the dock to bring that note to the front and show it if it was hidden.
-- Drag the panel (not its buttons) to move it. Press Escape while dragging to cancel.
-- Arrow keys nudge the dock 4px when the panel itself is focused, or 20px with Shift.
-- There is **no API and no overlay prop** to set the dock’s starting position.
-- First visit (nothing in storage) uses `{ top: 120, left: 24 }`.
-- After the dock is moved, the spot is written to `localStorage` under **`react-idb-sticky-notes:${databaseName}:dock-position`** as `{ top, left }` numbers.
-- Clearing that key restores the default. Different `databaseName` values do not share dock position.
-- Closing the dock does not move or delete notes.
+**Note colors**
 
-### `StickyNotesDockToggle` props
+| Key                 | Default             | Used for      |
+| ------------------- | ------------------- | ------------- |
+| `selectColorYellow` | Select yellow color | Yellow swatch |
+| `selectColorGreen`  | Select green color  | Green swatch  |
+| `selectColorBlue`   | Select blue color   | Blue swatch   |
+| `selectColorPink`   | Select pink color   | Pink swatch   |
+| `selectColorPurple` | Select purple color | Purple swatch |
+| `selectColorOrange` | Select orange color | Orange swatch |
 
-Use this when `launcher={false}` and you still want the packaged launcher button, placed yourself. Render it under `StickyNotesProvider` if you override `messages`.
+**Markdown cheatsheet**
 
-- `open` (required) — whether the dock is open (`boolean`).
-- `onOpenChange` (required) — `(open: boolean) => void`. Called with the next open state when the button is clicked.
-- `className` (optional) — extra classes on the button.
+| Key                       | Default                           | Used for              |
+| ------------------------- | --------------------------------- | --------------------- |
+| `markdownHelpAria`        | Markdown you can use in this note | Help button           |
+| `markdownHelpIntro`       | Remember AI can write your markup | Introduction text     |
+| `markdownHelpMarkdownCol` | Markdown                          | First column heading  |
+| `markdownHelpResultCol`   | Result                            | Second column heading |
 
-`StickyNotesThemeToggle` takes only optional `className`.
+**Theme toggle**
 
-## Markdown (what to type in a note)
+| Key             | Default              | Used for             |
+| --------------- | -------------------- | -------------------- |
+| `switchToLight` | Switch to light mode | Button in dark mode  |
+| `switchToDark`  | Switch to dark mode  | Button in light mode |
 
-**Markdown** is a tiny shorthand you type as normal text. The note stores those characters; when you leave the editor (or use the preview control), they become headings, lists, links, and so on. You do not need a toolbar or HTML.
+</details>
 
-An empty note opens straight in the editor. To edit a note that has content, click the pencil icon in its header. Click outside the editor, or the notepad icon, to see the formatted preview. Pasting Markdown such as a heading or a list switches to the preview right away. The help icon in the header opens a cheatsheet of the supported syntax.
+## Styling and layout
 
-| You type                      | You see                                    |
-| ----------------------------- | ------------------------------------------ |
-| `**important**`               | **important**                              |
-| `*whisper*`                   | _whisper_                                  |
-| `~~removed~~`                 | ~~removed~~                                |
-| `` `code` ``                  | `code`                                     |
-| `# Title`                     | A large heading                            |
-| `## Section`                  | A smaller heading                          |
-| `- milk`                      | A bullet                                   |
-| `1. preheat oven`             | A numbered step                            |
-| `- [ ] buy eggs`              | A checkbox you can tick in the preview     |
-| `> remember this`             | A quoted aside                             |
-| `[Docs](https://example.com)` | A link labelled Docs, opening in a new tab |
-| a GitHub-style pipe table     | A formatted table                          |
+**Styles.** The stylesheet comes precompiled, so your app doesn't need Tailwind. Its utility classes are prefixed with `risn:` and it includes no global reset.
 
-A heading or list must sit at the **start of a line**. `**bold**` can sit in the middle of a sentence.
+**Positioning.** The overlay is fixed to the viewport. Avoid rendering it inside an ancestor with `transform` or `filter`, which would confine it to that element.
 
-The live demo seeds a how-to note whenever IndexedDB has no notes (toolbar icons, drag, recolor, dock, gallery, demo controls). A hard refresh keeps that note, or creates it again if the store is empty. The **Markdown Gallery** button adds a syntax tour with this:
-
-````md
-# Markdown gallery
-
-A compact tour of common syntax.[^1] Package listing: [react-idb-sticky-notes on npm](https://www.npmjs.com/package/react-idb-sticky-notes).
-
-| Element  | Example                                                     | Notes              |
-| -------- | ----------------------------------------------------------- | ------------------ |
-| Emphasis | **bold**, _italic_                                          | Can nest           |
-| Strike   | ~~removed~~                                                 | GFM                |
-| Code     | `map()`                                                     | Fenced block below |
-| Link     | [npm](https://www.npmjs.com/package/react-idb-sticky-notes) | Opens in a new tab |
-
-## Headings
-
-### Level 3
-
-#### Level 4
-
-Mix **bold**, _italic_, _**both**_, and ~~strikethrough~~ in one sentence, plus `inline code` such as `Array.prototype.map`.
-
-```js
-function greet(name) {
-  return `hello, ${name}`;
-}
-```
-
-> Blockquotes can carry a short aside.
->
-> They may span more than one paragraph.
-
----
-
-## Lists
-
-1. First ordered item
-2. Second ordered item
-   1. Nested ordered item
-3. Third ordered item
-
-- Unordered item
-- Another item
-  - Nested unordered item
-
-Task list:
-
-- [x] Write the outline
-- [x] Add a table near the top
-- [ ] Review on a narrow note
-
-See the [npm package page](https://www.npmjs.com/package/react-idb-sticky-notes) and the [Markdown guide](https://www.markdownguide.org/).
-
-![Markdown logo](markdown-logo.svg)
-
-[^1]: Footnotes are part of GitHub Flavored Markdown. Support depends on the renderer.
-````
-
-Plain sentences with no marks stay plain. A lone `**word**` still becomes bold after you click away.
-
-Headings and table headers render in purple unless you set [Markdown colors](#markdown-colors).
-
-### Seed a note from your app
+**Stacking.** The overlay uses `z-index: 40` by default, which keeps it below dialogs at `z-index: 50`. Change the base value with the `zIndex` prop:
 
 ```tsx
-import { useStickyNotes } from "react-idb-sticky-notes";
+<StickyNotesOverlay zIndex={100} />
+```
 
-function AddRecipeNote() {
-  const { addNote } = useStickyNotes();
+| Layer        | Offset |
+| ------------ | ------ |
+| Notes        | +1     |
+| Focused note | +2     |
+| Dock         | +3     |
+| Launcher     | +4     |
+| Tooltips     | +5     |
+
+## Storage
+
+Notes are stored in IndexedDB under the `databaseName` you provide.
+
+- Data belongs to one browser and origin. It doesn't sync across devices or browsers, and clearing site data deletes it.
+- Other open tabs pick up changes after a reload.
+- The editor accepts up to 50,000 characters per note.
+- The theme and the dock's position are saved in `localStorage` and shared by every scope in the database. The keys are `react-idb-sticky-notes:<databaseName>:theme` and `react-idb-sticky-notes:<databaseName>:dock-position`.
+
+### Handling storage errors
+
+Browsers can refuse to store data, for example when storage is full. Use `onStorageError` to tell the user:
+
+```tsx
+import { useState } from "react";
+import {
+  StickyNotesProvider,
+  StickyNotesOverlay,
+  StickyNotesQuotaError,
+} from "react-idb-sticky-notes";
+
+export default function App() {
+  const [message, setMessage] = useState("");
 
   return (
-    <button
-      type="button"
-      onClick={() => {
-        void addNote({
-          content: `# Pancakes\n\n- 1 cup flour\n- 1 cup milk\n- 1 egg\n\nMix, then cook on **medium** heat.`,
-        });
-      }}
+    <StickyNotesProvider
+      databaseName="my-app-notes"
+      onStorageError={(error) =>
+        setMessage(
+          error instanceof StickyNotesQuotaError
+            ? "Your browser storage is full."
+            : "Your notes couldn't be accessed.",
+        )
+      }
     >
-      Add recipe
-    </button>
+      {message && <p role="alert">{message}</p>}
+      <StickyNotesOverlay />
+    </StickyNotesProvider>
   );
 }
 ```
 
-### `useStickyNotes()`
+## API reference
 
-`useStickyNotes()` **must** run under `StickyNotesProvider`. Outside it, the hook throws. It returns a `StickyNotesApi`:
+`StickyNotesOverlay`, `StickyNotesThemeToggle`, `useStickyNotes`, and `useStickyNotesTheme` must be used inside `StickyNotesProvider`.
 
-- `notes` — `StickyNoteData[]` for this `databaseName` + `scopeId` (newest first). Each note has `id`, `content`, `color`, `position: { top, left }`, `size: { width, height }`, `visible`, `createdAt`, `updatedAt`.
-- `focusedNoteId` — id of the note in focus, or `null`.
-- `loadNotes()` — loads from IndexedDB and returns the notes. The provider already calls this on mount. After a **successful** load, further calls return the current notes without reading storage again. After a failed load, calling it retries.
-- `addNote({ content }?)` — creates a note and focuses it (`content` defaults to `""`). Returns the new id, or `null` if the write failed, the provider unmounted, or the scope changed.
-- `updateNote(note)` — saves the position, size, color, and content of a full `StickyNoteData` and sets `updatedAt`. The note keeps its current visibility; use `setNoteVisibility` to change that. Returns `false` if the write failed, the provider unmounted, or the scope changed.
-- `deleteNote(id)` — permanently deletes a note.
-- `toggleNoteVisibility(id)` / `setNoteVisibility(id, visible)` — hidden notes stay in the dock and in IndexedDB; they are not shown on the canvas.
-- `showAllNotes()` / `hideAllNotes()` — show or hide every note in the current scope.
-- `focusNote(id, { revealIfHidden }?)` — focus a note; pass `revealIfHidden: true` to show it if it was hidden.
+### `StickyNotesProvider`
 
-## Markdown colors
+| Prop                    | Type                           | Default     | Description                                                 |
+| ----------------------- | ------------------------------ | ----------- | ----------------------------------------------------------- |
+| `databaseName`          | `string`                       | Required    | Name of the IndexedDB database. Use one unique to your app. |
+| `children`              | `ReactNode`                    | Required    | Content with access to the notes.                           |
+| `scopeId`               | `string`                       | `"default"` | Separates notes within the database.                        |
+| `messages`              | `Partial<StickyNotesMessages>` | `{}`        | Overrides for [interface text](#customizing-text).          |
+| `markdownColors`        | `StickyNotesMarkdownColors`    | `{}`        | Colors for [rendered Markdown](#markdown-colors).           |
+| `themeMode`             | `StickyNotesThemeMode`         | –           | Controlled theme.                                           |
+| `defaultThemeMode`      | `StickyNotesThemeMode`         | `"system"`  | Initial uncontrolled theme when none is stored.             |
+| `onThemeModeChange`     | `(mode) => void`               | –           | Called when the user picks a theme.                         |
+| `onResolvedThemeChange` | `(scheme) => void`             | –           | Called with the applied theme on mount and on change.       |
+| `themeStorageKey`       | `string \| null`               | Automatic   | `localStorage` key for the theme. `null` turns saving off.  |
+| `onStorageError`        | `(error) => void`              | –           | Called when loading, saving, or deleting fails.             |
 
-Headings stay a different color from body copy. Headings and table headers default to **purple**; body text defaults to **gray**. That ink is a host theme, not a per-note picker.
+`StickyNotesThemeMode` is `"light"`, `"dark"`, or `"system"`. `onResolvedThemeChange` receives a `StickyNotesColorScheme`, which is `"light"` or `"dark"`.
 
-Pass CSS color strings on `StickyNotesProvider`:
+### `StickyNotesOverlay`
 
-```tsx
-<StickyNotesProvider
-  databaseName="my-app-sticky-notes"
-  markdownColors={{ heading: "#0f766e", text: "#1e293b" }}
->
-```
+| Prop               | Type                      | Default          | Description                                                 |
+| ------------------ | ------------------------- | ---------------- | ----------------------------------------------------------- |
+| `dockOpen`         | `boolean`                 | –                | Controlled dock state. Uncontrolled, the dock starts open.  |
+| `onDockOpenChange` | `(open: boolean) => void` | –                | Called when the dock is asked to open or close.             |
+| `launcher`         | `ReactNode`               | `true`           | `false` hides the launcher. An element replaces its button. |
+| `launcherPosition` | `string \| object`        | `"bottom-right"` | A corner or coordinates, see below.                         |
+| `zIndex`           | `number`                  | `40`             | Base stacking level.                                        |
 
-| Key       | What it colors                                  |
-| --------- | ----------------------------------------------- |
-| `heading` | `h1`–`h4` and table header text                 |
-| `text`    | Body copy, lists, table cells, bold, and quotes |
-| `accent`  | Links, italic, inline code, and quote bars      |
+`launcherPosition` takes one of `"top-left"`, `"top-right"`, `"bottom-left"`, `"bottom-right"`, or `{ top: number; left: number }` in pixels from the top-left of the viewport.
 
-Omit `accent` and it follows `heading` (not `text`). Omit `text` and body stays `#111827`. Omit `heading` and headings stay `#7e22ce`.
+### `StickyNotesDockToggle`
 
-The same tokens apply to the markdown help popover. Note paper color (yellow, green, …) is unchanged. You can try combinations with **Cycle colors** and the hex fields in **Demo controls** on the live demo.
+The launcher button, for use in your own layout. Render it inside the provider to apply custom `messages`.
 
-Or set the CSS variables on package roots (`.risn-root` is on the overlay and the tooltip portal). Load this rule after the package stylesheet:
+| Prop           | Type                      | Default  | Description                   |
+| -------------- | ------------------------- | -------- | ----------------------------- |
+| `open`         | `boolean`                 | Required | Whether the dock is open.     |
+| `onOpenChange` | `(open: boolean) => void` | Required | Called with the next state.   |
+| `className`    | `string`                  | –        | Extra classes for the button. |
 
-```css
-.risn-root {
-  --risn-md-heading: #0f766e;
-  --risn-md-text: #1e293b;
-  --risn-md-accent: #0f766e; /* optional; defaults to heading */
+### `StickyNotesThemeToggle`
+
+A button that switches between light and dark. Accepts an optional `className`.
+
+### `useStickyNotes`
+
+Returns a `StickyNotesApi` object.
+
+| Property        | Type               | Description                               |
+| --------------- | ------------------ | ----------------------------------------- |
+| `notes`         | `StickyNoteData[]` | Notes in the current scope, newest first. |
+| `focusedNoteId` | `string \| null`   | ID of the focused note.                   |
+
+Every method is asynchronous. `addNote` and `updateNote` signal failure with `null` and `false`.
+
+| Method                               | Resolves to        | Description                                            |
+| ------------------------------------ | ------------------ | ------------------------------------------------------ |
+| `addNote({ content? })`              | `string \| null`   | Creates and focuses a note, returning its ID.          |
+| `updateNote(note)`                   | `boolean`          | Saves content, color, position, and size.              |
+| `deleteNote(id)`                     | `void`             | Permanently deletes a note.                            |
+| `setNoteVisibility(id, visible)`     | `void`             | Shows or hides a note. Hidden notes stay in the dock.  |
+| `toggleNoteVisibility(id)`           | `void`             | Toggles whether a note is shown.                       |
+| `showAllNotes()`                     | `void`             | Shows every note.                                      |
+| `hideAllNotes()`                     | `void`             | Hides every note.                                      |
+| `focusNote(id, { revealIfHidden? })` | `void`             | Brings a note to the front, and can show it if hidden. |
+| `loadNotes()`                        | `StickyNoteData[]` | Waits for the initial load.                            |
+
+### `StickyNoteData`
+
+```ts
+interface StickyNoteData {
+  id: string;
+  content: string;
+  color: string; // "yellow", "green", "blue", "pink", "purple", or "orange"
+  position: { top: number; left: number }; // Pixels from the top-left
+  size: { width: number; height: number }; // Pixels
+  visible: boolean;
+  createdAt: number; // Milliseconds since the Unix epoch
+  updatedAt: number; // Milliseconds since the Unix epoch
 }
 ```
 
-## Light and dark
+### `useStickyNotesTheme`
 
-The package themes **only its chrome** (overlay, dock, notes, tooltips) with class `risn-dark` on those roots. It does **not** toggle `<html class="dark">` and does not set `document.documentElement.style.colorScheme`.
+Returns a `StickyNotesThemeApi` object.
 
-`StickyNotesThemeToggle` / `useStickyNotesTheme()` change note chrome. To keep the host page in sync, listen and apply the host’s own dark class:
+| Member         | Type                     | Description                  |
+| -------------- | ------------------------ | ---------------------------- |
+| `mode`         | `StickyNotesThemeMode`   | The selected theme.          |
+| `resolvedMode` | `StickyNotesColorScheme` | The theme currently applied. |
+| `setMode`      | `(mode) => void`         | Changes the theme.           |
 
-```tsx
-<StickyNotesProvider
-  databaseName="my-app-sticky-notes"
-  onResolvedThemeChange={(scheme) => {
-    document.documentElement.classList.toggle("dark", scheme === "dark");
-  }}
->
-```
+### Other exports
 
-If the host already owns `<html class="dark">` (for example **next-themes**), pass that mode in and skip package persistence so the two do not fight. Package chrome still follows `themeMode`:
+| Export                          | Description                                            |
+| ------------------------------- | ------------------------------------------------------ |
+| `StickyNotesQuotaError`         | Error passed to `onStorageError` when storage is full. |
+| `DEFAULT_STICKY_NOTES_MESSAGES` | The default English interface text.                    |
+| `STICKY_NOTE_COLOR_TOKENS`      | List of [note colors](#stickynotedata).                |
 
-```tsx
-<StickyNotesProvider
-  databaseName="my-app-sticky-notes"
-  themeMode={theme === 'light' || theme === 'dark' || theme === 'system' ? theme : 'system'}
-  themeStorageKey={null}
->
-```
+<details>
+<summary>Advanced exports</summary>
 
-Hook your own UI **inside** the provider:
+Most apps don't need these.
 
-```tsx
-import { useStickyNotesTheme } from "react-idb-sticky-notes";
+| Export                                    | Description                          |
+| ----------------------------------------- | ------------------------------------ |
+| `stickyNoteColorToken(color)`             | Valid color token, or `"yellow"`.    |
+| `stickyNoteColorClass(color)`             | CSS classes for a note color.        |
+| `STICKY_NOTE_COLOR_CLASSES`               | CSS classes for every color.         |
+| `stickyNotesThemeStorageKey(name)`        | Default storage key for the theme.   |
+| `stickyNotesDockStorageKey(name)`         | Storage key for the dock position.   |
+| `getSystemColorScheme()`                  | The operating system's color scheme. |
+| `resolveStickyNotesColorScheme(mode)`     | Resolves a mode to light or dark.    |
+| `applyStickyNotesColorScheme(scheme, el)` | Applies theme classes to an element. |
+| `StickyNotesThemeProvider`                | The standalone theme provider.       |
+| `STICKY_NOTES_THEME_STORAGE_KEY`          | Its default storage key.             |
+| `STICKY_NOTES_DEFAULT_Z_INDEX`            | `40`.                                |
+| `STICKY_NOTES_ROOT_CLASS`                 | `"risn-root"`.                       |
+| `STICKY_NOTES_DARK_CLASS`                 | `"risn-dark"`.                       |
+| `STICKY_NOTES_MARKDOWN_HEADING_VAR`       | `"--risn-md-heading"`.               |
+| `STICKY_NOTES_MARKDOWN_TEXT_VAR`          | `"--risn-md-text"`.                  |
+| `STICKY_NOTES_MARKDOWN_ACCENT_VAR`        | `"--risn-md-accent"`.                |
 
-function AppHeader() {
-  const { mode, resolvedMode, setMode } = useStickyNotesTheme();
-  return (
-    <button
-      type="button"
-      onClick={() => setMode(resolvedMode === "dark" ? "light" : "dark")}
-    >
-      {mode}
-    </button>
-  );
-}
-```
+`StickyNotesThemeProvider` accepts `mode`, `defaultMode`, `onModeChange`, `onResolvedModeChange`, and `storageKey`.
 
-`useStickyNotesTheme()` throws outside the provider. It returns `mode` (`light` / `dark` / `system`), `resolvedMode` (`light` / `dark`), and `setMode`.
+</details>
 
-## Scripts
+Props and option types are exported too, including `StickyNotesProviderProps`, `StickyNotesOverlayProps`, `StickyNotesDockToggleProps`, and `AddStickyNoteOptions`.
 
-These are for developing **this package**, not for apps that depend on it. They need **Node 22 or later**.
+## Bundle size
+
+| Part                                      | Gzipped size | Loaded               |
+| ----------------------------------------- | ------------ | -------------------- |
+| Core, including `idb`                     | ~18 kB       | With your app        |
+| Stylesheet                                | ~7 kB        | With your app        |
+| Markdown (`react-markdown`, `remark-gfm`) | ~52 kB       | When a note is shown |
+
+Sizes exclude React. Visitors who have no notes don't download the Markdown renderer.
+
+## Development
+
+Requires Node.js 22 or later.
 
 ```bash
-npm test
-npm run typecheck
-npm run lint
-npm run format
-npm run build
-npm run build:demo
-npm run dev
+npm install
+npm run dev    # start the demo
+npm test       # run the tests
+npm run build  # build the package
 ```
 
-`npm run dev` starts the Vite playground in `demo/`. `npm run build:demo` writes `demo/dist` (used by GitHub Pages). CI also runs `npm run format:check` and tests against React 18 and 19.
+## License
 
-[Fallow](https://fallow.tools) checks code quality. Its settings are in `.fallowrc.json`.
-
-```bash
-npm run fallow:audit      # fail on new problems since origin/main
-npm run fallow:dead-code  # unused files, exports, and dependencies
-npm run fallow:circular   # circular imports
-npm run fallow:dupes      # duplicated code
-npm run fallow:health     # overall health score
-```
-
-CI runs the audit on every pull request.
-
-## Limits
-
-Notes live only in that browser (and origin). They do not sync across devices, tabs in real time, or user accounts. A second tab sees new notes after it reloads (or remounts the provider).
-
-Private / quota-restricted storage can fail writes; `addNote` then returns `null`. Listen with `onStorageError`.
-
-Dock position uses `react-idb-sticky-notes:${databaseName}:dock-position`. Theme (when uncontrolled) uses `react-idb-sticky-notes:${databaseName}:theme`. Note `color` is one of `yellow`, `green`, `blue`, `pink`, `purple`, or `orange`, also exported as `STICKY_NOTE_COLOR_TOKENS`.
-
-The editor accepts up to 50,000 characters per note.
+[MIT](https://github.com/AlexDjangoX/react-idb-sticky-notes/blob/main/LICENSE)

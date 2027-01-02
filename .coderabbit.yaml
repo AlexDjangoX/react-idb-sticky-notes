@@ -125,9 +125,10 @@ reviews:
 
     - path: "README.md"
       instructions: |
-        This is the npm page. It should describe the current version accurately.
-        Flag mismatches with the code and mentions of removed dependencies or past
-        behavior, which belong in CHANGELOG.md.
+        This is the npm page, written for developers using the package. It should
+        describe the current version accurately. Flag mismatches with the code,
+        mentions of removed dependencies or past behavior, and internal or
+        bug-fix details that belong in CHANGELOG.md.
 
     - path: "package.json"
       instructions: |
@@ -174,6 +175,7 @@ reviews:
           CHANGELOG.md entry and README.md still matches the public API.
           FAIL when a user-visible change has no CHANGELOG.md entry, or when a changed
           export, prop, or default is missing or wrong in README.md.
+          Bug fixes do not need a README update.
 
   # Tests and comments are written by hand.
   finishing_touches:

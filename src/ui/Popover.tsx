@@ -87,6 +87,7 @@ export function Popover({
           <div
             ref={contentRef}
             role="dialog"
+            aria-label={children.props["aria-label"]}
             data-testid={contentTestId}
             className={cn(FLOATING_SURFACE_CLASS, contentClassName)}
             style={{

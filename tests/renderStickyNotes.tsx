@@ -40,11 +40,13 @@ export function createTestDatabase() {
       children,
       strict = false,
       overlay,
+      onStorageError,
     }: {
       scopeId?: string;
       children?: ReactNode;
       strict?: boolean;
       overlay?: StickyNotesOverlayProps;
+      onStorageError?: (error: Error) => void;
     } = {}) {
       const tree = (scope: string, content: ReactNode) => {
         const app = (
@@ -53,6 +55,7 @@ export function createTestDatabase() {
             scopeId={scope}
             defaultThemeMode="light"
             themeStorageKey={null}
+            onStorageError={onStorageError}
           >
             {content}
             <StickyNotesOverlay {...overlay} />

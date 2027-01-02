@@ -153,12 +153,12 @@ export function createStickyNotesSession(
       );
       return active;
     } catch (error) {
-      if (!active) return false;
-      if (previousNote) {
+      if (active && previousNote) {
         setNotes(
           rollbackNoteOnSaveFailure(getNotes(), nextStored, previousNote),
         );
       }
+      // Reported even after closing, since unmounting flushes unsaved text.
       reportError(error);
       return false;
     }

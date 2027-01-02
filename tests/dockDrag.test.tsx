@@ -34,6 +34,18 @@ describe("dock dragging", () => {
     expect(dock).toHaveStyle({ top: "120px", left: "24px" });
   });
 
+  it("accepts the first tap on a button after a touch drag", async () => {
+    const dock = renderDock();
+    const touch = { pointerType: "touch" };
+    // Browsers send no click after a touch drag.
+    drag(dock, 100, 50, touch);
+
+    const add = screen.getByTestId("sticky-notes-dock-add");
+    drag(add, 0, 0, touch);
+    fireEvent.click(add);
+    expect(await screen.findByTestId("sticky-note")).toBeInTheDocument();
+  });
+
   it("moves with the arrow keys", () => {
     const dock = renderDock();
     fireEvent.keyDown(dock, { key: "ArrowRight" });

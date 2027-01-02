@@ -23,7 +23,8 @@ jobs:
         env:
           GITHUB_PAGES: "1"
 
-  # Fails when a pull request introduces dead code, complexity, or duplication.
+  # Fails when a pull request introduces dead code. New complexity and
+  # duplication are reported as warnings.
   fallow-audit:
     runs-on: ubuntu-latest
     if: github.event_name == 'pull_request'

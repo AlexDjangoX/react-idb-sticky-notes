@@ -128,12 +128,13 @@ export function useDrag({
       const target = event.target as Element;
       if (!handle.contains(target)) return;
       if (!event.isPrimary || event.button !== 0) return;
+      // Touch drags often end without a click, so reset on any new press.
+      hasDraggedRef.current = false;
       if (ignoreControls) {
         const control = target.closest(CONTROLS);
         if (control && handle.contains(control)) return;
       }
 
-      hasDraggedRef.current = false;
       setOffset(null);
       setPress({
         handle,

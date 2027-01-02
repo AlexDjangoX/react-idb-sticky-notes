@@ -1,11 +1,6 @@
-import {
-  useEffect,
-  useLayoutEffect,
-  useMemo,
-  useState,
-  useSyncExternalStore,
-} from "react";
+import { useEffect, useMemo, useState, useSyncExternalStore } from "react";
 
+import { useIsomorphicLayoutEffect } from "../hooks/useIsClient";
 import type { StickyNoteData } from "../model/types";
 import {
   createStickyNotesStore,
@@ -54,7 +49,7 @@ export function useStickyNotesController(
     setSession(session);
   }
 
-  useLayoutEffect(() => {
+  useIsomorphicLayoutEffect(() => {
     session.setErrorHandler(onStorageError);
   }, [session, onStorageError]);
 

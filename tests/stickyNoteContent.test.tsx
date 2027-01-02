@@ -59,6 +59,23 @@ describe("editing a note", () => {
   });
 
   it.each([
+    ["spaced out", "- [ ] Milk\n\n- [ ] Eggs"],
+    ["numbered", "1. [ ] Milk\n2) [ ] Eggs"],
+    ["quoted", "> - [ ] Milk\n> - [ ] Eggs"],
+    ["nested on one line", "- - [ ] Milk\n  - [ ] Eggs"],
+  ])("ticks %s tasks", async (_, content) => {
+    const storedNote = await renderNote(content);
+    const boxes = await screen.findAllByRole("checkbox");
+
+    fireEvent.click(boxes[1]!);
+    expect((await storedNote()).content).toBe(
+      content.replace("[ ] Eggs", "[x] Eggs"),
+    );
+    fireEvent.click(screen.getAllByRole("checkbox")[0]!);
+    expect((await storedNote()).content).toBe(content.replaceAll("[ ]", "[x]"));
+  });
+
+  it.each([
     ["welcome", WELCOME_NOTE_MARKDOWN],
     ["gallery", SAMPLE_NOTE_MARKDOWN],
   ])("ticks every task in the %s note and back", async (_, content) => {

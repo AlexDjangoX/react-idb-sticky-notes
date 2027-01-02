@@ -1,6 +1,7 @@
 import { buildMarkdownPreview } from "./markdownTable";
 
-const TASK_CHECKBOX = /^(\s*[-*+]\s+\[)[ xX](?=\])/;
+// Quote and list markers followed by a checkbox, as in "> 1. [ ] task".
+const TASK_CHECKBOX = /^((?:\s*(?:>|[-*+]|\d{1,9}[.)]))+\s+\[)[ xX](?=\])/;
 
 /**
  * Toggles the task shown on `previewLine` (1-based). Only the checkbox

@@ -126,6 +126,9 @@ describe("StickyNote", () => {
     fireEvent.click(help);
     expect(onActivate).toHaveBeenCalled();
     expect(help).toHaveAttribute("aria-expanded", "true");
+    expect(
+      screen.getByRole("dialog", { name: "Markdown you can use in this note" }),
+    ).toBeInTheDocument();
 
     expect(
       screen.getByTestId("sticky-note-markdown-help-intro"),
@@ -191,6 +194,19 @@ describe("StickyNote", () => {
     fireEvent.click(screen.getByTestId("delete-initiate-button"));
     fireEvent.click(screen.getByTestId("delete-confirm-button"));
     expect(onDelete).toHaveBeenCalledWith("to-delete");
+  });
+
+  it("keeps keyboard focus in the delete control", () => {
+    renderNote();
+    const trigger = screen.getByTestId("delete-initiate-button");
+    expect(trigger).not.toHaveFocus();
+
+    trigger.focus();
+    fireEvent.click(trigger);
+    expect(screen.getByTestId("delete-cancel-button")).toHaveFocus();
+
+    fireEvent.click(screen.getByTestId("delete-cancel-button"));
+    expect(screen.getByTestId("delete-initiate-button")).toHaveFocus();
   });
 
   it("marks the focused note without an inline 1-based z-index", () => {

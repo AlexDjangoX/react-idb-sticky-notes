@@ -4,6 +4,8 @@
 
 ### Added
 
+- Server rendering support. `StickyNotesProvider` can wrap server-rendered pages, and the overlay appears after hydration
+- Accessible names for Markdown task checkboxes and the Markdown help popover
 - `dragNote` message for the accessible label of the note header. The key is optional, so existing `StickyNotesMessages` objects still compile
 - Escape cancels resizing a note or dragging the dock and puts it back where it started
 
@@ -19,11 +21,17 @@
 
 ### Fixed
 
+- Text stays in the note when saving fails, and the next change tries to save it again
+- `onStorageError` also reports saves that fail after the provider unmounts or changes scope
 - Text typed just before the provider unmounts or changes scope is saved
 - Reopening a scope waits for its pending saves before loading
 - Markdown tables render when their divider row has fewer columns than the header row
 - Ticking a Markdown task changes the right one when several tasks have the same label
+- Markdown tasks can be ticked in lists with blank lines between items, in numbered lists, and inside quotes
 - Keyboard focus stays on a Markdown task checkbox after it is ticked
+- Markdown tables pasted on a single line keep their values under the right headers
+- Numbered lists keep their starting number
+- Keyboard focus moves to the cancel button when deleting a note, and back to the delete button on cancel
 - Notes no longer flash raw Markdown while the preview loads. They appear once it is ready, and show the plain text if it fails to load
 
 ## 0.3.1

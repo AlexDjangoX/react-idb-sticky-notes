@@ -9,7 +9,8 @@ type NoteChanges = Partial<
 
 /**
  * Holds typed text until the user pauses, then saves it. Any other change is
- * saved at once and takes the pending text with it.
+ * saved at once and takes the pending text with it. If that save fails, the
+ * typed text stays in the note and the next save tries again.
  */
 export function useStickyNotePersist(
   note: StickyNoteData,
@@ -18,7 +19,13 @@ export function useStickyNotePersist(
   const [draft, setDraft] = useState<string | null>(null);
   const timerRef = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   // Read by the timer and on unmount, after the render that scheduled them.
-  const latestRef = useRef({ note, onUpdate, draft: null as string | null });
+  const latestRef = useRef({
+    note,
+    onUpdate,
+    draft: null as string | null,
+    // Typed text in the latest save, until that save settles.
+    saving: null as { text: string } | null,
+  });
 
   useLayoutEffect(() => {
     latestRef.current.note = note;
@@ -28,16 +35,27 @@ export function useStickyNotePersist(
   const save = useCallback((changes: NoteChanges = {}) => {
     const latest = latestRef.current;
     clearTimeout(timerRef.current);
+    const text = latest.draft ?? latest.saving?.text ?? null;
+    const saving =
+      text === null || changes.content !== undefined ? null : { text };
     latest.note = {
       ...latest.note,
-      content: latest.draft ?? latest.note.content,
+      content: text ?? latest.note.content,
       ...changes,
     };
     latest.draft = null;
+    latest.saving = saving;
     setDraft(null);
-    latest.onUpdate(latest.note).catch(() => {
-      // The owner of `onUpdate` reports failures and restores the note.
-    });
+
+    // The owner of `onUpdate` reports failures and restores the stored note.
+    const settle = (saved: boolean) => {
+      if (!saving || latest.saving !== saving) return;
+      latest.saving = null;
+      if (saved || latest.draft !== null) return;
+      latest.draft = saving.text;
+      setDraft(saving.text);
+    };
+    latest.onUpdate(latest.note).then(settle, () => settle(false));
   }, []);
 
   const editContent = (content: string) => {

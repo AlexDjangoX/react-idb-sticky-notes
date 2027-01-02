@@ -3,7 +3,7 @@ import type { Components, ExtraProps } from "react-markdown";
 
 import { cn } from "../lib/cn";
 import { MARKDOWN_ON_LIGHT, MARKDOWN_TIGHT } from "./markdownClasses";
-import { MarkdownTaskCheckbox, TaskLineContext } from "./markdownTaskCheckbox";
+import { MarkdownTaskCheckbox, TaskContext } from "./markdownTaskCheckbox";
 import { scrollMarkdownHash } from "./scrollMarkdownHash";
 
 type StyledTag =
@@ -12,7 +12,6 @@ type StyledTag =
   | "h3"
   | "h4"
   | "p"
-  | "ol"
   | "strong"
   | "em"
   | "code"
@@ -30,13 +29,19 @@ function styled(Tag: StyledTag, className: string) {
   };
 }
 
-function isTaskListItem(node: ExtraProps["node"]): boolean {
-  const first = node?.children[0];
-  return (
-    first?.type === "element" &&
-    first.tagName === "input" &&
-    first.properties.type === "checkbox"
-  );
+type HastElement = NonNullable<ExtraProps["node"]>;
+
+/** Text of a list item, leaving out any lists nested inside it. */
+function itemText(node: HastElement): string {
+  return node.children
+    .map((child) => {
+      if (child.type === "text") return child.value;
+      if (child.type !== "element") return "";
+      if (child.tagName === "ul" || child.tagName === "ol") return "";
+      if (child.tagName === "img") return String(child.properties.alt ?? "");
+      return itemText(child);
+    })
+    .join("");
 }
 
 function MarkdownLink({
@@ -75,7 +80,6 @@ export const markdownComponents: Components = {
   h3: styled("h3", MARKDOWN_ON_LIGHT.h3),
   h4: styled("h4", MARKDOWN_ON_LIGHT.h4),
   p: styled("p", MARKDOWN_TIGHT.p),
-  ol: styled("ol", MARKDOWN_TIGHT.ol),
   strong: styled("strong", MARKDOWN_ON_LIGHT.strong),
   em: styled("em", MARKDOWN_ON_LIGHT.em),
   code: styled("code", MARKDOWN_ON_LIGHT.code),
@@ -97,8 +101,13 @@ export const markdownComponents: Components = {
       {children}
     </ul>
   ),
-  li: ({ children, node, id }) => {
-    const taskLine = isTaskListItem(node)
+  ol: ({ children, start }) => (
+    <ol start={start} className={MARKDOWN_TIGHT.ol}>
+      {children}
+    </ol>
+  ),
+  li: ({ children, node, id, className }) => {
+    const line = className?.includes("task-list-item")
       ? node?.position?.start.line
       : undefined;
     const item = (
@@ -106,17 +115,17 @@ export const markdownComponents: Components = {
         id={id}
         className={cn(
           MARKDOWN_TIGHT.li,
-          taskLine !== undefined && "risn:list-none",
+          line !== undefined && "risn:list-none",
         )}
       >
         {children}
       </li>
     );
-    if (taskLine === undefined) return item;
+    if (!node || line === undefined) return item;
     return (
-      <TaskLineContext.Provider value={taskLine}>
+      <TaskContext.Provider value={{ line, label: itemText(node).trim() }}>
         {item}
-      </TaskLineContext.Provider>
+      </TaskContext.Provider>
     );
   },
   table: ({ children }) => (

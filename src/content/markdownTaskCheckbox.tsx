@@ -11,25 +11,32 @@ export const MarkdownContext = createContext<MarkdownContextValue>({
   source: "",
 });
 
-/** 1-based preview line of the task list item being rendered. */
-export const TaskLineContext = createContext<number | undefined>(undefined);
+type Task = {
+  /** 1-based preview line of the task list item. */
+  line: number;
+  label: string;
+};
+
+/** The task list item being rendered. */
+export const TaskContext = createContext<Task | undefined>(undefined);
 
 export function MarkdownTaskCheckbox({ checked }: { checked: boolean }) {
   const { source, onChange } = useContext(MarkdownContext);
-  const line = useContext(TaskLineContext);
+  const task = useContext(TaskContext);
 
   return (
     <input
       type="checkbox"
       checked={checked}
-      data-task-line={line}
+      aria-label={task?.label || undefined}
+      data-task-line={task?.line}
       data-testid="sticky-note-task-checkbox"
       className="sticky-note-task-checkbox"
       onChange={(event) => {
-        if (!onChange || line === undefined) return;
+        if (!onChange || !task) return;
         const next = toggleMarkdownTask(
           source,
-          line,
+          task.line,
           event.currentTarget.checked,
         );
         if (next !== source) onChange(next);

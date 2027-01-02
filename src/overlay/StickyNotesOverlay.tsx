@@ -3,6 +3,7 @@ import { Fragment, useState } from "react";
 
 import { StickyNotesCanvas } from "../components/StickyNotesCanvas";
 import { StickyNotesDock } from "../dock/StickyNotesDock";
+import { useIsClient } from "../hooks/useIsClient";
 import { cn } from "../lib/cn";
 import { useStickyNotesHostConfig } from "../session/hostConfig";
 import { STICKY_NOTES_DEFAULT_Z_INDEX } from "../theme/colorScheme";
@@ -64,13 +65,18 @@ function launcherContent(launcher: ReactNode, fallback: ReactNode): ReactNode {
   return launcher;
 }
 
-export function StickyNotesOverlay({
+/** Renders in the browser only, where notes and saved positions live. */
+export function StickyNotesOverlay(props: StickyNotesOverlayProps = {}) {
+  return useIsClient() ? <Overlay {...props} /> : null;
+}
+
+function Overlay({
   dockOpen: dockOpenProp,
   onDockOpenChange,
   launcherPosition = "bottom-right",
   launcher,
   zIndex = STICKY_NOTES_DEFAULT_Z_INDEX,
-}: StickyNotesOverlayProps = {}) {
+}: StickyNotesOverlayProps) {
   const { resolvedMode } = useStickyNotesTheme();
   const { scopeKey } = useStickyNotesHostConfig();
   const chrome = useChromeProps(resolvedMode, zIndex);

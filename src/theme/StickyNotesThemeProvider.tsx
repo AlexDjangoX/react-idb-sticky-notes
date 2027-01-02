@@ -9,6 +9,7 @@ import {
   type ReactNode,
 } from "react";
 
+import { useIsClient } from "../hooks/useIsClient";
 import {
   getSystemColorScheme,
   readStoredThemeMode,
@@ -76,7 +77,10 @@ export function StickyNotesThemeProvider({
     getServerColorScheme,
   );
 
-  const mode = isControlled ? modeProp : uncontrolledMode;
+  const isClient = useIsClient();
+  // The server cannot see the stored mode, so hydration starts from the default.
+  const ownMode = isClient ? uncontrolledMode : defaultMode;
+  const mode = isControlled ? modeProp : ownMode;
   const resolvedMode = mode === "system" ? systemScheme : mode;
 
   const setMode = useCallback(
@@ -91,8 +95,8 @@ export function StickyNotesThemeProvider({
   );
 
   useEffect(() => {
-    onResolvedModeChange?.(resolvedMode);
-  }, [onResolvedModeChange, resolvedMode]);
+    if (isClient) onResolvedModeChange?.(resolvedMode);
+  }, [isClient, onResolvedModeChange, resolvedMode]);
 
   const api = useMemo<StickyNotesThemeApi>(
     () => ({ mode, resolvedMode, setMode }),
