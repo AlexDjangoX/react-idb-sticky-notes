@@ -80,10 +80,55 @@ function unjamBlock(block: string): string {
   return `${prefix}${restored}`;
 }
 
+function formatDividerCell(cell: string | undefined): string {
+  if (!cell || !isDividerCell(cell)) return "---";
+  const compact = cell.replace(/\s+/g, "");
+  if (compact.startsWith(":") && compact.endsWith(":")) return ":---:";
+  if (compact.startsWith(":")) return ":---";
+  if (compact.endsWith(":")) return "---:";
+  return "---";
+}
+
+function formatPipeRow(cells: string[], template: string): string {
+  const inner = cells.join(" | ");
+  const leading = template.trimStart().startsWith("|");
+  const trailing = template.trimEnd().endsWith("|");
+  if (leading && trailing) return `| ${inner} |`;
+  if (leading) return `| ${inner}`;
+  if (trailing) return `${inner} |`;
+  return inner;
+}
+
+/** GFM ignores a table if the delimiter row has fewer cells than the header. */
+export function padMarkdownTableDividers(content: string): string {
+  const lines = content.split(/\r?\n/);
+  for (let i = 0; i < lines.length - 1; i += 1) {
+    const header = lines[i] ?? "";
+    const divider = lines[i + 1] ?? "";
+    if (
+      !header.includes("|") ||
+      TABLE_DIVIDER_ROW.test(header) ||
+      !TABLE_DIVIDER_ROW.test(divider)
+    ) {
+      continue;
+    }
+    const colCount = splitPipeCells(header).length;
+    const dividerCells = splitPipeCells(divider);
+    if (colCount < 2 || dividerCells.length >= colCount) continue;
+    const padded = Array.from({ length: colCount }, (_, index) =>
+      formatDividerCell(dividerCells[index]),
+    );
+    lines[i + 1] = formatPipeRow(padded, divider);
+  }
+  return lines.join("\n");
+}
+
 /** Turn a one-line `| a | b | | --- | --- | | 1 | 2 |` blob into a GFM table. */
 export function unjamMarkdownTables(content: string): string {
-  return content
-    .split(/\n{2,}/)
-    .map((block) => unjamBlock(block))
-    .join("\n\n");
+  return padMarkdownTableDividers(
+    content
+      .split(/\n{2,}/)
+      .map((block) => unjamBlock(block))
+      .join("\n\n"),
+  );
 }

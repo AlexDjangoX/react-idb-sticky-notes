@@ -53,7 +53,7 @@ export const SAMPLE_NOTE_MARKDOWN = `# Markdown gallery
 A compact tour of common syntax.[^1] Package listing: [react-idb-sticky-notes on npm](https://www.npmjs.com/package/react-idb-sticky-notes).
 
 | Element | Example | Notes |
-| --- | --- |
+| --- | --- | --- |
 | Emphasis | **bold**, *italic* | Can nest |
 | Strike | ~~removed~~ | GFM |
 | Code | \`map()\` | Fenced block below |

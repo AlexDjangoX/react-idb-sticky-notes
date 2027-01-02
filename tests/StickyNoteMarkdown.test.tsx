@@ -51,6 +51,20 @@ describe("StickyNoteMarkdown", () => {
     expect(screen.getByText("Person").className).not.toMatch(/purple/);
   });
 
+  it("renders a three-column table even when the divider is short", async () => {
+    render(
+      <StickyNoteMarkdown
+        content={
+          "| Element | Example | Notes |\n| --- | --- |\n| Emphasis | **bold** | Can nest |"
+        }
+      />,
+    );
+
+    expect(await screen.findByRole("table")).toBeInTheDocument();
+    expect(screen.getByText("Notes")).toBeInTheDocument();
+    expect(screen.getByText("Can nest")).toBeInTheDocument();
+  });
+
   it("does not draw disc bullets on GFM task lists", async () => {
     render(
       <StickyNoteMarkdown

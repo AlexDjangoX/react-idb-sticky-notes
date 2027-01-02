@@ -36,4 +36,12 @@ describe("markdown tables", () => {
     const table = "| A | B |\n| --- | --- |\n| 1 | 2 |";
     expect(unjamMarkdownTables(table)).toBe(table);
   });
+
+  it("pads a short delimiter row so GFM will parse the table", () => {
+    const broken =
+      "| Element | Example | Notes |\n| --- | --- |\n| Emphasis | **bold** | Can nest |";
+    const restored = unjamMarkdownTables(broken);
+    expect(restored).toContain("| --- | --- | --- |");
+    expect(hasMarkdownTable(restored)).toBe(true);
+  });
 });
