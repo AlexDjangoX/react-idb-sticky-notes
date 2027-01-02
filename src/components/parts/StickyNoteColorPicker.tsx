@@ -14,13 +14,11 @@ const colors = [...STICKY_NOTE_COLOR_TOKENS];
 type StickyNoteColorPickerProps = {
   selectedColor: string;
   onColorChange: (color: string) => void;
-  onActivate?: () => void;
 };
 
 export function StickyNoteColorPicker({
   selectedColor,
   onColorChange,
-  onActivate,
 }: StickyNoteColorPickerProps) {
   const messages = useStickyNotesMessages();
 
@@ -28,10 +26,6 @@ export function StickyNoteColorPicker({
     <div
       className={cn(STICKY_NOTE_HEADER_ISLAND_CLASS, "risn:gap-1.5")}
       data-testid="sticky-note-color-row"
-      onPointerDown={(event) => {
-        event.stopPropagation();
-        onActivate?.();
-      }}
     >
       {colors.map((color, index) => {
         const selected = stickyNoteColorToken(selectedColor) === color;

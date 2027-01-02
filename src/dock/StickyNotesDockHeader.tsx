@@ -32,7 +32,6 @@ export function StickyNotesDockHeader({
           <IconButton
             data-testid="sticky-notes-dock-add"
             aria-label={messages.addNote}
-            tooltip={messages.addNote}
             onClick={onAddNote}
             className="risn:size-8 risn:p-0"
           >
@@ -41,7 +40,6 @@ export function StickyNotesDockHeader({
           <IconButton
             data-testid="sticky-notes-dock-close"
             aria-label={messages.closeDock}
-            tooltip={messages.closeDock}
             onClick={onClose}
             className="risn:size-8 risn:p-0"
           >

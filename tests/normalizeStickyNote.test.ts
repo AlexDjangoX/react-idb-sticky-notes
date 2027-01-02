@@ -1,4 +1,4 @@
-import { normalizeStickyNote } from "../src/geometry/normalizeStickyNote";
+import { normalizeStickyNote } from "../src/model/noteRecord";
 import { STICKY_DEFAULT_WIDTH, STICKY_MIN_WIDTH } from "../src/model/constants";
 
 describe("normalizeStickyNote", () => {

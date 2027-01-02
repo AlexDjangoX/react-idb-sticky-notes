@@ -22,7 +22,6 @@ export function StickyNotesDockToggle({
     <IconButton
       data-testid="sticky-notes-dock-toggle"
       aria-label={label}
-      tooltip={label}
       aria-pressed={open}
       onClick={() => onOpenChange(!open)}
       className={cn(

@@ -1,4 +1,4 @@
-import { clampStickyNoteToViewport } from "../src/geometry/clampStickyNotePosition";
+import { clampStickyNoteToViewport } from "../src/geometry";
 import { STICKY_MIN_SIZE, STICKY_MIN_WIDTH } from "../src/model/constants";
 import { createStickyNote } from "./fixtures";
 

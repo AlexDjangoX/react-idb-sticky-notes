@@ -5,31 +5,21 @@ import {
   useEffect,
   useMemo,
   useState,
-  type CSSProperties,
+  useSyncExternalStore,
   type ReactNode,
 } from "react";
-import { createPortal } from "react-dom";
 
+import { useIsClient } from "../hooks/useIsClient";
 import {
   getSystemColorScheme,
   readStoredThemeMode,
-  resolveStickyNotesColorScheme,
-  STICKY_NOTES_DEFAULT_Z_INDEX,
   STICKY_NOTES_THEME_STORAGE_KEY,
-  stickyNotesChromeClassName,
   subscribeToSystemColorScheme,
   writeStoredThemeMode,
   type StickyNotesColorScheme,
   type StickyNotesThemeMode,
 } from "./colorScheme";
-import {
-  markdownColorsToStyle,
-  useStickyNotesMarkdownColors,
-} from "./markdownColors";
-import {
-  StickyNotesChromeProvider,
-  useStickyNotesChrome,
-} from "./StickyNotesChrome";
+import { StickyNotesChromeProvider } from "./StickyNotesChrome";
 
 export type StickyNotesThemeApi = {
   mode: StickyNotesThemeMode;
@@ -55,6 +45,8 @@ export type StickyNotesThemeProviderProps = {
 
 const StickyNotesThemeContext = createContext<StickyNotesThemeApi | null>(null);
 
+const getServerColorScheme = (): StickyNotesColorScheme => "light";
+
 function initialMode(
   defaultMode: StickyNotesThemeMode,
   storageKey: string | null,
@@ -67,7 +59,7 @@ function initialMode(
   );
 }
 
-function StickyNotesThemeInner({
+export function StickyNotesThemeProvider({
   children,
   mode: modeProp,
   defaultMode = "system",
@@ -75,16 +67,21 @@ function StickyNotesThemeInner({
   onResolvedModeChange,
   storageKey = STICKY_NOTES_THEME_STORAGE_KEY,
 }: StickyNotesThemeProviderProps) {
-  const chrome = useStickyNotesChrome();
   const isControlled = modeProp !== undefined;
   const [uncontrolledMode, setUncontrolledMode] = useState(() =>
     initialMode(defaultMode, storageKey, isControlled),
   );
-  const [systemScheme, setSystemScheme] = useState(getSystemColorScheme);
+  const systemScheme = useSyncExternalStore(
+    subscribeToSystemColorScheme,
+    getSystemColorScheme,
+    getServerColorScheme,
+  );
 
-  const mode = isControlled ? modeProp : uncontrolledMode;
-  const resolvedMode =
-    mode === "system" ? systemScheme : resolveStickyNotesColorScheme(mode);
+  const isClient = useIsClient();
+  // The server cannot see the stored mode, so hydration starts from the default.
+  const ownMode = isClient ? uncontrolledMode : defaultMode;
+  const mode = isControlled ? modeProp : ownMode;
+  const resolvedMode = mode === "system" ? systemScheme : mode;
 
   const setMode = useCallback(
     (next: StickyNotesThemeMode) => {
@@ -98,49 +95,20 @@ function StickyNotesThemeInner({
   );
 
   useEffect(() => {
-    if (mode !== "system") return;
-    return subscribeToSystemColorScheme(setSystemScheme);
-  }, [mode]);
-
-  useEffect(() => {
-    onResolvedModeChange?.(resolvedMode);
-  }, [onResolvedModeChange, resolvedMode]);
+    if (isClient) onResolvedModeChange?.(resolvedMode);
+  }, [isClient, onResolvedModeChange, resolvedMode]);
 
   const api = useMemo<StickyNotesThemeApi>(
     () => ({ mode, resolvedMode, setMode }),
     [mode, resolvedMode, setMode],
   );
 
-  const markdownColors = useStickyNotesMarkdownColors();
-  const portalStyle = {
-    "--risn-z-overlay": String(chrome.zIndex),
-    colorScheme: resolvedMode,
-    ...markdownColorsToStyle(markdownColors),
-  } as CSSProperties;
-
   return (
     <StickyNotesThemeContext.Provider value={api}>
-      {children}
-      {typeof document !== "undefined"
-        ? createPortal(
-            <div
-              ref={chrome.setPortalNode}
-              data-testid="sticky-notes-portal-root"
-              className={stickyNotesChromeClassName(resolvedMode)}
-              style={portalStyle}
-            />,
-            document.body,
-          )
-        : null}
+      <StickyNotesChromeProvider scheme={resolvedMode}>
+        {children}
+      </StickyNotesChromeProvider>
     </StickyNotesThemeContext.Provider>
-  );
-}
-
-export function StickyNotesThemeProvider(props: StickyNotesThemeProviderProps) {
-  return (
-    <StickyNotesChromeProvider>
-      <StickyNotesThemeInner {...props} />
-    </StickyNotesChromeProvider>
   );
 }
 
@@ -153,5 +121,3 @@ export function useStickyNotesTheme(): StickyNotesThemeApi {
   }
   return value;
 }
-
-export { STICKY_NOTES_DEFAULT_Z_INDEX };

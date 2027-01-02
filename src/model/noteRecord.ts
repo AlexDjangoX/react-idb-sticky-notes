@@ -1,6 +1,6 @@
-import { STICKY_DEFAULT_SIZE, STICKY_DEFAULT_WIDTH } from "../model/constants";
-import { stickyNoteColorToken } from "../model/noteColor";
-import type { StickyNoteData } from "../model/types";
+import { STICKY_DEFAULT_SIZE, STICKY_DEFAULT_WIDTH } from "./constants";
+import { stickyNoteColorToken } from "./noteColor";
+import type { StickyNoteData } from "./types";
 
 const DEFAULT_TOP = 100;
 const DEFAULT_LEFT = 120;
@@ -31,4 +31,10 @@ export function normalizeStickyNote(
     createdAt: finiteNumber(raw.createdAt, Date.now()),
     updatedAt: finiteNumber(raw.updatedAt, Date.now()),
   };
+}
+
+export function sortStickyNotesNewestFirst(
+  notes: StickyNoteData[],
+): StickyNoteData[] {
+  return [...notes].sort((left, right) => right.createdAt - left.createdAt);
 }

@@ -1,4 +1,4 @@
-export function stickyNoteFirstLine(content: string): string {
+function stickyNoteFirstLine(content: string): string {
   return (
     content
       .split("\n")

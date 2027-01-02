@@ -21,7 +21,6 @@ export function StickyNotesThemeToggle({
     <IconButton
       data-testid="sticky-notes-theme-toggle"
       aria-label={label}
-      tooltip={label}
       aria-pressed={isDark}
       onClick={() => setMode(isDark ? "light" : "dark")}
       className={cn(

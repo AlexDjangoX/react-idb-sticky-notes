@@ -1,11 +1,8 @@
-import { lazy, Suspense, useMemo } from "react";
-
-import type { Components } from "react-markdown";
+import { memo, useMemo } from "react";
 
 import { MARKDOWN_WRAPPER_CLASS } from "./markdownClasses";
-import { createStickyNoteMarkdownComponents } from "./markdownComponents";
-import { loadMarkdownRuntime } from "./markdownRuntime";
 import { unjamMarkdownTables } from "./markdownTable";
+import { useMarkdownEngine } from "./useMarkdownEngine";
 
 type StickyNoteMarkdownProps = {
   content: string;
@@ -13,71 +10,28 @@ type StickyNoteMarkdownProps = {
   onContentChange?: (content: string) => void;
 };
 
-type EngineProps = {
-  sourceContent: string;
-  displayContent: string;
-  onContentChange?: (content: string) => void;
-};
+export const StickyNoteMarkdown = memo(function StickyNoteMarkdown({
+  content,
+  onContentChange,
+}: StickyNoteMarkdownProps) {
+  const preview = useMemo(() => unjamMarkdownTables(content), [content]);
+  const Engine = useMarkdownEngine();
 
-const MarkdownEngine = lazy(async () => {
-  const { Markdown, remarkGfm } = await loadMarkdownRuntime();
-
-  function Engine({
-    sourceContent,
-    displayContent,
-    onContentChange,
-  }: EngineProps) {
-    const components = useMemo<Components>(
-      () =>
-        createStickyNoteMarkdownComponents({
-          sourceContent,
-          displayContent,
-          onContentChange,
-        }),
-      [displayContent, onContentChange, sourceContent],
-    );
-
+  if (Engine === "loading") return null;
+  if (Engine === "failed") {
+    // The renderer could not be downloaded, so show the text as written.
     return (
       <div
         data-testid="sticky-note-markdown"
         data-risn-md=""
         className={MARKDOWN_WRAPPER_CLASS}
       >
-        <Markdown remarkPlugins={[remarkGfm]} components={components}>
-          {displayContent}
-        </Markdown>
+        <div className="risn:whitespace-pre-wrap">{preview}</div>
       </div>
     );
   }
 
-  return { default: Engine };
+  return (
+    <Engine source={content} preview={preview} onChange={onContentChange} />
+  );
 });
-
-function MarkdownFallback({ content }: { content: string }) {
-  return (
-    <div
-      data-testid="sticky-note-markdown"
-      data-risn-md=""
-      className={MARKDOWN_WRAPPER_CLASS}
-    >
-      <div className="risn:whitespace-pre-wrap">{content}</div>
-    </div>
-  );
-}
-
-export function StickyNoteMarkdown({
-  content,
-  onContentChange,
-}: StickyNoteMarkdownProps) {
-  const markdown = useMemo(() => unjamMarkdownTables(content), [content]);
-
-  return (
-    <Suspense fallback={<MarkdownFallback content={markdown} />}>
-      <MarkdownEngine
-        sourceContent={content}
-        displayContent={markdown}
-        onContentChange={onContentChange}
-      />
-    </Suspense>
-  );
-}

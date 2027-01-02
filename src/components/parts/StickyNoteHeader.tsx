@@ -1,61 +1,111 @@
-import type { Ref } from "react";
-
+import type { DragHandleProps } from "../../hooks/useDrag";
+import { useStickyNotesMessages } from "../../i18n/MessagesContext";
 import { cn } from "../../lib/cn";
-import { STICKY_NOTE_HEADER_CLASS } from "../../model/constants";
+import {
+  STICKY_NOTE_HEADER_ACTION_BUTTON_CLASS,
+  STICKY_NOTE_HEADER_ACTION_GLYPH_CLASS,
+  STICKY_NOTE_HEADER_CLASS,
+  STICKY_NOTE_HEADER_ISLAND_CLASS,
+} from "../../model/constants";
+import { ConfirmDelete } from "../../ui/ConfirmDelete";
+import { IconButton } from "../../ui/IconButton";
+import { Eye, NotepadText, PencilLine } from "../../ui/icons";
 import { StickyNoteColorPicker } from "./StickyNoteColorPicker";
-import { StickyNoteToolbar } from "./StickyNoteToolbar";
+import { StickyNoteCopyButton } from "./StickyNoteCopyButton";
+import { StickyNoteMarkdownHelp } from "./StickyNoteMarkdownHelp";
 
 type StickyNoteHeaderProps = {
-  dragHandleRef: Ref<HTMLDivElement>;
-  selectedColor: string;
+  dragHandleProps: DragHandleProps;
+  isDragging: boolean;
+  color: string;
   content: string;
-  hasContent: boolean;
-  showContentPreview: boolean;
-  isVisible: boolean;
+  showPreview: boolean;
   onColorChange: (color: string) => void;
-  onToggleContentEdit: () => void;
-  onToggleVisibility: () => void;
+  onToggleEdit: () => void;
+  onHide: () => void;
   onDelete: () => void;
-  onActivate?: () => void;
 };
 
 export function StickyNoteHeader({
-  dragHandleRef,
-  selectedColor,
+  dragHandleProps,
+  isDragging,
+  color,
   content,
-  hasContent,
-  showContentPreview,
-  isVisible,
+  showPreview,
   onColorChange,
-  onToggleContentEdit,
-  onToggleVisibility,
+  onToggleEdit,
+  onHide,
   onDelete,
-  onActivate,
 }: StickyNoteHeaderProps) {
+  const messages = useStickyNotesMessages();
+  const EditIcon = showPreview ? PencilLine : NotepadText;
+
   return (
     <div
-      ref={dragHandleRef}
+      {...dragHandleProps}
       data-testid="sticky-note-header"
+      role="group"
+      tabIndex={0}
+      aria-label={messages.dragNote}
       className={cn(
         STICKY_NOTE_HEADER_CLASS,
-        "risn:shrink-0 risn:cursor-grab risn:touch-none risn:active:cursor-grabbing",
+        "risn:shrink-0 risn:touch-none risn:select-none risn:outline-none risn:focus-visible:ring-2 risn:focus-visible:ring-amber-400/70 risn:focus-visible:ring-inset",
+        isDragging
+          ? "risn:cursor-grabbing risn:*:pointer-events-none"
+          : "risn:cursor-grab risn:active:cursor-grabbing",
       )}
     >
       <StickyNoteColorPicker
-        selectedColor={selectedColor}
+        selectedColor={color}
         onColorChange={onColorChange}
-        onActivate={onActivate}
       />
-      <StickyNoteToolbar
-        content={content}
-        hasContent={hasContent}
-        showContentPreview={showContentPreview}
-        isVisible={isVisible}
-        onToggleContentEdit={onToggleContentEdit}
-        onToggleVisibility={onToggleVisibility}
-        onDelete={onDelete}
-        onActivate={onActivate}
-      />
+      <div
+        className={cn(
+          STICKY_NOTE_HEADER_ISLAND_CLASS,
+          "risn:min-w-0 risn:shrink risn:flex-nowrap risn:gap-0.5",
+        )}
+        style={{ flexWrap: "nowrap", minWidth: 0 }}
+      >
+        <StickyNoteMarkdownHelp />
+        {content.trim() && (
+          <>
+            <StickyNoteCopyButton content={content} />
+            <IconButton
+              data-testid="sticky-note-content-toggle-edit"
+              onMouseDown={(e) => e.preventDefault()}
+              onClick={onToggleEdit}
+              aria-label={
+                showPreview
+                  ? messages.editNoteContent
+                  : messages.previewNoteContent
+              }
+              className={STICKY_NOTE_HEADER_ACTION_BUTTON_CLASS}
+            >
+              <EditIcon
+                className={STICKY_NOTE_HEADER_ACTION_GLYPH_CLASS}
+                strokeWidth={2.25}
+              />
+            </IconButton>
+          </>
+        )}
+        <IconButton
+          data-testid="sticky-note-visibility"
+          onClick={onHide}
+          aria-label={messages.hideNote}
+          aria-pressed
+          className={STICKY_NOTE_HEADER_ACTION_BUTTON_CLASS}
+        >
+          <Eye
+            className={STICKY_NOTE_HEADER_ACTION_GLYPH_CLASS}
+            strokeWidth={2.25}
+          />
+        </IconButton>
+        <ConfirmDelete
+          onConfirm={onDelete}
+          testId="sticky-note-delete"
+          className="risn:!rounded-full"
+        />
+      </div>
     </div>
   );
 }

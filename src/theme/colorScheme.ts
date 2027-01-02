@@ -12,7 +12,7 @@ export const STICKY_NOTES_DEFAULT_Z_INDEX = 40;
 
 const THEME_MODES = new Set<StickyNotesThemeMode>(["light", "dark", "system"]);
 
-export function isStickyNotesThemeMode(
+function isStickyNotesThemeMode(
   value: string | null | undefined,
 ): value is StickyNotesThemeMode {
   return value != null && THEME_MODES.has(value as StickyNotesThemeMode);

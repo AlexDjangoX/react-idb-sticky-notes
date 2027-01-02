@@ -1,126 +1,78 @@
-import {
-  useCallback,
-  useLayoutEffect,
-  useRef,
-  type Dispatch,
-  type SetStateAction,
-} from "react";
+import { useCallback, useLayoutEffect, useRef, useState } from "react";
 
 import { STICKY_CONTENT_PERSIST_DEBOUNCE_MS } from "../model/constants";
 import type { StickyNoteData } from "../model/types";
 
-type UseStickyNotePersistOptions = {
-  note: StickyNoteData;
-  contentDraft: string | null;
-  setContentDraft: Dispatch<SetStateAction<string | null>>;
-  onUpdate: (updated: StickyNoteData) => Promise<boolean>;
-};
+type NoteChanges = Partial<
+  Pick<StickyNoteData, "content" | "color" | "position" | "size">
+>;
 
-export function useStickyNotePersist({
-  note,
-  contentDraft,
-  setContentDraft,
-  onUpdate,
-}: UseStickyNotePersistOptions) {
-  const noteRef = useRef(note);
-  const contentDraftRef = useRef(contentDraft);
-  const contentPersistTimerRef = useRef<ReturnType<typeof setTimeout> | null>(
-    null,
-  );
-  const contentPersistEpochRef = useRef(0);
-  const persistFlushRef = useRef<() => void>(() => undefined);
+/**
+ * Holds typed text until the user pauses, then saves it. Any other change is
+ * saved at once and takes the pending text with it. If that save fails, the
+ * typed text stays in the note and the next save tries again.
+ */
+export function useStickyNotePersist(
+  note: StickyNoteData,
+  onUpdate: (note: StickyNoteData) => Promise<boolean>,
+) {
+  const [draft, setDraft] = useState<string | null>(null);
+  const timerRef = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+  // Read by the timer and on unmount, after the render that scheduled them.
+  const latestRef = useRef({
+    note,
+    onUpdate,
+    draft: null as string | null,
+    // Typed text in the latest save, until that save settles.
+    saving: null as { text: string } | null,
+  });
 
   useLayoutEffect(() => {
-    noteRef.current = note;
-  }, [note]);
+    latestRef.current.note = note;
+    latestRef.current.onUpdate = onUpdate;
+  }, [note, onUpdate]);
 
-  useLayoutEffect(() => {
-    contentDraftRef.current = contentDraft;
-  }, [contentDraft]);
+  const save = useCallback((changes: NoteChanges = {}) => {
+    const latest = latestRef.current;
+    clearTimeout(timerRef.current);
+    const text = latest.draft ?? latest.saving?.text ?? null;
+    const saving =
+      text === null || changes.content !== undefined ? null : { text };
+    latest.note = {
+      ...latest.note,
+      content: text ?? latest.note.content,
+      ...changes,
+    };
+    latest.draft = null;
+    latest.saving = saving;
+    setDraft(null);
 
-  const noteWithDraft = useCallback(
-    (): StickyNoteData => ({
-      ...noteRef.current,
-      content: contentDraftRef.current ?? noteRef.current.content,
-    }),
-    [],
-  );
-
-  const cancelPendingContentDebounce = useCallback(() => {
-    if (contentPersistTimerRef.current) {
-      clearTimeout(contentPersistTimerRef.current);
-      contentPersistTimerRef.current = null;
-      contentPersistEpochRef.current += 1;
-    }
+    // The owner of `onUpdate` reports failures and restores the stored note.
+    const settle = (saved: boolean) => {
+      if (!saving || latest.saving !== saving) return;
+      latest.saving = null;
+      if (saved || latest.draft !== null) return;
+      latest.draft = saving.text;
+      setDraft(saving.text);
+    };
+    latest.onUpdate(latest.note).then(settle, () => settle(false));
   }, []);
 
-  const persistNoteChange = useCallback(
-    async (updated: StickyNoteData) => {
-      try {
-        const saved = await onUpdate(updated);
-        if (!saved && contentDraftRef.current === updated.content) {
-          setContentDraft(null);
-        }
-        return saved;
-      } catch (error) {
-        if (contentDraftRef.current === updated.content) {
-          setContentDraft(null);
-        }
-        throw error;
-      }
+  const editContent = (content: string) => {
+    latestRef.current.draft = content;
+    setDraft(content);
+    clearTimeout(timerRef.current);
+    timerRef.current = setTimeout(save, STICKY_CONTENT_PERSIST_DEBOUNCE_MS);
+  };
+
+  // A layout effect cleanup runs before the provider closes its session, so
+  // text typed just before unmounting is still saved.
+  useLayoutEffect(
+    () => () => {
+      if (latestRef.current.draft !== null) save();
     },
-    [onUpdate, setContentDraft],
+    [save],
   );
 
-  const flushPendingContentPersist = useCallback(() => {
-    if (!contentPersistTimerRef.current) return;
-
-    clearTimeout(contentPersistTimerRef.current);
-    contentPersistTimerRef.current = null;
-
-    const epoch = contentPersistEpochRef.current;
-    void (async () => {
-      try {
-        await persistNoteChange(noteWithDraft());
-      } catch {
-        // persistNoteChange already restored the parent content.
-      } finally {
-        if (contentPersistEpochRef.current === epoch) {
-          contentPersistTimerRef.current = null;
-        }
-      }
-    })();
-  }, [noteWithDraft, persistNoteChange]);
-
-  persistFlushRef.current = flushPendingContentPersist;
-
-  const scheduleContentPersist = useCallback(() => {
-    const epoch = ++contentPersistEpochRef.current;
-    if (contentPersistTimerRef.current) {
-      clearTimeout(contentPersistTimerRef.current);
-    }
-    contentPersistTimerRef.current = setTimeout(() => {
-      contentPersistTimerRef.current = null;
-      void (async () => {
-        try {
-          await persistNoteChange(noteWithDraft());
-        } catch {
-          // persistNoteChange already restored the parent content.
-        } finally {
-          if (contentPersistEpochRef.current === epoch) {
-            contentPersistTimerRef.current = null;
-          }
-        }
-      })();
-    }, STICKY_CONTENT_PERSIST_DEBOUNCE_MS);
-  }, [noteWithDraft, persistNoteChange]);
-
-  return {
-    contentDraftRef,
-    noteWithDraft,
-    persistNoteChange,
-    cancelPendingContentDebounce,
-    persistFlushRef,
-    scheduleContentPersist,
-  };
+  return { content: draft ?? note.content, editContent, save };
 }

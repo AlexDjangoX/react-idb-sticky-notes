@@ -1,72 +1,46 @@
-import { useEffect, useState, type ComponentProps } from "react";
-import { flushSync } from "react-dom";
+import { createContext, useContext } from "react";
 
-import { useMarkdownTaskLine } from "./markdownTaskLineContext";
-import { toggleMarkdownTaskFromPreviewLine } from "./toggleMarkdownTask";
+import { toggleMarkdownTask } from "./toggleMarkdownTask";
 
-type MarkdownTaskCheckboxProps = {
-  checked: boolean;
-  sourceContent: string;
-  displayContent: string;
-  onContentChange?: (content: string) => void;
+type MarkdownContextValue = {
+  source: string;
+  onChange?: (content: string) => void;
 };
 
-export function MarkdownTaskCheckbox({
-  checked: checkedFromMarkdown,
-  sourceContent,
-  displayContent,
-  onContentChange,
-}: MarkdownTaskCheckboxProps) {
-  const taskLine = useMarkdownTaskLine();
-  const [checked, setChecked] = useState(checkedFromMarkdown);
+export const MarkdownContext = createContext<MarkdownContextValue>({
+  source: "",
+});
 
-  useEffect(() => {
-    setChecked(checkedFromMarkdown);
-  }, [checkedFromMarkdown]);
+type Task = {
+  /** 1-based preview line of the task list item. */
+  line: number;
+  label: string;
+};
 
-  const applyToggle = (nextChecked: boolean) => {
-    if (!onContentChange || taskLine === undefined) return;
-    const nextContent = toggleMarkdownTaskFromPreviewLine(
-      sourceContent,
-      displayContent,
-      taskLine,
-      nextChecked,
-    );
-    if (nextContent === sourceContent) return;
-    flushSync(() => {
-      setChecked(nextChecked);
-    });
-    onContentChange(nextContent);
-  };
+/** The task list item being rendered. */
+export const TaskContext = createContext<Task | undefined>(undefined);
+
+export function MarkdownTaskCheckbox({ checked }: { checked: boolean }) {
+  const { source, onChange } = useContext(MarkdownContext);
+  const task = useContext(TaskContext);
 
   return (
     <input
       type="checkbox"
       checked={checked}
-      aria-checked={checked}
-      data-task-line={taskLine}
+      aria-label={task?.label || undefined}
+      data-task-line={task?.line}
       data-testid="sticky-note-task-checkbox"
       className="sticky-note-task-checkbox"
-      onPointerDown={(event) => {
-        event.stopPropagation();
-      }}
-      onMouseDown={(event) => {
-        event.stopPropagation();
-      }}
       onChange={(event) => {
-        event.stopPropagation();
-        applyToggle(event.currentTarget.checked);
-      }}
-      onClick={(event) => {
-        event.stopPropagation();
+        if (!onChange || !task) return;
+        const next = toggleMarkdownTask(
+          source,
+          task.line,
+          event.currentTarget.checked,
+        );
+        if (next !== source) onChange(next);
       }}
     />
   );
-}
-
-/** Strip remark/rehype props so disabled is never passed through to the DOM. */
-export function isMarkdownTaskCheckboxProps(
-  props: ComponentProps<"input">,
-): props is ComponentProps<"input"> & { type: "checkbox" } {
-  return props.type === "checkbox";
 }

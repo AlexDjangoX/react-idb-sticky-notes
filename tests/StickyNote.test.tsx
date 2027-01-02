@@ -1,24 +1,9 @@
-import {
-  act,
-  fireEvent,
-  render,
-  screen,
-  waitFor,
-} from "@testing-library/react";
+import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 
 import { StickyNote } from "../src/components/StickyNote";
 import { STICKY_DEFAULT_SIZE, STICKY_MIN_WIDTH } from "../src/model/constants";
 import type { StickyNoteData } from "../src/model/types";
 import { createStickyNote } from "./fixtures";
-
-vi.mock("@dnd-kit/react", () => ({
-  useDraggable: () => ({
-    ref: (element: HTMLElement | null) => element,
-    handleRef: (element: HTMLElement | null) => element,
-    isDragging: false,
-  }),
-  useDragDropMonitor: () => {},
-}));
 
 function defineViewport(width: number, height: number) {
   Object.defineProperty(document.documentElement, "clientWidth", {
@@ -101,7 +86,7 @@ describe("StickyNote", () => {
       note: createStickyNote({ content: "hello" }),
     });
 
-    fireEvent.pointerDown(screen.getByTestId("sticky-note-color-2"));
+    fireEvent.pointerDown(await screen.findByTestId("sticky-note-color-2"));
     fireEvent.click(screen.getByTestId("sticky-note-color-2"));
     expect(onActivate).toHaveBeenCalled();
     await waitFor(() => {
@@ -141,6 +126,9 @@ describe("StickyNote", () => {
     fireEvent.click(help);
     expect(onActivate).toHaveBeenCalled();
     expect(help).toHaveAttribute("aria-expanded", "true");
+    expect(
+      screen.getByRole("dialog", { name: "Markdown you can use in this note" }),
+    ).toBeInTheDocument();
 
     expect(
       screen.getByTestId("sticky-note-markdown-help-intro"),
@@ -193,58 +181,6 @@ describe("StickyNote", () => {
     );
   });
 
-  it("plays the enter animation only on mount, not when position is committed", () => {
-    vi.useFakeTimers();
-    try {
-      const note = createStickyNote({ position: { top: 80, left: 40 } });
-      const { rerender } = render(
-        <StickyNote
-          note={note}
-          onUpdate={async () => true}
-          onDelete={() => undefined}
-          onToggleVisibility={() => undefined}
-        />,
-      );
-
-      expect(screen.getByTestId("sticky-note")).toHaveClass(
-        "sticky-note-enter",
-      );
-
-      rerender(
-        <StickyNote
-          note={{ ...note, position: { top: 120, left: 90 } }}
-          onUpdate={async () => true}
-          onDelete={() => undefined}
-          onToggleVisibility={() => undefined}
-        />,
-      );
-      expect(screen.getByTestId("sticky-note")).toHaveClass(
-        "sticky-note-enter",
-      );
-
-      act(() => {
-        vi.advanceTimersByTime(300);
-      });
-      expect(screen.getByTestId("sticky-note")).not.toHaveClass(
-        "sticky-note-enter",
-      );
-
-      rerender(
-        <StickyNote
-          note={{ ...note, position: { top: 160, left: 20 } }}
-          onUpdate={async () => true}
-          onDelete={() => undefined}
-          onToggleVisibility={() => undefined}
-        />,
-      );
-      expect(screen.getByTestId("sticky-note")).not.toHaveClass(
-        "sticky-note-enter",
-      );
-    } finally {
-      vi.useRealTimers();
-    }
-  });
-
   it("deletes only after the confirm control is used", () => {
     const note = createStickyNote({ id: "to-delete" });
     const { onDelete } = renderNote({ note });
@@ -258,6 +194,19 @@ describe("StickyNote", () => {
     fireEvent.click(screen.getByTestId("delete-initiate-button"));
     fireEvent.click(screen.getByTestId("delete-confirm-button"));
     expect(onDelete).toHaveBeenCalledWith("to-delete");
+  });
+
+  it("keeps keyboard focus in the delete control", () => {
+    renderNote();
+    const trigger = screen.getByTestId("delete-initiate-button");
+    expect(trigger).not.toHaveFocus();
+
+    trigger.focus();
+    fireEvent.click(trigger);
+    expect(screen.getByTestId("delete-cancel-button")).toHaveFocus();
+
+    fireEvent.click(screen.getByTestId("delete-cancel-button"));
+    expect(screen.getByTestId("delete-initiate-button")).toHaveFocus();
   });
 
   it("marks the focused note without an inline 1-based z-index", () => {
@@ -303,6 +252,7 @@ describe("StickyNote", () => {
       clientX: 340,
       clientY: 280,
       pointerId: 1,
+      isPrimary: true,
     });
     fireEvent.pointerMove(handle, {
       clientX: 420,

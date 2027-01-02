@@ -21,11 +21,6 @@ export const STICKY_DOCK_TITLE_CLASS =
 export const STICKY_DOCK_CREATED_AT_CLASS =
   "risn:shrink-0 risn:text-xs risn:whitespace-nowrap risn:tabular-nums risn:text-gray-500 risn:dark:text-gray-400";
 
-export const STICKY_NOTE_ERROR = {
-  validation: "Validation failed",
-  quota: "Storage quota exceeded",
-} as const;
-
 /** Dock panel — frosted window chrome. Notes do not use this fill. */
 export const STICKY_CHROME_SURFACE_CLASS =
   "risn:overflow-hidden risn:rounded-xl risn:border risn:border-gray-200 risn:bg-white/95 risn:shadow-xl risn:backdrop-blur-sm risn:dark:border-gray-700 risn:dark:bg-gray-900/95";

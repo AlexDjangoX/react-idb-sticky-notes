@@ -65,6 +65,11 @@ export function enqueueStickyNoteAfterPending(
   return shared;
 }
 
+/** Resolves once every write queued so far has settled. */
+export async function waitForPendingStickyNoteWrites(): Promise<void> {
+  await Promise.all(chains.values());
+}
+
 export function resetStickyNotesWriteQueueForTests(): void {
   chains.clear();
   deletedIds.clear();

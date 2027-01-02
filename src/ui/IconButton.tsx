@@ -5,16 +5,16 @@ import { Tooltip } from "./Tooltip";
 
 type IconButtonProps = ButtonHTMLAttributes<HTMLButtonElement> & {
   children: ReactNode;
-  tooltip?: string;
 };
 
+/** Icon-only button. Its `aria-label` doubles as the tooltip. */
 export function IconButton({
   className,
   type = "button",
   children,
-  tooltip,
   ...props
 }: IconButtonProps) {
+  const tooltip = props["aria-label"];
   const button = (
     <button
       type={type}

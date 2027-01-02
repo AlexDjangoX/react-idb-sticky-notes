@@ -81,7 +81,13 @@ export function StickyNotesProvider({
   themeStorageKey,
   onStorageError,
 }: StickyNotesProviderProps) {
-  const hostConfig = useMemo(() => ({ databaseName }), [databaseName]);
+  const hostConfig = useMemo(
+    () => ({
+      databaseName,
+      scopeKey: JSON.stringify([databaseName, scopeId]),
+    }),
+    [databaseName, scopeId],
+  );
   const resolvedThemeStorageKey =
     themeStorageKey === undefined
       ? stickyNotesThemeStorageKey(databaseName)
@@ -101,7 +107,6 @@ export function StickyNotesProvider({
             storageKey={resolvedThemeStorageKey}
           >
             <StickyNotesSession
-              key={`${databaseName}:${scopeId}`}
               databaseName={databaseName}
               scopeId={scopeId}
               onStorageError={onStorageError}

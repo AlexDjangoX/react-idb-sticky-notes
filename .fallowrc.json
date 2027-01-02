@@ -1,0 +1,15 @@
+{
+  "$schema": "./node_modules/fallow/schema.json",
+  "ignorePatterns": ["scripts/**"],
+  "rules": {
+    "css-broken-reference": "off",
+    "css-token-drift": "off",
+    "css-selector-complexity": "off",
+    "css-duplicate-block": "off",
+    "css-dead-surface": "off"
+  },
+  "audit": {
+    "gate": "new-only",
+    "css": false
+  }
+}

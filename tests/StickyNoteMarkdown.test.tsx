@@ -38,6 +38,22 @@ describe("StickyNoteMarkdown", () => {
     }
   });
 
+  it.each([
+    ["tight", "- [ ] Buy **oat** milk\n  - [ ] Nested\n- [ ] Eggs"],
+    ["loose", "- [ ] Buy **oat** milk\n\n  - [ ] Nested\n\n- [ ] Eggs"],
+  ])("names task checkboxes in a %s list", async (_, content) => {
+    render(<StickyNoteMarkdown content={content} />);
+    expect(
+      await screen.findByRole("checkbox", { name: "Buy oat milk" }),
+    ).toBeInTheDocument();
+    expect(screen.getByRole("checkbox", { name: "Nested" })).toBeVisible();
+  });
+
+  it("keeps the starting number of an ordered list", async () => {
+    render(<StickyNoteMarkdown content={"3. three\n4. four"} />);
+    expect(await screen.findByRole("list")).toHaveAttribute("start", "3");
+  });
+
   it("renders a GFM table", async () => {
     render(
       <StickyNoteMarkdown

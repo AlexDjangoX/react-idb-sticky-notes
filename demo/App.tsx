@@ -9,11 +9,8 @@ import {
   type StickyNotesLauncherCorner,
   type StickyNotesLauncherPosition,
 } from "../src/index";
-import {
-  SAMPLE_NOTE_MARKDOWN,
-  WELCOME_NOTE_MARKDOWN,
-  isDemoWelcomeNote,
-} from "./sampleNoteMarkdown";
+import { SAMPLE_NOTE_MARKDOWN } from "./sampleNoteMarkdown";
+import { DEMO_DATABASE_NAME, useWelcomeNote } from "./welcomeNote";
 
 const LAUNCHER_COORDINATES = { top: 80, left: 24 } as const;
 const LAUNCHER_COORDINATES_VALUE = "top: 80, left: 24";
@@ -62,9 +59,6 @@ function syncPageTheme(scheme: StickyNotesColorScheme) {
 }
 
 const DEMO_CREATE_NOTE_LABEL = "Markdown Gallery";
-/** Keep in sync with the blocking script in `demo/index.html`. */
-export const DEMO_DATABASE_NAME = "react-idb-sticky-notes-demo";
-const DEMO_WELCOME_NOTE_SIZE = { width: 448, height: 640 } as const;
 const DEMO_OVERLAY_Z_INDEX = 80;
 const DEMO_NPM_PACKAGE = "react-idb-sticky-notes";
 const DEMO_NPM_URL = `https://www.npmjs.com/package/${DEMO_NPM_PACKAGE}`;
@@ -421,64 +415,6 @@ function DemoHeader() {
   );
 }
 
-let demoWelcomeSeedChain: Promise<void> = Promise.resolve();
-
-function welcomeNotePosition(): { top: number; left: number } {
-  const width = window.innerWidth;
-  const left = Math.max(
-    24,
-    Math.min(
-      width - DEMO_WELCOME_NOTE_SIZE.width - 24,
-      Math.round(width * 0.48),
-    ),
-  );
-  return { top: 96, left };
-}
-
-function useDemoWelcomeSeed() {
-  const { addNote, loadNotes, updateNote } = useStickyNotes();
-
-  useEffect(() => {
-    let cancelled = false;
-
-    demoWelcomeSeedChain = demoWelcomeSeedChain.then(async () => {
-      try {
-        window.localStorage.removeItem(`${DEMO_DATABASE_NAME}:welcome-seeded`);
-        const existing = await loadNotes();
-        if (cancelled) return;
-        if (existing.length === 0) {
-          const id = await addNote({ content: WELCOME_NOTE_MARKDOWN });
-          if (cancelled || !id) return;
-          const notes = await loadNotes();
-          const created = notes.find((note) => note.id === id);
-          if (!created || cancelled) return;
-          await updateNote({
-            ...created,
-            size: { ...DEMO_WELCOME_NOTE_SIZE },
-            position: welcomeNotePosition(),
-          });
-          return;
-        }
-        const welcome = existing.find((note) =>
-          isDemoWelcomeNote(note.content),
-        );
-        if (!welcome || welcome.content === WELCOME_NOTE_MARKDOWN) return;
-        await updateNote({
-          ...welcome,
-          content: WELCOME_NOTE_MARKDOWN,
-          size: { ...DEMO_WELCOME_NOTE_SIZE },
-        });
-      } catch {
-        // IndexedDB may be unavailable; the demo still renders without a seed.
-      }
-    });
-
-    return () => {
-      cancelled = true;
-    };
-  }, [addNote, loadNotes, updateNote]);
-}
-
 function DemoPage({
   markdownColorDraft,
   markdownColors,
@@ -501,7 +437,7 @@ function DemoPage({
   onMarkdownColorsSet: (colors: DemoMarkdownColors) => void;
 }) {
   const { addNote } = useStickyNotes();
-  useDemoWelcomeSeed();
+  useWelcomeNote();
   const [dockOpen, setDockOpen] = useState(false);
   const [launcherPosition, setLauncherPosition] =
     useState<StickyNotesLauncherPosition>("bottom-right");

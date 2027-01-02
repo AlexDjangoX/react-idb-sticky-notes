@@ -1,71 +1,88 @@
 const TABLE_DIVIDER_ROW = /^\s*\|?\s*:?-{3,}.*\|/;
 
-export function isDividerCell(cell: string): boolean {
+function isDividerCell(cell: string): boolean {
   return /^:?-{3,}:?$/.test(cell.replace(/\s+/g, ""));
 }
 
-export function splitPipeCells(source: string): string[] {
+function splitPipeCells(source: string): string[] {
   const parts = source.split("|").map((cell) => cell.trim());
   if (parts[0] === "") parts.shift();
   if (parts.length > 0 && parts[parts.length - 1] === "") parts.pop();
   return parts;
 }
 
+function splitJammedCells(source: string): string[] {
+  return splitPipeCells(source.replace(/\r?\n/g, " | "));
+}
+
+function startsTable(header: string, divider: string): boolean {
+  return (
+    header.includes("|") &&
+    !TABLE_DIVIDER_ROW.test(header) &&
+    TABLE_DIVIDER_ROW.test(divider)
+  );
+}
+
 export function hasMarkdownTable(content: string): boolean {
   const lines = content.split(/\r?\n/);
-  for (let i = 0; i < lines.length - 1; i += 1) {
-    const header = lines[i] ?? "";
-    const divider = lines[i + 1] ?? "";
-    if (
-      header.includes("|") &&
-      !TABLE_DIVIDER_ROW.test(header) &&
-      TABLE_DIVIDER_ROW.test(divider)
-    ) {
-      return true;
-    }
-  }
-  return false;
+  return lines.some((line, i) => startsTable(line, lines[i + 1] ?? ""));
 }
 
 export function hasJammedMarkdownTable(content: string): boolean {
   if (hasMarkdownTable(content)) return true;
-  const cells = splitPipeCells(content.replace(/\r?\n/g, " | "));
-  const firstDivider = cells.findIndex(isDividerCell);
-  return firstDivider >= 1;
+  return splitJammedCells(content).findIndex(isDividerCell) >= 1;
+}
+
+function fillRow(cells: string[], colCount: number, filler: string): string[] {
+  return Array.from({ length: colCount }, (_, i) => cells[i] ?? filler);
+}
+
+function countLeadingDividers(cells: string[], max: number): number {
+  const end = cells.findIndex((cell) => !isDividerCell(cell));
+  return Math.min(end === -1 ? cells.length : end, max);
+}
+
+function chunkRows(
+  cells: string[],
+  colCount: number,
+  hasRowGaps: boolean,
+): string[][] {
+  const rows: string[][] = [];
+  for (let offset = 0; offset < cells.length; offset += colCount) {
+    if (hasRowGaps && cells[offset] === "") offset += 1;
+    const row = cells.slice(offset, offset + colCount);
+    if (row.some((cell) => cell !== "")) {
+      rows.push(fillRow(row, colCount, ""));
+    }
+  }
+  return rows;
 }
 
 function unjamTableSource(source: string): string | null {
-  const cells = splitPipeCells(source.replace(/\r?\n/g, " | "));
+  const cells = splitJammedCells(source);
   const firstDivider = cells.findIndex(isDividerCell);
-  if (firstDivider < 1) return null;
-
-  const header = cells.slice(0, firstDivider);
-  const colCount = header.length;
+  // Where one row's closing pipe meets the next row's opening pipe
+  // (`| b | | --- |`), splitting leaves an empty cell between the rows.
+  // If the divider row has a cell for it too, it is an empty header column.
+  const rest = cells.slice(firstDivider);
+  const hasRowGaps =
+    cells[firstDivider - 1] === "" &&
+    countLeadingDividers(rest, firstDivider) < firstDivider;
+  const colCount = hasRowGaps ? firstDivider - 1 : firstDivider;
   if (colCount < 2) return null;
 
-  let index = firstDivider;
-  const divider: string[] = [];
-  while (
-    index < cells.length &&
-    isDividerCell(cells[index] ?? "") &&
-    divider.length < colCount
-  ) {
-    divider.push("---");
-    index += 1;
-  }
-  if (divider.length === 0) return null;
-  while (divider.length < colCount) divider.push("---");
+  const body = chunkRows(
+    rest.slice(countLeadingDividers(rest, colCount)),
+    colCount,
+    hasRowGaps,
+  );
+  if (body.length === 0) return null;
 
-  const bodyCells = cells.slice(index);
-  const rows = [header, divider];
-  for (let offset = 0; offset < bodyCells.length; offset += colCount) {
-    const row = bodyCells.slice(offset, offset + colCount);
-    if (row.every((cell) => cell === "")) continue;
-    while (row.length < colCount) row.push("");
-    rows.push(row);
-  }
-  if (rows.length < 3) return null;
-
+  const rows = [
+    cells.slice(0, colCount),
+    fillRow([], colCount, "---"),
+    ...body,
+  ];
   return rows.map((row) => `| ${row.join(" | ")} |`).join("\n");
 }
 
@@ -80,13 +97,12 @@ function unjamBlock(block: string): string {
   return `${prefix}${restored}`;
 }
 
-function formatDividerCell(cell: string | undefined): string {
-  if (!cell || !isDividerCell(cell)) return "---";
+function formatDividerCell(cell: string): string {
+  if (!isDividerCell(cell)) return "---";
   const compact = cell.replace(/\s+/g, "");
-  if (compact.startsWith(":") && compact.endsWith(":")) return ":---:";
-  if (compact.startsWith(":")) return ":---";
-  if (compact.endsWith(":")) return "---:";
-  return "---";
+  const left = compact.startsWith(":") ? ":" : "";
+  const right = compact.endsWith(":") ? ":" : "";
+  return `${left}---${right}`;
 }
 
 function formatPipeRow(cells: string[], template: string): string {
@@ -99,36 +115,67 @@ function formatPipeRow(cells: string[], template: string): string {
   return inner;
 }
 
+function padDivider(header: string, divider: string): string {
+  if (!startsTable(header, divider)) return divider;
+  const colCount = splitPipeCells(header).length;
+  const dividerCells = splitPipeCells(divider);
+  if (colCount < 2 || dividerCells.length >= colCount) return divider;
+  const padded = fillRow(dividerCells, colCount, "").map(formatDividerCell);
+  return formatPipeRow(padded, divider);
+}
+
 /** GFM ignores a table if the delimiter row has fewer cells than the header. */
-export function padMarkdownTableDividers(content: string): string {
+function padMarkdownTableDividers(content: string): string {
   const lines = content.split(/\r?\n/);
-  for (let i = 0; i < lines.length - 1; i += 1) {
-    const header = lines[i] ?? "";
-    const divider = lines[i + 1] ?? "";
-    if (
-      !header.includes("|") ||
-      TABLE_DIVIDER_ROW.test(header) ||
-      !TABLE_DIVIDER_ROW.test(divider)
-    ) {
-      continue;
-    }
-    const colCount = splitPipeCells(header).length;
-    const dividerCells = splitPipeCells(divider);
-    if (colCount < 2 || dividerCells.length >= colCount) continue;
-    const padded = Array.from({ length: colCount }, (_, index) =>
-      formatDividerCell(dividerCells[index]),
-    );
-    lines[i + 1] = formatPipeRow(padded, divider);
+  for (let i = 1; i < lines.length; i += 1) {
+    lines[i] = padDivider(lines[i - 1] ?? "", lines[i] ?? "");
   }
   return lines.join("\n");
 }
 
-/** Turn a one-line `| a | b | | --- | --- | | 1 | 2 |` blob into a GFM table. */
+function countLineBreaks(text: string): number {
+  return text.split("\n").length - 1;
+}
+
+/**
+ * Turns a one-line `| a | b | | --- | --- | | 1 | 2 |` blob into a GFM table.
+ * `sourceLines[i]` is the index of the line in `content` that preview line
+ * `i` shows, or undefined for lines that table repair created.
+ */
+export function buildMarkdownPreview(content: string): {
+  text: string;
+  sourceLines: (number | undefined)[];
+} {
+  // Markdown also treats a lone \r as a line break.
+  const normalized = content.replace(/\r\n?/g, "\n");
+  const blocks: string[] = [];
+  const sourceLines: (number | undefined)[] = [];
+  let offset = 0;
+
+  // Blank-line separated blocks are repaired independently. The capture group
+  // keeps each separator in `parts`, right after its block.
+  const parts = normalized.split(/(\n{2,})/);
+  for (let p = 0; p < parts.length; p += 2) {
+    const block = parts[p] ?? "";
+    const repaired = unjamBlock(block);
+    const firstLine = countLineBreaks(normalized.slice(0, offset));
+    // Repair keeps the lines above the first pipe and the start of its line.
+    const keptLines =
+      repaired === block
+        ? Infinity
+        : countLineBreaks(block.slice(0, block.indexOf("|"))) + 1;
+
+    if (p > 0) sourceLines.push(undefined);
+    repaired.split("\n").forEach((_, i) => {
+      sourceLines.push(i < keptLines ? firstLine + i : undefined);
+    });
+    blocks.push(repaired);
+    offset += block.length + (parts[p + 1]?.length ?? 0);
+  }
+
+  return { text: padMarkdownTableDividers(blocks.join("\n\n")), sourceLines };
+}
+
 export function unjamMarkdownTables(content: string): string {
-  return padMarkdownTableDividers(
-    content
-      .split(/\n{2,}/)
-      .map((block) => unjamBlock(block))
-      .join("\n\n"),
-  );
+  return buildMarkdownPreview(content).text;
 }

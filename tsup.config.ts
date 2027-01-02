@@ -7,5 +7,7 @@ export default defineConfig({
   sourcemap: true,
   clean: false,
   treeshake: true,
+  // Keeps the Markdown engine lazy in the CommonJS build too.
+  splitting: true,
   external: ["react", "react-dom", "react/jsx-runtime"],
 });

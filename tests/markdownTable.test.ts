@@ -32,6 +32,33 @@ describe("markdown tables", () => {
     expect(hasMarkdownTable(restored)).toBe(true);
   });
 
+  it.each([
+    "| A | B | | --- | --- | | 1 | 2 | | 3 | 4 |",
+    "| A | B || --- | --- || 1 | 2 || 3 | 4 |",
+    "| A | B | --- | --- | 1 | 2 | 3 | 4 |",
+  ])("keeps columns aligned in %s", (jammed) => {
+    expect(unjamMarkdownTables(jammed)).toBe(
+      "| A | B |\n| --- | --- |\n| 1 | 2 |\n| 3 | 4 |",
+    );
+  });
+
+  it.each([
+    ["| A |  | --- | --- | 1 | 2 |", "| A |  |\n| --- | --- |\n| 1 | 2 |"],
+    [
+      "| A | B |  | --- | --- | --- | 1 | 2 | 3 |",
+      "| A | B |  |\n| --- | --- | --- |\n| 1 | 2 | 3 |",
+    ],
+    ["| A |  | | --- | --- | | 1 | 2 |", "| A |  |\n| --- | --- |\n| 1 | 2 |"],
+  ])("keeps an empty last header cell in %s", (jammed, expected) => {
+    expect(unjamMarkdownTables(jammed)).toBe(expected);
+  });
+
+  it("keeps an empty cell at the start of a row", () => {
+    expect(
+      unjamMarkdownTables("| A | B | | --- | --- | |  | 2 | | 3 | 4 |"),
+    ).toBe("| A | B |\n| --- | --- |\n|  | 2 |\n| 3 | 4 |");
+  });
+
   it("leaves an already valid table alone", () => {
     const table = "| A | B |\n| --- | --- |\n| 1 | 2 |";
     expect(unjamMarkdownTables(table)).toBe(table);
@@ -43,5 +70,13 @@ describe("markdown tables", () => {
     const restored = unjamMarkdownTables(broken);
     expect(restored).toContain("| --- | --- | --- |");
     expect(hasMarkdownTable(restored)).toBe(true);
+  });
+
+  it("keeps column alignment when padding a short delimiter row", () => {
+    const header = "| A | B | C | D |";
+    const row = "| 1 | 2 | 3 | 4 |";
+    expect(
+      unjamMarkdownTables(`${header}\n| :--- | ---: | :---: |\n${row}`),
+    ).toBe(`${header}\n| :--- | ---: | :---: | --- |\n${row}`);
   });
 });

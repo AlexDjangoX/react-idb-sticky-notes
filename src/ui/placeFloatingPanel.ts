@@ -1,5 +1,5 @@
-export const FLOATING_PANEL_GAP_PX = 8;
-export const FLOATING_PANEL_PADDING_PX = 8;
+const FLOATING_PANEL_GAP_PX = 8;
+const FLOATING_PANEL_PADDING_PX = 8;
 
 export type FloatingRect = {
   top: number;

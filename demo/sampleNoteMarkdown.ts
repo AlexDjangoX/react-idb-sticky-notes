@@ -1,4 +1,4 @@
-export const WELCOME_NOTE_TITLE = "Top menu";
+const WELCOME_NOTE_TITLE = "Top menu";
 
 export function isDemoWelcomeNote(content: string): boolean {
   const start = content.trimStart();
@@ -23,7 +23,7 @@ export const WELCOME_NOTE_MARKDOWN = `You are on the live demo of [react-idb-sti
 | ![Hide](note-toolbar-hide.svg) | Hide from the page (stays in the dock) |
 | ![Delete](note-toolbar-delete.svg) | Delete — then confirm |
 
-> Drag the **header**. Resize the **corner**. Click the paper to edit. Click away (or the notepad icon) to preview markdown.
+> Drag the **header**. Resize the **corner**. Click the pencil icon to edit. Click away (or the notepad icon) to preview markdown.
 
 ## Do this on the demo
 

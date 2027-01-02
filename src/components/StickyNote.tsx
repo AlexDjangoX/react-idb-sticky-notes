@@ -1,28 +1,26 @@
-import { useEffect, useLayoutEffect, useState } from "react";
+import { memo, useState } from "react";
 
+import { useMarkdownEngine } from "../content/useMarkdownEngine";
 import { useStickyNote } from "../hooks/useStickyNote";
 import { cn } from "../lib/cn";
 import { STICKY_NOTE_SURFACE_CLASS } from "../model/constants";
 import { stickyNoteColorClass } from "../model/noteColor";
+import type { StickyNoteData } from "../model/types";
 import { StickyNoteContentArea } from "./parts/StickyNoteContentArea";
 import { StickyNoteHeader } from "./parts/StickyNoteHeader";
 import { StickyNoteResizeHandle } from "./parts/StickyNoteResizeHandle";
-import type { StickyNoteProps } from "./types";
 
-const STICKY_NOTE_ENTER_MS = 300;
+type StickyNoteProps = {
+  note: StickyNoteData;
+  onUpdate: (updatedNote: StickyNoteData) => Promise<boolean>;
+  onDelete: (id: string) => void;
+  onToggleVisibility: (id: string) => void;
+  onActivate?: (id: string) => void;
+  isFocused?: boolean;
+  exiting?: boolean;
+};
 
-function isStickyNoteInteractiveTarget(target: EventTarget | null): boolean {
-  return (
-    target instanceof Element &&
-    Boolean(
-      target.closest(
-        "input, button, a, textarea, select, label, [role='button']",
-      ),
-    )
-  );
-}
-
-export function StickyNote({
+export const StickyNote = memo(function StickyNote({
   note,
   onUpdate,
   onDelete,
@@ -34,86 +32,62 @@ export function StickyNote({
   const activate = () => onActivate?.(note.id);
   const {
     localNote,
+    content,
+    isEditing,
     isDragging,
-    renderedSize,
-    handleRef,
-    setNoteRef,
+    dragHandleProps,
+    resizeHandleProps,
     showContentPreview,
-    textareaRef,
     handleContentFocus,
     handleContentBlur,
     handleContentPaste,
     handleContentChange,
     handlePreviewContentChange,
     handleColorChange,
-    handleDelete,
     toggleContentEdit,
-    handleResizePointerDown,
-  } = useStickyNote({
-    note,
-    onUpdate,
-    onDelete,
-    onActivate: activate,
-  });
-  const [playEnter, setPlayEnter] = useState(!exiting);
+  } = useStickyNote(note, onUpdate);
 
-  useLayoutEffect(() => {
-    if (isDragging) setPlayEnter(false);
-  }, [isDragging]);
-
-  useEffect(() => {
-    if (!playEnter) return;
-    const timeout = window.setTimeout(
-      () => setPlayEnter(false),
-      STICKY_NOTE_ENTER_MS,
-    );
-    return () => window.clearTimeout(timeout);
-  }, [playEnter]);
+  // Hold back a note that opens in preview until its Markdown can render.
+  // Empty notes open in the editor at once and load the renderer meanwhile.
+  const markdownLoading = useMarkdownEngine() === "loading";
+  const [openedInPreview] = useState(showContentPreview);
+  if (openedInPreview && markdownLoading) return null;
 
   return (
     <div
-      ref={setNoteRef}
       data-testid="sticky-note"
       className={cn(
         "sticky-note risn:absolute risn:flex risn:flex-col",
         STICKY_NOTE_SURFACE_CLASS,
         stickyNoteColorClass(localNote.color),
-        playEnter && !exiting && "sticky-note-enter",
         exiting && "sticky-note-exit",
         isFocused && "sticky-note-focused",
         isFocused &&
           "risn:ring-2 risn:ring-amber-400/70 risn:dark:ring-amber-500/50",
       )}
-      onAnimationEnd={(event) => {
-        if (event.animationName !== "risn-note-in") return;
-        setPlayEnter(false);
-      }}
-      onPointerDown={(event) => {
-        if (isStickyNoteInteractiveTarget(event.target)) return;
-        activate();
-      }}
+      onPointerDownCapture={activate}
+      onClickCapture={activate}
+      onFocusCapture={activate}
       style={{
         top: `${localNote.position.top}px`,
         left: `${localNote.position.left}px`,
-        width: `${renderedSize.width}px`,
-        height: `${renderedSize.height}px`,
+        width: `${localNote.size.width}px`,
+        height: `${localNote.size.height}px`,
         cursor: "default",
         pointerEvents: exiting ? "none" : "auto",
         ...(isDragging && !exiting ? { opacity: 0.85 } : {}),
       }}
     >
       <StickyNoteHeader
-        dragHandleRef={handleRef}
-        selectedColor={localNote.color}
-        content={localNote.content}
-        hasContent={Boolean(localNote.content.trim())}
-        showContentPreview={showContentPreview}
-        isVisible={localNote.visible}
+        dragHandleProps={dragHandleProps}
+        isDragging={isDragging}
+        color={localNote.color}
+        content={content}
+        showPreview={showContentPreview}
         onColorChange={handleColorChange}
-        onToggleContentEdit={toggleContentEdit}
-        onToggleVisibility={onToggleVisibility}
-        onDelete={handleDelete}
-        onActivate={activate}
+        onToggleEdit={toggleContentEdit}
+        onHide={() => onToggleVisibility(note.id)}
+        onDelete={() => onDelete(note.id)}
       />
       <div
         data-testid="sticky-note-paper"
@@ -123,17 +97,17 @@ export function StickyNote({
         )}
       >
         <StickyNoteContentArea
-          content={localNote.content}
+          content={content}
           showPreview={showContentPreview}
-          textareaRef={textareaRef}
+          autoFocus={isEditing}
           onFocus={handleContentFocus}
           onBlur={handleContentBlur}
           onPaste={handleContentPaste}
           onChange={handleContentChange}
           onPreviewContentChange={handlePreviewContentChange}
         />
-        <StickyNoteResizeHandle onPointerDown={handleResizePointerDown} />
+        <StickyNoteResizeHandle resizeHandleProps={resizeHandleProps} />
       </div>
     </div>
   );
-}
+});

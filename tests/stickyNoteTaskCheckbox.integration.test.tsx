@@ -1,5 +1,5 @@
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
-import { useState, type RefObject } from "react";
+import { useState } from "react";
 
 import { StickyNoteContentArea } from "../src/components/parts/StickyNoteContentArea";
 import { StickyNotesMessagesProvider } from "../src/i18n/MessagesContext";
@@ -7,9 +7,6 @@ import { SAMPLE_NOTE_MARKDOWN } from "../demo/sampleNoteMarkdown";
 
 function PreviewHost({ initial }: { initial: string }) {
   const [content, setContent] = useState(initial);
-  const textareaRef = {
-    current: null,
-  } as RefObject<HTMLTextAreaElement | null>;
 
   return (
     <StickyNotesMessagesProvider>
@@ -17,7 +14,7 @@ function PreviewHost({ initial }: { initial: string }) {
       <StickyNoteContentArea
         content={content}
         showPreview
-        textareaRef={textareaRef}
+        autoFocus={false}
         onFocus={() => undefined}
         onBlur={() => undefined}
         onPaste={() => undefined}

@@ -26,6 +26,8 @@ export type StickyNotesMessages = {
   untitledNote: string;
   createdAt: string;
   resizeNote: string;
+  /** Optional so full message sets written for earlier versions still compile. */
+  dragNote?: string;
   selectColorYellow: string;
   selectColorGreen: string;
   selectColorBlue: string;
@@ -67,6 +69,7 @@ export const DEFAULT_STICKY_NOTES_MESSAGES: StickyNotesMessages = {
   untitledNote: "Untitled note",
   createdAt: "Created {date}",
   resizeNote: "Resize note",
+  dragNote: "Move note with arrow keys",
   selectColorYellow: "Select yellow color",
   selectColorGreen: "Select green color",
   selectColorBlue: "Select blue color",
