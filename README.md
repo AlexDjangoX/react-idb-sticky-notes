@@ -70,7 +70,7 @@ This adds three elements to the page:
 
 ### Next.js
 
-In the App Router, wrap the provider in a client component. The package has to be imported from a file marked `"use client"`.
+In the App Router, put the provider in a client component. Import the package only from files marked `"use client"`, because importing it from a Server Component fails the build.
 
 ```tsx
 // app/providers.tsx
@@ -111,7 +111,11 @@ export default function RootLayout({ children }: { children: ReactNode }) {
 }
 ```
 
-With this setup, your pages are still rendered on the server and the notes appear after the page loads in the browser. Client components inside `Providers` can call `useStickyNotes()`. This setup was tested with a production build on Next.js 16.
+Your pages are still rendered on the server, and the notes appear after the page loads in the browser. Client components inside `Providers` can call `useStickyNotes()`.
+
+With the Pages Router, wrap `<Component {...pageProps} />` the same way in `pages/_app` and import the stylesheet there.
+
+This was tested with production builds of Next.js 14, 15, and 16. The same pattern also works in React Router 7 with server rendering, with the provider around `<Outlet />` in `app/root.tsx`.
 
 ## Guides
 
@@ -334,24 +338,25 @@ export default function App() {
 
 ### Following your app's theme
 
-If your app already manages its theme, pass it in through `themeMode` and handle changes with `onThemeModeChange`:
+If your app already manages its theme, pass it in through `themeMode` and handle changes with `onThemeModeChange`. This example uses [next-themes](https://github.com/pacocoursey/next-themes) and goes inside its `ThemeProvider`:
 
 ```tsx
-import { useState } from "react";
+"use client";
+
+import { useTheme } from "next-themes";
 import {
   StickyNotesProvider,
   StickyNotesOverlay,
   StickyNotesThemeToggle,
-  type StickyNotesThemeMode,
 } from "react-idb-sticky-notes";
 
 export default function ThemedNotes() {
-  const [theme, setTheme] = useState<StickyNotesThemeMode>("system");
+  const { theme, setTheme } = useTheme();
 
   return (
     <StickyNotesProvider
       databaseName="my-app-notes"
-      themeMode={theme}
+      themeMode={theme === "light" || theme === "dark" ? theme : "system"}
       onThemeModeChange={setTheme}
     >
       <StickyNotesThemeToggle />
