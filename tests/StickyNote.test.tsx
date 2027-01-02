@@ -86,7 +86,7 @@ describe("StickyNote", () => {
       note: createStickyNote({ content: "hello" }),
     });
 
-    fireEvent.pointerDown(screen.getByTestId("sticky-note-color-2"));
+    fireEvent.pointerDown(await screen.findByTestId("sticky-note-color-2"));
     fireEvent.click(screen.getByTestId("sticky-note-color-2"));
     expect(onActivate).toHaveBeenCalled();
     await waitFor(() => {

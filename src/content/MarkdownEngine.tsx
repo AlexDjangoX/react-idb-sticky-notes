@@ -19,10 +19,7 @@ export default function MarkdownEngine({
   preview,
   onChange,
 }: MarkdownEngineProps) {
-  const context = useMemo(
-    () => ({ source, preview, onChange }),
-    [source, preview, onChange],
-  );
+  const context = useMemo(() => ({ source, onChange }), [source, onChange]);
 
   return (
     <div

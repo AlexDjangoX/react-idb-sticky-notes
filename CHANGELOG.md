@@ -24,6 +24,7 @@
 - Markdown tables render when their divider row has fewer columns than the header row
 - Ticking a Markdown task changes the right one when several tasks have the same label
 - Keyboard focus stays on a Markdown task checkbox after it is ticked
+- Notes no longer flash raw Markdown while the preview loads. They appear once it is ready, and show the plain text if it fails to load
 
 ## 0.3.1
 

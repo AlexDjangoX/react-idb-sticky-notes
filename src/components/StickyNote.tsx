@@ -1,5 +1,6 @@
-import { memo } from "react";
+import { memo, useState } from "react";
 
+import { useMarkdownEngine } from "../content/useMarkdownEngine";
 import { useStickyNote } from "../hooks/useStickyNote";
 import { cn } from "../lib/cn";
 import { STICKY_NOTE_SURFACE_CLASS } from "../model/constants";
@@ -45,6 +46,12 @@ export const StickyNote = memo(function StickyNote({
     handleColorChange,
     toggleContentEdit,
   } = useStickyNote(note, onUpdate);
+
+  // Hold back a note that opens in preview until its Markdown can render.
+  // Empty notes open in the editor at once and load the renderer meanwhile.
+  const markdownLoading = useMarkdownEngine() === "loading";
+  const [openedInPreview] = useState(showContentPreview);
+  if (openedInPreview && markdownLoading) return null;
 
   return (
     <div

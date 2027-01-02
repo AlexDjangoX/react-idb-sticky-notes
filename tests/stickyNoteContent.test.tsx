@@ -1,5 +1,9 @@
 import { fireEvent, screen, waitFor } from "@testing-library/react";
 
+import {
+  SAMPLE_NOTE_MARKDOWN,
+  WELCOME_NOTE_MARKDOWN,
+} from "../demo/sampleNoteMarkdown";
 import { createTestDatabase, findNote, typeInNote } from "./renderStickyNotes";
 
 async function renderNote(content = "") {
@@ -52,5 +56,27 @@ describe("editing a note", () => {
     expect(boxes[1]).toBe(second);
     expect(boxes[0]).not.toBeChecked();
     expect(boxes[1]).toBeChecked();
+  });
+
+  it.each([
+    ["welcome", WELCOME_NOTE_MARKDOWN],
+    ["gallery", SAMPLE_NOTE_MARKDOWN],
+  ])("ticks every task in the %s note and back", async (_, content) => {
+    const storedNote = await renderNote(content);
+    const boxes = () => screen.getAllByRole<HTMLInputElement>("checkbox");
+    await screen.findAllByRole("checkbox");
+    const initial = boxes().map((box) => box.checked);
+    const states = () => boxes().map((box) => box.checked);
+
+    initial.forEach((_, i) => fireEvent.click(boxes()[i]!));
+    expect(states()).toEqual(initial.map((checked) => !checked));
+    const flipped = content.replace(/^- \[([ x])\]/gm, (_, mark: string) =>
+      mark === "x" ? "- [ ]" : "- [x]",
+    );
+    expect((await storedNote()).content).toBe(flipped);
+
+    initial.forEach((_, i) => fireEvent.click(boxes()[i]!));
+    expect(states()).toEqual(initial);
+    expect((await storedNote()).content).toBe(content);
   });
 });

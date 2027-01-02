@@ -18,7 +18,7 @@ Live demo (GitHub Pages): https://alexdjangox.github.io/react-idb-sticky-notes/
 
 **Peer dependencies:** React **18 or later** and React DOM **18 or later**. Install `react` and `react-dom` in the host app; they are not bundled with this package.
 
-**Dependencies:** Markdown preview loads `react-markdown` and `remark-gfm` only when a note is previewed. Persistence uses `idb`.
+**Dependencies:** Markdown preview loads `react-markdown` and `remark-gfm` only when a note is shown. Persistence uses `idb`.
 
 Import the CSS **once** next to the overlay. Without it, notes and the dock have no layout or colors:
 

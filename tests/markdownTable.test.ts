@@ -44,4 +44,12 @@ describe("markdown tables", () => {
     expect(restored).toContain("| --- | --- | --- |");
     expect(hasMarkdownTable(restored)).toBe(true);
   });
+
+  it("keeps column alignment when padding a short delimiter row", () => {
+    const header = "| A | B | C | D |";
+    const row = "| 1 | 2 | 3 | 4 |";
+    expect(
+      unjamMarkdownTables(`${header}\n| :--- | ---: | :---: |\n${row}`),
+    ).toBe(`${header}\n| :--- | ---: | :---: | --- |\n${row}`);
+  });
 });

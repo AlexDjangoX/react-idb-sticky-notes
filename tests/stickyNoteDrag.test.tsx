@@ -107,13 +107,26 @@ describe("StickyNote drag", () => {
     expect((await storedNote()).position).toEqual({ top: 100, left: 120 });
   });
 
-  it("saves nothing when unmounted mid-drag", async () => {
-    const { header, unmount, seeded, storedNote } = await renderNote();
+  it("saves nothing when the note is removed mid-drag", async () => {
+    const { header, storedNote } = await renderNote();
     const gesture = press(header);
     gesture.move(50, 50);
-    unmount();
-    gesture.release(50, 50);
-    expect(await storedNote()).toEqual(seeded);
+
+    // Hiding unmounts the note while saves are still accepted.
+    fireEvent.click(screen.getByTestId(/^sticky-note-visibility-toggle-/));
+    expect(header).not.toBeInTheDocument();
+    // The header is detached, so release where the drag listeners live.
+    fireEvent.pointerUp(window, {
+      pointerId: 1,
+      isPrimary: true,
+      clientX: 250,
+      clientY: 250,
+    });
+
+    expect(await storedNote()).toMatchObject({
+      visible: false,
+      position: START,
+    });
   });
 
   it("recovers when a release was missed", async () => {

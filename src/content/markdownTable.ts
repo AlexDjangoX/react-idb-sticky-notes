@@ -73,10 +73,7 @@ function unjamTableSource(source: string): string | null {
   return rows.map((row) => `| ${row.join(" | ")} |`).join("\n");
 }
 
-/** Blank-line separated blocks are repaired independently. */
-export const MARKDOWN_BLOCK_SEPARATOR = /\n{2,}/;
-
-export function unjamBlock(block: string): string {
+function unjamBlock(block: string): string {
   if (!block.includes("|")) return block;
   if (hasMarkdownTable(block)) return block;
 
@@ -123,12 +120,49 @@ function padMarkdownTableDividers(content: string): string {
   return lines.join("\n");
 }
 
-/** Turn a one-line `| a | b | | --- | --- | | 1 | 2 |` blob into a GFM table. */
+function countLineBreaks(text: string): number {
+  return text.split("\n").length - 1;
+}
+
+/**
+ * Turns a one-line `| a | b | | --- | --- | | 1 | 2 |` blob into a GFM table.
+ * `sourceLines[i]` is the index of the line in `content` that preview line
+ * `i` shows, or undefined for lines that table repair created.
+ */
+export function buildMarkdownPreview(content: string): {
+  text: string;
+  sourceLines: (number | undefined)[];
+} {
+  // Markdown also treats a lone \r as a line break.
+  const normalized = content.replace(/\r\n?/g, "\n");
+  const blocks: string[] = [];
+  const sourceLines: (number | undefined)[] = [];
+  let offset = 0;
+
+  // Blank-line separated blocks are repaired independently. The capture group
+  // keeps each separator in `parts`, right after its block.
+  const parts = normalized.split(/(\n{2,})/);
+  for (let p = 0; p < parts.length; p += 2) {
+    const block = parts[p] ?? "";
+    const repaired = unjamBlock(block);
+    const firstLine = countLineBreaks(normalized.slice(0, offset));
+    // Repair keeps the lines above the first pipe.
+    const keptLines =
+      repaired === block
+        ? Infinity
+        : countLineBreaks(block.slice(0, block.indexOf("|")));
+
+    if (p > 0) sourceLines.push(undefined);
+    repaired.split("\n").forEach((_, i) => {
+      sourceLines.push(i < keptLines ? firstLine + i : undefined);
+    });
+    blocks.push(repaired);
+    offset += block.length + (parts[p + 1]?.length ?? 0);
+  }
+
+  return { text: padMarkdownTableDividers(blocks.join("\n\n")), sourceLines };
+}
+
 export function unjamMarkdownTables(content: string): string {
-  return padMarkdownTableDividers(
-    content
-      .split(MARKDOWN_BLOCK_SEPARATOR)
-      .map((block) => unjamBlock(block))
-      .join("\n\n"),
-  );
+  return buildMarkdownPreview(content).text;
 }
