@@ -70,7 +70,7 @@ This adds three elements to the page:
 
 ### Next.js
 
-The provider works with server rendering, so you can wrap your whole app in it. Create a client component for the provider:
+In the App Router, wrap the provider in a client component. The package has to be imported from a file marked `"use client"`.
 
 ```tsx
 // app/providers.tsx
@@ -111,7 +111,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
 }
 ```
 
-Your pages are still rendered on the server, and the notes appear once the page loads in the browser. Any client component can now call `useStickyNotes()`. The same approach works in other server-rendered React frameworks. With the Pages Router, wrap `<Component />` in `pages/_app` and import the stylesheet there.
+With this setup, your pages are still rendered on the server and the notes appear after the page loads in the browser. Client components inside `Providers` can call `useStickyNotes()`. This setup was tested with a production build on Next.js 16.
 
 ## Guides
 
@@ -334,25 +334,24 @@ export default function App() {
 
 ### Following your app's theme
 
-If your app already manages its theme, pass it in through `themeMode`. This example uses [next-themes](https://github.com/pacocoursey/next-themes):
+If your app already manages its theme, pass it in through `themeMode` and handle changes with `onThemeModeChange`:
 
 ```tsx
-"use client";
-
-import { useTheme } from "next-themes";
+import { useState } from "react";
 import {
   StickyNotesProvider,
   StickyNotesOverlay,
   StickyNotesThemeToggle,
+  type StickyNotesThemeMode,
 } from "react-idb-sticky-notes";
 
 export default function ThemedNotes() {
-  const { theme, setTheme } = useTheme();
+  const [theme, setTheme] = useState<StickyNotesThemeMode>("system");
 
   return (
     <StickyNotesProvider
       databaseName="my-app-notes"
-      themeMode={theme === "light" || theme === "dark" ? theme : "system"}
+      themeMode={theme}
       onThemeModeChange={setTheme}
     >
       <StickyNotesThemeToggle />

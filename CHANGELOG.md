@@ -4,7 +4,7 @@
 
 ### Added
 
-- Server rendering support. `StickyNotesProvider` can wrap server-rendered pages, and the overlay appears after hydration
+- `StickyNotesProvider` can be rendered on the server and hydrated, as in the Next.js App Router. The overlay appears after hydration
 - Accessible names for Markdown task checkboxes and the Markdown help popover
 - `dragNote` message for the accessible label of the note header. The key is optional, so existing `StickyNotesMessages` objects still compile
 - Escape cancels resizing a note or dragging the dock and puts it back where it started
