@@ -104,6 +104,14 @@ describe("toggleMarkdownTask", () => {
     );
   });
 
+  it("toggles a task that shares its line with a repaired table", () => {
+    const source = `Intro\n\n- [ ] Compare ${JAMMED_TABLE}`;
+    expect(unjamMarkdownTables(source)).not.toBe(source);
+    expect(toggleMarkdownTask(source, 3, true)).toBe(
+      `Intro\n\n- [x] Compare ${JAMMED_TABLE}`,
+    );
+  });
+
   it("finds a task directly above a repaired table", () => {
     const source = `Intro\n\n- [ ] Milk\n${JAMMED_TABLE}`;
     expect(toggleMarkdownTask(source, 3, true)).toBe(

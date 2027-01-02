@@ -156,11 +156,11 @@ export function buildMarkdownPreview(content: string): {
     const block = parts[p] ?? "";
     const repaired = unjamBlock(block);
     const firstLine = countLineBreaks(normalized.slice(0, offset));
-    // Repair keeps the lines above the first pipe.
+    // Repair keeps the lines above the first pipe and the start of its line.
     const keptLines =
       repaired === block
         ? Infinity
-        : countLineBreaks(block.slice(0, block.indexOf("|")));
+        : countLineBreaks(block.slice(0, block.indexOf("|"))) + 1;
 
     if (p > 0) sourceLines.push(undefined);
     repaired.split("\n").forEach((_, i) => {
