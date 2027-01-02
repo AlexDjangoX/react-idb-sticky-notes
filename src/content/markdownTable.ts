@@ -63,11 +63,14 @@ function unjamTableSource(source: string): string | null {
   const firstDivider = cells.findIndex(isDividerCell);
   // Where one row's closing pipe meets the next row's opening pipe
   // (`| b | | --- |`), splitting leaves an empty cell between the rows.
-  const hasRowGaps = cells[firstDivider - 1] === "";
+  // If the divider row has a cell for it too, it is an empty header column.
+  const rest = cells.slice(firstDivider);
+  const hasRowGaps =
+    cells[firstDivider - 1] === "" &&
+    countLeadingDividers(rest, firstDivider) < firstDivider;
   const colCount = hasRowGaps ? firstDivider - 1 : firstDivider;
   if (colCount < 2) return null;
 
-  const rest = cells.slice(firstDivider);
   const body = chunkRows(
     rest.slice(countLeadingDividers(rest, colCount)),
     colCount,

@@ -42,6 +42,17 @@ describe("markdown tables", () => {
     );
   });
 
+  it.each([
+    ["| A |  | --- | --- | 1 | 2 |", "| A |  |\n| --- | --- |\n| 1 | 2 |"],
+    [
+      "| A | B |  | --- | --- | --- | 1 | 2 | 3 |",
+      "| A | B |  |\n| --- | --- | --- |\n| 1 | 2 | 3 |",
+    ],
+    ["| A |  | | --- | --- | | 1 | 2 |", "| A |  |\n| --- | --- |\n| 1 | 2 |"],
+  ])("keeps an empty last header cell in %s", (jammed, expected) => {
+    expect(unjamMarkdownTables(jammed)).toBe(expected);
+  });
+
   it("keeps an empty cell at the start of a row", () => {
     expect(
       unjamMarkdownTables("| A | B | | --- | --- | |  | 2 | | 3 | 4 |"),
